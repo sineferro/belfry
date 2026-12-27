@@ -1,0 +1,82 @@
+# The machine behind the BMC. The readings are those of NVIDIA's dump. All else is ours: what a part does when the server is
+# turned off, and how long it takes to start, which is a few seconds here
+apiVersion: roost/v1
+kind: Hardware
+sku: hgx-h100
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  tray: {kind: chassis}
+  cpu1: {kind: cpu}
+  cpu2: {kind: cpu}
+  gpu1: {kind: gpu}
+  gpu2: {kind: gpu}
+  gpu3: {kind: gpu}
+  gpu4: {kind: gpu}
+  gpu5: {kind: gpu}
+  gpu6: {kind: gpu}
+  gpu7: {kind: gpu}
+  gpu8: {kind: gpu}
+  psu1: {kind: psu}
+  psu2: {kind: psu}
+  psu3: {kind: psu}
+  psu4: {kind: psu}
+  psu5: {kind: psu}
+  psu6: {kind: psu}
+  psu7: {kind: psu}
+  psu8: {kind: psu}
+  fan1: {kind: fan}
+  fan2: {kind: fan}
+  fan3: {kind: fan}
+  fan4: {kind: fan}
+  fan5: {kind: fan}
+  fan6: {kind: fan}
+power:
+  sources: {feed-a: {external: true}}
+  graph: {feed-a: [psu1, psu2, psu3, psu4, psu5, psu6, psu7, psu8]}
+# The dump has no readings of the supplies in bays 6 and 7. on(host.power, A, B) is A while the server is on and B while it is off
+signals:
+  cpu1.temp: {from: "29"}
+  cpu2.temp: {from: "29"}
+  tray.inlet: {from: "21"}
+  tray.gpus: {from: "37"}
+  psu1.input: {from: "on(host.power, 361, 0)"}
+  psu1.output: {from: "on(host.power, 329, 0)"}
+  psu2.input: {from: "on(host.power, 363, 0)"}
+  psu2.output: {from: "on(host.power, 328, 0)"}
+  psu3.input: {from: "on(host.power, 363, 0)"}
+  psu3.output: {from: "on(host.power, 330, 0)"}
+  psu4.input: {from: "on(host.power, 342, 0)"}
+  psu4.output: {from: "on(host.power, 314, 0)"}
+  psu5.input: {from: "on(host.power, 368, 0)"}
+  psu5.output: {from: "on(host.power, 330, 0)"}
+  psu8.input: {from: "on(host.power, 367, 0)"}
+  psu8.output: {from: "on(host.power, 330, 0)"}
+  fan1.speed: {from: "on(host.power, 2240, 0)"}
+  fan2.speed: {from: "on(host.power, 2240, 0)"}
+  fan3.speed: {from: "on(host.power, 4400, 0)"}
+  fan4.speed: {from: "on(host.power, 4300, 0)"}
+  fan5.speed: {from: "on(host.power, 3500, 0)"}
+  fan6.speed: {from: "on(host.power, 5100, 0)"}
+wiring:
+  bmc: {power: host, flash: [bios, bmc], sensors: ["cpu*.*", "fan*.*", "psu*.*", "tray.*"]}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 1s}
+      - {state: MemoryInitializationStarted, for: 1s}
+    # the last state that this BMC shows, also with the server running
+    complete: SystemHardwareInitializationComplete
+    noBoot: SetupEntered
+    shutdownTime: 2s
+    powerTime: 1s

@@ -1,0 +1,27 @@
+# The network card, of which each server has two. The product and all of its numbers are invented, but for those of the maker and
+# the model in `pci`, by which the driver knows it. What is each card's own, compose.yaml has
+apiVersion: cuckoo/v0
+kind: Card
+family: connectx-7
+name: SIM-CX7-1E
+description: Simulated ConnectX-7 adapter, one Ethernet port, PCIe 5.0 x16
+partNumber: SIM-CX7-1E
+boardRevision: A1
+pci:
+  id: "15b3:1021"
+  vfId: "15b3:101e"
+  subsystem: "15b3:f001"
+  revision: "00"
+  maxLink: {width: 16, speed: 32GT/s}
+firmware:
+  version: 28.99.1000
+  built: 2026-01-31
+  psid: SIM0000000001
+port:
+  type: ethernet
+  speed: 400Gb/s
+  lanes: 4
+sriov:
+  enabled: false
+  defaultVfs: 0
+  maxVfs: 0

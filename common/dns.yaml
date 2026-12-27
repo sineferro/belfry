@@ -1,0 +1,6 @@
+# For a lab whose machines have no DNS server of their own: hands their questions on to docker's, which answers containers alone
+services:
+  dns:
+    image: ${PARLIAMENT}
+    command: [dnsmasq, --keep-in-foreground, --log-facility=-, --no-resolv, --no-hosts, --server=127.0.0.11, --user=root]
+    user: "0:0"

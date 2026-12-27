@@ -1,0 +1,13 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+qemu: qemu-system-x86_64
+accelerator: kvm
+code: /opt/qemu/share/qemu/edk2-x86_64-code.fd
+vars: /opt/qemu/share/qemu/edk2-i386-vars.fd
+directory: /data/vms/server-2
+memory: 1024
+disk: 8192
+network: {tap: tap2}
+slots:
+  1: {vfio-user: /cards/1/server-2}
+  2: {vfio-user: /cards/2/server-2}
+state-port: true

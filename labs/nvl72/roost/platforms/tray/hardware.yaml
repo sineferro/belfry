@@ -1,0 +1,171 @@
+# Written by make.sh. Every value is invented
+apiVersion: roost/v1
+kind: Hardware
+sku: example-tray
+computers:
+  host: {}
+components:
+  gpu0: {kind: gpu}
+  gpu0-nvlink0: {kind: port, board: gpu0}
+  gpu0-nvlink1: {kind: port, board: gpu0}
+  gpu0-nvlink2: {kind: port, board: gpu0}
+  gpu0-nvlink3: {kind: port, board: gpu0}
+  gpu0-nvlink4: {kind: port, board: gpu0}
+  gpu0-nvlink5: {kind: port, board: gpu0}
+  gpu0-nvlink6: {kind: port, board: gpu0}
+  gpu0-nvlink7: {kind: port, board: gpu0}
+  gpu0-nvlink8: {kind: port, board: gpu0}
+  gpu0-nvlink9: {kind: port, board: gpu0}
+  gpu0-nvlink10: {kind: port, board: gpu0}
+  gpu0-nvlink11: {kind: port, board: gpu0}
+  gpu0-nvlink12: {kind: port, board: gpu0}
+  gpu0-nvlink13: {kind: port, board: gpu0}
+  gpu0-nvlink14: {kind: port, board: gpu0}
+  gpu0-nvlink15: {kind: port, board: gpu0}
+  gpu0-nvlink16: {kind: port, board: gpu0}
+  gpu0-nvlink17: {kind: port, board: gpu0}
+  gpu1: {kind: gpu}
+  gpu1-nvlink0: {kind: port, board: gpu1}
+  gpu1-nvlink1: {kind: port, board: gpu1}
+  gpu1-nvlink2: {kind: port, board: gpu1}
+  gpu1-nvlink3: {kind: port, board: gpu1}
+  gpu1-nvlink4: {kind: port, board: gpu1}
+  gpu1-nvlink5: {kind: port, board: gpu1}
+  gpu1-nvlink6: {kind: port, board: gpu1}
+  gpu1-nvlink7: {kind: port, board: gpu1}
+  gpu1-nvlink8: {kind: port, board: gpu1}
+  gpu1-nvlink9: {kind: port, board: gpu1}
+  gpu1-nvlink10: {kind: port, board: gpu1}
+  gpu1-nvlink11: {kind: port, board: gpu1}
+  gpu1-nvlink12: {kind: port, board: gpu1}
+  gpu1-nvlink13: {kind: port, board: gpu1}
+  gpu1-nvlink14: {kind: port, board: gpu1}
+  gpu1-nvlink15: {kind: port, board: gpu1}
+  gpu1-nvlink16: {kind: port, board: gpu1}
+  gpu1-nvlink17: {kind: port, board: gpu1}
+  gpu2: {kind: gpu}
+  gpu2-nvlink0: {kind: port, board: gpu2}
+  gpu2-nvlink1: {kind: port, board: gpu2}
+  gpu2-nvlink2: {kind: port, board: gpu2}
+  gpu2-nvlink3: {kind: port, board: gpu2}
+  gpu2-nvlink4: {kind: port, board: gpu2}
+  gpu2-nvlink5: {kind: port, board: gpu2}
+  gpu2-nvlink6: {kind: port, board: gpu2}
+  gpu2-nvlink7: {kind: port, board: gpu2}
+  gpu2-nvlink8: {kind: port, board: gpu2}
+  gpu2-nvlink9: {kind: port, board: gpu2}
+  gpu2-nvlink10: {kind: port, board: gpu2}
+  gpu2-nvlink11: {kind: port, board: gpu2}
+  gpu2-nvlink12: {kind: port, board: gpu2}
+  gpu2-nvlink13: {kind: port, board: gpu2}
+  gpu2-nvlink14: {kind: port, board: gpu2}
+  gpu2-nvlink15: {kind: port, board: gpu2}
+  gpu2-nvlink16: {kind: port, board: gpu2}
+  gpu2-nvlink17: {kind: port, board: gpu2}
+  gpu3: {kind: gpu}
+  gpu3-nvlink0: {kind: port, board: gpu3}
+  gpu3-nvlink1: {kind: port, board: gpu3}
+  gpu3-nvlink2: {kind: port, board: gpu3}
+  gpu3-nvlink3: {kind: port, board: gpu3}
+  gpu3-nvlink4: {kind: port, board: gpu3}
+  gpu3-nvlink5: {kind: port, board: gpu3}
+  gpu3-nvlink6: {kind: port, board: gpu3}
+  gpu3-nvlink7: {kind: port, board: gpu3}
+  gpu3-nvlink8: {kind: port, board: gpu3}
+  gpu3-nvlink9: {kind: port, board: gpu3}
+  gpu3-nvlink10: {kind: port, board: gpu3}
+  gpu3-nvlink11: {kind: port, board: gpu3}
+  gpu3-nvlink12: {kind: port, board: gpu3}
+  gpu3-nvlink13: {kind: port, board: gpu3}
+  gpu3-nvlink14: {kind: port, board: gpu3}
+  gpu3-nvlink15: {kind: port, board: gpu3}
+  gpu3-nvlink16: {kind: port, board: gpu3}
+  gpu3-nvlink17: {kind: port, board: gpu3}
+  chassis: {kind: chassis}
+links:
+  gpu0-nvlink0: {width: 2}
+  gpu0-nvlink1: {width: 2}
+  gpu0-nvlink2: {width: 2}
+  gpu0-nvlink3: {width: 2}
+  gpu0-nvlink4: {width: 2}
+  gpu0-nvlink5: {width: 2}
+  gpu0-nvlink6: {width: 2}
+  gpu0-nvlink7: {width: 2}
+  gpu0-nvlink8: {width: 2}
+  gpu0-nvlink9: {width: 2}
+  gpu0-nvlink10: {width: 2}
+  gpu0-nvlink11: {width: 2}
+  gpu0-nvlink12: {width: 2}
+  gpu0-nvlink13: {width: 2}
+  gpu0-nvlink14: {width: 2}
+  gpu0-nvlink15: {width: 2}
+  gpu0-nvlink16: {width: 2}
+  gpu0-nvlink17: {width: 2}
+  gpu1-nvlink0: {width: 2}
+  gpu1-nvlink1: {width: 2}
+  gpu1-nvlink2: {width: 2}
+  gpu1-nvlink3: {width: 2}
+  gpu1-nvlink4: {width: 2}
+  gpu1-nvlink5: {width: 2}
+  gpu1-nvlink6: {width: 2}
+  gpu1-nvlink7: {width: 2}
+  gpu1-nvlink8: {width: 2}
+  gpu1-nvlink9: {width: 2}
+  gpu1-nvlink10: {width: 2}
+  gpu1-nvlink11: {width: 2}
+  gpu1-nvlink12: {width: 2}
+  gpu1-nvlink13: {width: 2}
+  gpu1-nvlink14: {width: 2}
+  gpu1-nvlink15: {width: 2}
+  gpu1-nvlink16: {width: 2}
+  gpu1-nvlink17: {width: 2}
+  gpu2-nvlink0: {width: 2}
+  gpu2-nvlink1: {width: 2}
+  gpu2-nvlink2: {width: 2}
+  gpu2-nvlink3: {width: 2}
+  gpu2-nvlink4: {width: 2}
+  gpu2-nvlink5: {width: 2}
+  gpu2-nvlink6: {width: 2}
+  gpu2-nvlink7: {width: 2}
+  gpu2-nvlink8: {width: 2}
+  gpu2-nvlink9: {width: 2}
+  gpu2-nvlink10: {width: 2}
+  gpu2-nvlink11: {width: 2}
+  gpu2-nvlink12: {width: 2}
+  gpu2-nvlink13: {width: 2}
+  gpu2-nvlink14: {width: 2}
+  gpu2-nvlink15: {width: 2}
+  gpu2-nvlink16: {width: 2}
+  gpu2-nvlink17: {width: 2}
+  gpu3-nvlink0: {width: 2}
+  gpu3-nvlink1: {width: 2}
+  gpu3-nvlink2: {width: 2}
+  gpu3-nvlink3: {width: 2}
+  gpu3-nvlink4: {width: 2}
+  gpu3-nvlink5: {width: 2}
+  gpu3-nvlink6: {width: 2}
+  gpu3-nvlink7: {width: 2}
+  gpu3-nvlink8: {width: 2}
+  gpu3-nvlink9: {width: 2}
+  gpu3-nvlink10: {width: 2}
+  gpu3-nvlink11: {width: 2}
+  gpu3-nvlink12: {width: 2}
+  gpu3-nvlink13: {width: 2}
+  gpu3-nvlink14: {width: 2}
+  gpu3-nvlink15: {width: 2}
+  gpu3-nvlink16: {width: 2}
+  gpu3-nvlink17: {width: 2}
+power:
+  sources: {feed: {external: true}}
+  graph: {feed: []}
+signals:
+  chassis.power: {from: "on(host.power, 5000, 200)"}
+wiring:
+  bmc: {sensors: ["chassis.*"], power: host, boot: 10s}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, ac-cycle: propagate,
+      host-reset: propagate, dc-cycle: propagate}
+hosts:
+  host: {complete: OSRunning}

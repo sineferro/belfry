@@ -1,0 +1,7 @@
+# A rack in the shape of an NVL72, all of it modeled: no enclosure has a virtual machine, so nothing here needs KVM.
+# make.sh writes site.yaml and roost/
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml
+networks: networks.yaml
+roost: roost

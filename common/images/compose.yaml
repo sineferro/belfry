@@ -1,0 +1,13 @@
+# The released images of our other projects that belfry runs, in a form that Dependabot reads. It raises an image only where its
+# name ends the line. Nothing starts this file. tyto's image is in the compose.yaml at the top. common/generate.sh writes
+# common/versions.env from both
+name: belfry-images
+services:
+  roost:
+    image: ${ROOST:-ghcr.io/sineferro/roost:v0.8.0}
+  parliament:
+    image: ${PARLIAMENT:-ghcr.io/sineferro/parliament:v0.4.0}
+  cuckoo:
+    image: ${CUCKOO:-ghcr.io/sineferro/cuckoo:v0.3.0}
+  flightpath:
+    image: ${FLIGHTPATH:-ghcr.io/sineferro/flightpath:v0.2.0}

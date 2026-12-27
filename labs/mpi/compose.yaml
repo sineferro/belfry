@@ -1,0 +1,8 @@
+# `docker compose up -d --wait` in this directory starts all of the lab: the machines, which parliament/ has as parliament wrote
+# it from lab.yaml, what all labs share, and the tool. Each lays over the one before, and the paths in all of them begin at
+# parliament/
+name: belfry-mpi
+include:
+  - path: [parliament/compose.yaml, ../../common/compose.yaml, tool.yaml]
+    project_directory: parliament
+    env_file: ../../common/versions.env

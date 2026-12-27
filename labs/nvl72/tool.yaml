@@ -1,0 +1,14 @@
+# There is no tool here but yours. The BMCs are at the ports 10001 to 10035 of 127.0.0.1 too, for a docker whose networks the
+# computer does not reach
+services:
+  # not on the network `machines`, as nothing here has a machine
+  lab:
+    networks: !override {lab: {ipv4_address: 172.30.0.10}}
+    ports: ["127.0.0.1:10001-10035:10001-10035"]
+    # as in common/compose.yaml, but without a change of user: parliament runs a lab without machines as user 1000 from the start
+    healthcheck:
+      test: [CMD-SHELL, "test -s /data/run/inventory && curl -sSfk -o /dev/null https://172.30.0.10:10001/redfish/v1/"]
+
+# docker publishes no port of a network that is internal
+networks:
+  lab: {internal: false}

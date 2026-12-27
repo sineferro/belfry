@@ -1,0 +1,75 @@
+# Of 172.30.0.0/24: .10 the lab, with the switches inside. card-N-C is the card in slot C of server N, and a volume of each slot
+# has the sockets of its cards: for the machine, and for the cable. Each frame is a datagram there. Linux lets 10 of them wait in
+# a new container, and what a card sends at once is more, so it would lose the rest
+x-card: &card
+  image: ${CUCKOO}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges]
+  network_mode: none
+  sysctls: &queue {net.unix.max_dgram_qlen: "512"}
+
+services:
+  # not on the network `machines`, as its machines have one inside the container
+  lab:
+    networks: !override {lab: {ipv4_address: 172.30.0.10}}
+    environment: {NAMESERVER: "${NAMESERVER:-172.30.0.6}"}
+    sysctls: *queue
+    volumes: ["cards-1:/cards/1", "cards-2:/cards/2", "guest:/guest:ro"]
+    depends_on: {disk: {condition: service_completed_successfully}, cards: {condition: service_completed_successfully}}
+
+  # what the machines ask this for goes to the DNS server that your computer asks. NAMESERVER names another
+  dns:
+    extends: {file: ../../../common/dns.yaml, service: dns}
+    networks: {lab: {ipv4_address: 172.30.0.6}}
+
+  # the disk that parliament makes the machines' from: Debian's cloud image `generic`
+  disk:
+    extends: {file: ../../../common/debian.yaml, service: disk}
+    volumes: ["guest:/guest"]
+    networks: [lab]
+
+  # a machine looks for its cards when it is switched on. cuckoo's image has no program that could tell whether they are there
+  cards:
+    image: ${PARLIAMENT}
+    command:
+      - sh
+      - -euc
+      - for card in 1/server-1 2/server-1 1/server-2 2/server-2; do until [ -S /cards/$$card ]; do sleep 0.2; done; done
+    network_mode: none
+    volumes: ["cards-1:/cards/1", "cards-2:/cards/2"]
+    depends_on: [card-1-1, card-1-2, card-2-1, card-2-2]
+
+  card-1-1:
+    <<: *card
+    volumes: ["cards-1:/cards", "../card.yaml:/card.yaml:ro"]
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/server-1, --wire, /cards/server-1.cable.vm,
+      --peer, /cards/server-1.cable.sw, --serial-number, SIM0000011,
+      --mac, "02:00:00:00:71:11", --guid, "02:00:00:03:00:00:71:11"]
+  card-1-2:
+    <<: *card
+    volumes: ["cards-2:/cards", "../card.yaml:/card.yaml:ro"]
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/server-1, --wire, /cards/server-1.cable.vm,
+      --peer, /cards/server-1.cable.sw, --serial-number, SIM0000012,
+      --mac, "02:00:00:00:71:12", --guid, "02:00:00:03:00:00:71:12"]
+  # each after the other card of its volume, as both would fill that while it is new
+  card-2-1:
+    <<: *card
+    volumes: ["cards-1:/cards", "../card.yaml:/card.yaml:ro"]
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/server-2, --wire, /cards/server-2.cable.vm,
+      --peer, /cards/server-2.cable.sw, --serial-number, SIM0000021,
+      --mac, "02:00:00:00:71:21", --guid, "02:00:00:03:00:00:71:21"]
+    depends_on: [card-1-1]
+  card-2-2:
+    <<: *card
+    volumes: ["cards-2:/cards", "../card.yaml:/card.yaml:ro"]
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/server-2, --wire, /cards/server-2.cable.vm,
+      --peer, /cards/server-2.cable.sw, --serial-number, SIM0000022,
+      --mac, "02:00:00:00:71:22", --guid, "02:00:00:03:00:00:71:22"]
+    depends_on: [card-1-2]
+
+volumes:
+  cards-1: {}
+  cards-2: {}
+  guest: {}

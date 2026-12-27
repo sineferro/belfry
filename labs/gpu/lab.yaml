@@ -1,0 +1,11 @@
+# A server with eight GPUs, whose machine boots Linux at once, on the lab's own network. make.sh writes site.yaml and roost/
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml
+roost: roost
+memory: 2048
+disk: 8192
+kvm: true
+powered: true
+network: namespace
+internet: true

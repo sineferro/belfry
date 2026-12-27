@@ -1,0 +1,6 @@
+# Around the PCI layout that NVIDIA published: see third-party/nvidia-k8s-test-infra
+# The BMC is invented: the listings say nothing about the tray's own
+apiVersion: roost/v1
+kind: Topology
+controllers:
+  bmc: {family: dmtf, exposed: [oob], levels: [L1]}

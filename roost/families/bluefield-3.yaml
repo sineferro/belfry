@@ -1,0 +1,17 @@
+# How the BMC of a BlueField-3 answers, as far as what NVIDIA published shows it: the form of its errors, an account that is named
+# by its user, and $expand. The rest is tyto's own
+apiVersion: roost/v1
+kind: Family
+baseline: dmtf
+roles:
+  system: /redfish/v1/Systems/Bluefield
+  chassis: /redfish/v1/Chassis/Card1
+  manager: /redfish/v1/Managers/Bluefield_BMC
+defaults:
+  errors:
+    code: {value: Base.1.15.0., from: capture}
+    messageId: {value: Base.1.15.0., from: capture}
+  sessions:
+    accountsByName: {value: true, from: capture}
+  queries:
+    expand: {"": {value: {levels: 6}, from: capture}}

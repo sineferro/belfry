@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+"""Prints a line of JSON for each GPU, as a program sees it by NVML. What NVML refuses has its reason in the place of a value."""
+import ctypes
+import json
+
+HOT = 0x20 | 0x40  # NVML's reasons for a slower clock that are for heat: by the software, and by the hardware
+nvml = ctypes.CDLL("libnvidia-ml.so.1")
+nvml.nvmlErrorString.restype = ctypes.c_char_p
+
+
+def ask(function, *args):
+    """The answer goes where the last argument says."""
+    code = getattr(nvml, function)(*args)
+    if code:
+        raise OSError(nvml.nvmlErrorString(code).decode())
+
+
+def number(function, *args, kind=ctypes.c_uint):
+    value = kind()
+    ask(function, *args, ctypes.byref(value))
+    return value.value
+
+
+def serial(gpu):
+    value = ctypes.create_string_buffer(30)
+    ask("nvmlDeviceGetSerial", gpu, value, len(value))
+    return value.value.decode()
+
+
+def links(gpu):
+    return ["up" if number("nvmlDeviceGetNvLinkState", gpu, link) else "down" for link in range(2)]  # a GPU of this lab has two
+
+
+def show(index):
+    line = {"gpu": index}
+    facts = {
+        "serial": serial,
+        "celsius": lambda gpu: number("nvmlDeviceGetTemperature", gpu, 0),
+        "slowed": lambda gpu: bool(number("nvmlDeviceGetCurrentClocksThrottleReasons", gpu, kind=ctypes.c_ulonglong) & HOT),
+        "nvlinks": links,
+    }
+    for name, fact in facts.items():
+        try:
+            gpu = ctypes.c_void_p(number("nvmlDeviceGetHandleByIndex_v2", index, kind=ctypes.c_void_p))
+            line[name] = fact(gpu)
+        except OSError as reason:
+            line[name] = str(reason)
+    print(json.dumps(line))
+
+
+ask("nvmlInit_v2")
+for each in range(number("nvmlDeviceGetCount_v2")):
+    show(each)

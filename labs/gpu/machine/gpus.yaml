@@ -1,0 +1,60 @@
+# What owlet has programs see. The names are those of roost/. What a GPU is comes from the example for an HGX H100 of Mokka,
+# NVIDIA's stand-in for its library, under Apache-2.0: https://github.com/NVIDIA/k8s-test-infra
+apiVersion: owlet/v0
+kind: GPUs
+gpus: [gpu0, gpu1, gpu2, gpu3, gpu4, gpu5, gpu6, gpu7]
+keys:
+  uuid: "q:{gpu}.uuid"
+  serialNumber: "q:{gpu}.serial"
+  module: "q:{gpu}.module"
+  pciAddress: "{gpu}.pci-address"
+  temperature: "q:{gpu}.temp0"
+  power: "q:{gpu}.power0"
+  powerState: "{gpu}.power"
+  health: "{gpu}.health"
+faults:
+  "f:{gpu}.absent": lost
+# each GPU has its links to four switches
+links:
+  - {widthKey: "{gpu}-nvlink0.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:05:00.0"}
+  - {widthKey: "{gpu}-nvlink1.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:06:00.0"}
+  - {widthKey: "{gpu}-nvlink2.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:07:00.0"}
+  - {widthKey: "{gpu}-nvlink3.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:08:00.0"}
+  - {widthKey: "{gpu}-nvlink4.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:05:00.0"}
+  - {widthKey: "{gpu}-nvlink5.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:06:00.0"}
+  - {widthKey: "{gpu}-nvlink6.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:07:00.0"}
+  - {widthKey: "{gpu}-nvlink7.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:08:00.0"}
+  - {widthKey: "{gpu}-nvlink8.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:05:00.0"}
+  - {widthKey: "{gpu}-nvlink9.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:06:00.0"}
+  - {widthKey: "{gpu}-nvlink10.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:07:00.0"}
+  - {widthKey: "{gpu}-nvlink11.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:08:00.0"}
+  - {widthKey: "{gpu}-nvlink12.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:05:00.0"}
+  - {widthKey: "{gpu}-nvlink13.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:06:00.0"}
+  - {widthKey: "{gpu}-nvlink14.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:07:00.0"}
+  - {widthKey: "{gpu}-nvlink15.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:08:00.0"}
+  - {widthKey: "{gpu}-nvlink16.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:05:00.0"}
+  - {widthKey: "{gpu}-nvlink17.link-width", remoteDeviceType: switch, remotePCIAddress: "0000:06:00.0"}
+mokka:
+  version: "1.0"
+  system: {driver_version: "580.65.06", nvml_version: "13.580.65", cuda_version: "13.0", cuda_version_major: 13,
+    cuda_version_minor: 0}
+  device_defaults:
+    name: NVIDIA H100 80GB HBM3
+    brand: nvidia
+    architecture: hopper
+    compute_capability: {major: 9, minor: 0}
+    num_gpu_cores: 16896
+    pci: {device_id: 0x233010DE, subsystem_id: 0x16C110DE}
+    pcie: {max_link_gen: 5, current_link_gen: 5, max_link_width: 16, current_link_width: 16}
+    memory: {total_bytes: 85899345920, reserved_bytes: 1073741824, free_bytes: 84825604096, used_bytes: 0}
+    bar1_memory: {total_bytes: 274877906944, free_bytes: 274877906944}
+    power: {management_supported: true, default_limit_mw: 700000, enforced_limit_mw: 700000, min_limit_mw: 200000,
+      max_limit_mw: 700000}
+    thermal: {max_operating_c: 83, slowdown_threshold_c: 87, shutdown_threshold_c: 92}
+    clocks: {graphics_current: 345, graphics_max: 1980, sm_current: 345, sm_max: 1980, memory_current: 2619, memory_max: 2619}
+    ecc: {mode_current: enabled, mode_pending: enabled}
+  nvlink:
+    version: 4
+    bandwidth_per_link_mbps: 26562
+    defaults: {duty_cycle: 1e-30} # no traffic: Mokka takes 0 as 5 % of the rate
+    switches: [{bdf: "0000:05:00.0"}, {bdf: "0000:06:00.0"}, {bdf: "0000:07:00.0"}, {bdf: "0000:08:00.0"}]

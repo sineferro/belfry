@@ -1,0 +1,8 @@
+
+This server has eight simulated GPUs. They can be looked at, and compute nothing.
+
+  gpustat          what they are, and how warm. gpustat -i 1 goes on
+  nvtop            the same as a picture
+  links            how many NVLinks of each are up
+  lspci -d 10de:   where they are on PCI
+

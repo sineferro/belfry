@@ -1,0 +1,5 @@
+# The firmware that the server starts with, as it was read
+apiVersion: roost/v1
+kind: Bundle
+controllers: {bmc: L1}
+components: {bios.fw: "1.4", bmc.image: "11.01.01"}

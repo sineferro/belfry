@@ -1,0 +1,14 @@
+# Two servers, whose machines have the lab's own network for Ethernet and an InfiniBand card each. The site is this lab's own
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml
+networks: networks.yaml
+roost: roost
+memory: 2048
+disk: 8192
+kvm: true
+powered: true
+network: namespace
+internet: true
+# the socket of the card of each machine, by the name of the machine
+slots: {1: {vfio-user: /cards}}

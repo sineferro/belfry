@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2024-2026 NVIDIA CORPORATION. Changed: converted by third-party/nvidia-k8s-test-infra/make.sh
+# Made from the listings that source names. Make it again from others rather than edit it.
+apiVersion: roost/v1
+kind: PCILayout
+source:
+    from: a Vera Rubin NVL72 compute tray, as NVIDIA published it
+    listings:
+        - form: functions
+          sha256: f10130dd257450d01eb09070b15b09ad5b4f0682457ee79743da57fc50136ade
+        - form: paths
+          sha256: 8a9f8ece08943122b198e7e4630deee23556f4a5f4476a7e0237325b6efa24c9
+functions:
+    - {address: "0001:00:00.0", root: "0001:00", bus: "01", id: "10de:2f95", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0001:01:00.0", parent: "0001:00:00.0", bus: "02", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0001:02:00.0", parent: "0001:01:00.0", bus: "03", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0001:02:01.0", parent: "0001:01:00.0", bus: "04", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0001:03:00.0", parent: "0001:02:00.0", id: "15b3:1025", class: "020000", numa: 0, part: nic0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0001:04:00.0", parent: "0001:02:01.0", bus: "05", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0001:05:04.0", parent: "0001:04:00.0", bus: "06", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0001:06:00.0", parent: "0001:05:04.0", id: "1344:51cd", class: "010802", numa: 0, part: drive0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:80:00.0", root: "0002:80", bus: "81", id: "10de:2f98", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:81:00.0", parent: "0002:80:00.0", id: "10de:3041", class: "030200", numa: 0, part: gpu0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:a0:00.0", root: "0002:a0", bus: "a1", id: "10de:2f98", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:a1:00.0", parent: "0002:a0:00.0", bus: "a2", id: "1a03:1150", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:a2:00.0", parent: "0002:a1:00.0", id: "1a03:2000", class: "030000", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:c0:00.0", root: "0002:c0", bus: "c1", id: "10de:2f98", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:c1:00.0", parent: "0002:c0:00.0", id: "10de:3041", class: "030200", numa: 0, part: gpu1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:e0:00.0", root: "0002:e0", bus: "e1", id: "10de:2f98", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0002:e1:00.0", parent: "0002:e0:00.0", id: "1912:0014", class: "0c0330", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0003:00:00.0", root: "0003:00", bus: "01", id: "10de:2f95", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0003:01:00.0", parent: "0003:00:00.0", id: "15b3:1025", class: "020000", numa: 0, part: nic1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:00:00.0", root: "0004:00", bus: "01", id: "10de:2f95", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:01:00.0", parent: "0004:00:00.0", bus: "02", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:02:00.0", parent: "0004:01:00.0", bus: "03", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:02:01.0", parent: "0004:01:00.0", bus: "04", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:03:00.0", parent: "0004:02:00.0", id: "15b3:1025", class: "020000", numa: 0, part: nic2, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:04:00.0", parent: "0004:02:01.0", bus: "05", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:05:04.0", parent: "0004:04:00.0", bus: "06", id: "15b3:197c", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0004:06:00.0", parent: "0004:05:04.0", id: "1344:51cd", class: "010802", numa: 0, part: drive1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0005:00:00.0", root: "0005:00", id: "10de:2f97", class: "060400", numa: 0, unsaid: [bus, subsystem, revision, link, maxLink]}
+    - {address: "0005:40:00.0", root: "0005:40", bus: "41", id: "10de:2f96", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0005:41:00.0", parent: "0005:40:00.0", id: "15b3:a2df", class: "020000", numa: 0, part: dpu0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0005:41:00.1", parent: "0005:40:00.0", id: "15b3:a2df", class: "020000", numa: 0, part: dpu0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0005:c0:00.0", root: "0005:c0", id: "10de:2f97", class: "060400", numa: 0, unsaid: [bus, subsystem, revision, link, maxLink]}
+    - {address: "0006:00:00.0", root: "0006:00", bus: "01", id: "10de:2f95", class: "060400", numa: 0, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0006:01:00.0", parent: "0006:00:00.0", id: "15b3:1025", class: "020000", numa: 0, part: nic3, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:00:00.0", root: "0009:00", bus: "01", id: "10de:2f95", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:01:00.0", parent: "0009:00:00.0", bus: "02", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:02:00.0", parent: "0009:01:00.0", bus: "03", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:02:01.0", parent: "0009:01:00.0", bus: "04", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:03:00.0", parent: "0009:02:00.0", id: "15b3:1025", class: "020000", numa: 1, part: nic4, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:04:00.0", parent: "0009:02:01.0", bus: "05", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:05:04.0", parent: "0009:04:00.0", bus: "06", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "0009:06:00.0", parent: "0009:05:04.0", id: "1344:51cd", class: "010802", numa: 1, part: drive2, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000a:80:00.0", root: "000a:80", bus: "81", id: "10de:2f98", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000a:81:00.0", parent: "000a:80:00.0", id: "10de:3041", class: "030200", numa: 1, part: gpu2, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000a:a0:00.0", root: "000a:a0", bus: "a1", id: "10de:2f97", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000a:a1:00.0", parent: "000a:a0:00.0", id: "1344:51c9", class: "010802", numa: 1, part: drive3, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000a:e0:00.0", root: "000a:e0", bus: "e1", id: "10de:2f98", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000a:e1:00.0", parent: "000a:e0:00.0", id: "10de:3041", class: "030200", numa: 1, part: gpu3, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000b:00:00.0", root: "000b:00", bus: "01", id: "10de:2f95", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000b:01:00.0", parent: "000b:00:00.0", id: "15b3:1025", class: "020000", numa: 1, part: nic5, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:00:00.0", root: "000c:00", bus: "01", id: "10de:2f95", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:01:00.0", parent: "000c:00:00.0", bus: "02", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:02:00.0", parent: "000c:01:00.0", bus: "03", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:02:01.0", parent: "000c:01:00.0", bus: "04", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:03:00.0", parent: "000c:02:00.0", id: "15b3:1025", class: "020000", numa: 1, part: nic6, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:04:00.0", parent: "000c:02:01.0", bus: "05", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:05:04.0", parent: "000c:04:00.0", bus: "06", id: "15b3:197c", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000c:06:00.0", parent: "000c:05:04.0", id: "1344:51cd", class: "010802", numa: 1, part: drive4, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000d:00:00.0", root: "000d:00", id: "10de:2f97", class: "060400", numa: 1, unsaid: [bus, subsystem, revision, link, maxLink]}
+    - {address: "000d:40:00.0", root: "000d:40", bus: "41", id: "10de:2f96", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000d:41:00.0", parent: "000d:40:00.0", id: "15b3:a2df", class: "020000", numa: 1, part: dpu1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000d:41:00.1", parent: "000d:40:00.0", id: "15b3:a2df", class: "020000", numa: 1, part: dpu1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000d:c0:00.0", root: "000d:c0", id: "10de:2f97", class: "060400", numa: 1, unsaid: [bus, subsystem, revision, link, maxLink]}
+    - {address: "000e:00:00.0", root: "000e:00", bus: "01", id: "10de:2f95", class: "060400", numa: 1, unsaid: [subsystem, revision, link, maxLink]}
+    - {address: "000e:01:00.0", parent: "000e:00:00.0", id: "15b3:1025", class: "020000", numa: 1, part: nic7, unsaid: [subsystem, revision, link, maxLink]}

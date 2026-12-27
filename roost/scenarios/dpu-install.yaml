@@ -1,0 +1,86 @@
+# An update is refused while the BMC does not have the rshim, and one to the BMC's own firmware always. An image that has
+# arrived, here by an act at the machine since a run serves no file, installs the card's OS and firmware; the NIC's waits for a
+# power cycle. One cut by a power cycle leaves no OS to boot until the next image. The versions are made up.
+apiVersion: roost/v1
+kind: Scenario
+needs: [choices, firmware-update, reset]
+roles: [system, manager]
+with: {inventory: /redfish/v1/UpdateService/FirmwareInventory}
+steps:
+  - session:
+      login: admin
+      requests:
+        - method: POST
+          path: /redfish/v1/UpdateService/Actions/UpdateService.SimpleUpdate
+          body: {TransferProtocol: HTTP, ImageURI: 192.0.2.1//images/new.bfb,
+            Targets: [redfish/v1/UpdateService/FirmwareInventory/DPU_OS]}
+          expect: {status: 404, at: {/error/code: Base.1.15.0.ResourceNotFound,
+            /error/@Message.ExtendedInfo/0/MessageArgs/1: /dev/rshim0/boot}}
+        - {method: PATCH, path: "{manager}/Oem/Nvidia", body: {BmcRShim: {BmcRShimEnabled: true}}, expect: {outcome: ok}}
+        - {method: GET, path: "{manager}/Oem/Nvidia", expect: {at: {/BmcRShim/BmcRShimEnabled: true}}}
+        - method: POST
+          path: /redfish/v1/UpdateService/Actions/UpdateService.SimpleUpdate
+          body: {TransferProtocol: HTTP, ImageURI: 192.0.2.1//images/new.bfb,
+            Targets: [redfish/v1/UpdateService/FirmwareInventory/BMC_Firmware]}
+          expect: {status: 400}
+        - {method: GET, path: "{inventory}/DPU_NIC", save: [{name: nic, at: /Version}]}
+        - {method: GET, path: "{inventory}/DPU_OS", save: [{name: os, at: /Version}]}
+  - operator:
+      act: machine-install
+      body: {computer: arm, images: [{component: arm-disk, firmware: os, version: "9.1"},
+        {component: arm-disk, firmware: atf, version: "9.2"}, {component: arm-disk, firmware: uefi, version: "9.3"},
+        {component: arm-disk, firmware: bsp, version: "9.4"}, {component: arm-disk, firmware: ofed, version: "9.5"},
+        {component: card, firmware: nic, version: "9.6"}]}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On", /BootProgress/LastState: OEM}}}
+        - {method: GET, path: "{inventory}/DPU_OS", expect: {at: {/Version: {same: os}}}}
+  - operator: {act: clock-advance, body: {by: 6m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: {at: {/BootProgress/LastState: OSRunning}}}
+        - {method: GET, path: "{inventory}/DPU_OS", expect: {at: {/Version: "9.1"}}}
+        - {method: GET, path: "{inventory}/DPU_ATF", expect: {at: {/Version: "9.2"}}}
+        - {method: GET, path: "{inventory}/DPU_UEFI", expect: {at: {/Version: "9.3"}}}
+        - {method: GET, path: "{inventory}/DPU_BSP", expect: {at: {/Version: "9.4"}}}
+        - {method: GET, path: "{inventory}/DPU_OFED", expect: {at: {/Version: "9.5"}}}
+        - {method: GET, path: "{inventory}/DPU_NIC", expect: {at: {/Version: {same: nic}}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: PowerCycle}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests: [{method: GET, path: "{inventory}/DPU_NIC", expect: {at: {/Version: "9.6"}}}]
+  - operator: {act: machine-install, body: {computer: arm, images: [{component: arm-disk, firmware: os, version: "9.7"}]}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: PowerCycle}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On", /BootProgress/LastState: SetupEntered}}}
+        - {method: GET, path: "{inventory}/DPU_OS", expect: {at: {/Version: none}}}
+  - operator: {act: machine-install, body: {computer: arm, images: [{component: arm-disk, firmware: os, version: "9.7"}]}}
+  - operator: {act: clock-advance, body: {by: 7m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: {at: {/BootProgress/LastState: OSRunning}}}
+        - {method: GET, path: "{inventory}/DPU_OS", expect: {at: {/Version: "9.7"}}}
+        # No server is at the address, so that the task fails; it shows its request all the same.
+        - method: POST
+          path: /redfish/v1/UpdateService/Actions/UpdateService.SimpleUpdate
+          body: {TransferProtocol: HTTP, ImageURI: "127.0.0.1:1//images/new.bfb",
+            Targets: [redfish/v1/UpdateService/FirmwareInventory/DPU_OS]}
+          expect: {status: 202}
+          save: [{name: task, at: /@odata.id}]
+        - method: GET
+          path: "{$task}"
+          expect: {at: {/HidePayload: false, /Payload/HttpOperation: POST,
+            /Payload/TargetUri: /redfish/v1/UpdateService/Actions/UpdateService.SimpleUpdate,
+            /TaskMonitor: /redfish/v1/TaskService/Tasks/1/Monitor}}

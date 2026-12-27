@@ -1,0 +1,28 @@
+# For a lab whose machines have GPUs: owlet's two packages, for a web server to give out. A lab says where /packages is
+services:
+  owlet:
+    image: ${PARLIAMENT}
+    command:
+      - sh
+      - -euc
+      - |
+        cd /packages
+        [ ! -e owlet_amd64.deb ] || exit 0
+        if [ -n "$$OWLET_DIR" ]; then
+          for p in owlet-nvml owlet; do cp /own/$${p}_*_amd64.deb "$${p}.new"; done
+        else
+          for p in owlet-nvml owlet; do curl -sSfLo "$${p}.new" "$$FROM/v$$VERSION/$${p}_$${VERSION}_amd64.deb"; done
+          echo "$$SHA256" | sha256sum -c -
+        fi
+        chmod 0644 ./*.new
+        for p in owlet-nvml owlet; do mv "$${p}.new" "$${p}_amd64.deb"; done
+    user: "0:0"
+    environment:
+      # a directory with both packages, to have the machines run a build of your own
+      OWLET_DIR: ${OWLET_DIR:-}
+      FROM: https://github.com/sineferro/owlet/releases/download
+      VERSION: 0.3.0
+      SHA256: |-
+        ae62b1c1012b0f99566cbc96eaf11f6ddb2da7b486ef905d9a5c4bf103f761c5  owlet.new
+        be9b8a5d1620f82f53bb6761e8407e38499d4a2fe49eda925ac36e1eb5399fa2  owlet-nvml.new
+    volumes: ["${OWLET_DIR:-.}:/own:ro"]

@@ -1,0 +1,114 @@
+# Written by make.sh. Every tray hangs on one busbar, which four of the eight shelves can hold up, and each of the two feeds has
+# four of them. The first link of a GPU goes to the first switch of nvswitch-1, the second to the other there, and so on. The
+# links of the first GPU of each tray are in cartridge-1, those of the second in cartridge-2, and so on
+apiVersion: parliament/v0
+kind: Site
+places:
+  r1: {kind: rack}
+networks:
+  nvl: {technology: NVLink}
+kinds:
+  tray:
+    platform: tray
+    powered: {host.power: "on"}
+    load: "q:chassis.power"
+    ports: {"gpu0-nvlink{0..17}": 2, "gpu1-nvlink{0..17}": 2, "gpu2-nvlink{0..17}": 2, "gpu3-nvlink{0..17}": 2}
+    network:
+      "gpu0-nvlink{0..17}": {of: nvl}
+      "gpu1-nvlink{0..17}": {of: nvl}
+      "gpu2-nvlink{0..17}": {of: nvl}
+      "gpu3-nvlink{0..17}": {of: nvl}
+  nvswitch:
+    platform: nvswitch
+    powered: {host.power: "on"}
+    load: "q:chassis.power"
+    ports: {"sw0-p{0..71}": 2, "sw1-p{0..71}": 2}
+    network:
+      "sw0-p{0..71}": {of: nvl, joins: hosts}
+      "sw1-p{0..71}": {of: nvl, joins: hosts}
+  shelf:
+    platform: shelf
+    delivers: {output.power: "on"}
+    load: "q:chassis.power"
+feeds:
+  "feed-{1..2}": {at: r1, capacity: 150000}
+buses:
+  busbar: {at: r1, from: ["shelf-{1..8}"], need: 4, capacity: 150000}
+enclosures:
+  "shelf-{1..4}": {kind: shelf, at: "r1/{1..4}", feeds: {from: [feed-1]}}
+  "shelf-{5..8}": {kind: shelf, at: "r1/{5..8}", feeds: {from: [feed-2]}}
+  "tray-{1..18}": {kind: tray, at: "r1/{11..28}", feeds: {from: [busbar]}}
+  "nvswitch-{1..9}": {kind: nvswitch, at: "r1/{31..39}", feeds: {from: [busbar]}}
+links:
+  - {a: "tray-{1..18}/gpu0-nvlink0", b: "nvswitch-1/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink1", b: "nvswitch-1/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink2", b: "nvswitch-2/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink3", b: "nvswitch-2/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink4", b: "nvswitch-3/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink5", b: "nvswitch-3/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink6", b: "nvswitch-4/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink7", b: "nvswitch-4/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink8", b: "nvswitch-5/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink9", b: "nvswitch-5/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink10", b: "nvswitch-6/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink11", b: "nvswitch-6/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink12", b: "nvswitch-7/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink13", b: "nvswitch-7/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink14", b: "nvswitch-8/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink15", b: "nvswitch-8/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink16", b: "nvswitch-9/sw0-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu0-nvlink17", b: "nvswitch-9/sw1-p{0..17}", path: cartridge-1}
+  - {a: "tray-{1..18}/gpu1-nvlink0", b: "nvswitch-1/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink1", b: "nvswitch-1/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink2", b: "nvswitch-2/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink3", b: "nvswitch-2/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink4", b: "nvswitch-3/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink5", b: "nvswitch-3/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink6", b: "nvswitch-4/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink7", b: "nvswitch-4/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink8", b: "nvswitch-5/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink9", b: "nvswitch-5/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink10", b: "nvswitch-6/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink11", b: "nvswitch-6/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink12", b: "nvswitch-7/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink13", b: "nvswitch-7/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink14", b: "nvswitch-8/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink15", b: "nvswitch-8/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink16", b: "nvswitch-9/sw0-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu1-nvlink17", b: "nvswitch-9/sw1-p{18..35}", path: cartridge-2}
+  - {a: "tray-{1..18}/gpu2-nvlink0", b: "nvswitch-1/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink1", b: "nvswitch-1/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink2", b: "nvswitch-2/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink3", b: "nvswitch-2/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink4", b: "nvswitch-3/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink5", b: "nvswitch-3/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink6", b: "nvswitch-4/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink7", b: "nvswitch-4/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink8", b: "nvswitch-5/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink9", b: "nvswitch-5/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink10", b: "nvswitch-6/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink11", b: "nvswitch-6/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink12", b: "nvswitch-7/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink13", b: "nvswitch-7/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink14", b: "nvswitch-8/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink15", b: "nvswitch-8/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink16", b: "nvswitch-9/sw0-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu2-nvlink17", b: "nvswitch-9/sw1-p{36..53}", path: cartridge-3}
+  - {a: "tray-{1..18}/gpu3-nvlink0", b: "nvswitch-1/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink1", b: "nvswitch-1/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink2", b: "nvswitch-2/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink3", b: "nvswitch-2/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink4", b: "nvswitch-3/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink5", b: "nvswitch-3/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink6", b: "nvswitch-4/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink7", b: "nvswitch-4/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink8", b: "nvswitch-5/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink9", b: "nvswitch-5/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink10", b: "nvswitch-6/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink11", b: "nvswitch-6/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink12", b: "nvswitch-7/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink13", b: "nvswitch-7/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink14", b: "nvswitch-8/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink15", b: "nvswitch-8/sw1-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink16", b: "nvswitch-9/sw0-p{54..71}", path: cartridge-4}
+  - {a: "tray-{1..18}/gpu3-nvlink17", b: "nvswitch-9/sw1-p{54..71}", path: cartridge-4}

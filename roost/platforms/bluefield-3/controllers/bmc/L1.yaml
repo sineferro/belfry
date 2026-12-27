@@ -1,0 +1,142 @@
+# What the BMC can do, and which of its Redfish values move with the card. The rest stays as NVIDIA published it. What it does
+# on a write follows NVIDIA's BMC manual, v26.01, where that says it, and is ours where it does not
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: bluefield-3}]
+capabilities:
+  reset: {acts: {ForceRestart: host-reset, PowerCycle: dc-cycle}}
+  choices:
+    places:
+      - {choice: card.mode, at: "{system}/Oem/Nvidia/Actions/Mode.Set#/Mode"}
+      - {choice: card.host-rshim, at: "{system}/Oem/Nvidia/Actions/HostRshim.Set#/HostRshim"}
+      - {choice: card.bmc-rshim, at: "{manager}/Oem/Nvidia#/BmcRShim/BmcRShimEnabled"}
+      - {choice: card.secure-boot, at: "{system}/SecureBoot#/SecureBootEnable", pending: "{system}/SecureBoot#/SecureBootEnable"}
+  # Each addition is answered with a task that a restart of the Arm cores ends
+  certificates:
+    collections:
+      - {collection: "{system}/SecureBoot/SecureBootDatabases/PK/Certificates", most: 1, choice: card.platform-key, answer: task}
+      - {collection: "{system}/SecureBoot/SecureBootDatabases/KEK/Certificates", most: 16, choice: card.key-exchange-keys,
+         answer: task}
+      - {collection: "{system}/SecureBoot/SecureBootDatabases/db/Certificates", most: 16, choice: card.allowed-keys, answer: task}
+      - {collection: "{system}/SecureBoot/SecureBootDatabases/dbx/Certificates", most: 16, choice: card.forbidden-keys,
+         answer: task}
+      - {collection: "{system}/SecureBoot/SecureBootDatabases/dbt/Certificates", most: 16, choice: card.timestamp-keys,
+         answer: task}
+  machine-acts:
+    acts:
+      - {path: "{system}/Oem/Nvidia/SOC.ForceReset", method: POST, act: dc-cycle-forced}
+  event-log:
+    logs:
+      events:
+        service: "{system}/LogServices/EventLog"
+        capacity: 300
+        full: wrap
+        type: "#LogEntry.v1_13_0.LogEntry"
+        members: whole
+        entries:
+          # The manual has a reset of the cores alone write this, and a power cycle DPU Hard Reset. No key tells the two apart
+          reset:
+            on:
+              - {key: arm.boot-progress, to: PrimaryProcessorInitializationStarted}
+              - {key: arm.boot-progress, to: OEM}
+            entryType: Event
+            severity: OK
+            message: DPU Warm Reset
+  staged-settings: {enumerations: {NicMode: [DpuMode, NicMode]}}
+  stored-settings:
+    pointers:
+      - {pointer: /NTP/NTPServers, kind: strings}
+      - {pointer: /NTP/ProtocolEnabled, kind: boolean}
+  # The manual has both written at the settings, not at the system, and the mode as UEFI alone, where the system lists Legacy too
+  boot-override: {settings: "{system}/Settings", livePatch: refuse, modes: [UEFI]}
+  boot-order: {settings: "{system}/Settings", livePatch: refuse}
+  firmware-update:
+    # The bound of a push is the MaxImageSizeBytes that the BMC shows. That of a fetched image is ours
+    maxImage: 209715200
+    fetch: {protocols: [HTTP, HTTPS], maxImage: 2147483648, limit: 30m, background: true}
+    task:
+      completes: transferred
+      payload: shown
+      monitors: /redfish/v1/TaskService/Tasks/{id}/Monitor
+      # A task cannot name its file, so the word image stands where the manual has the file's name
+      messages:
+        Update.1.0.TransferringToComponent:
+          {message: "Image '%1' is being transferred to '%2'.", messageArgs: [image, /dev/rshim0/boot]}
+        Update.1.0.TransferFailed:
+          {message: "Transfer of image '%1' to '%2' failed.", messageArgs: [image, /dev/rshim0/boot]}
+    phases: {transfer: {messages: [Update.1.0.TransferringToComponent]}}
+    requires:
+      - {that: "mirror(card.bmc-rshim.active) == true", refusal: no-rshim}
+      - {that: "mirror(card.host-rshim.active) != Enabled", refusal: no-rshim}
+    # DPU_OS, the one target that the manual names for a BFB, stands for all that a BFB installs
+    targets: not-a-target
+    targetFirmware:
+      /redfish/v1/UpdateService/FirmwareInventory/DPU_OS:
+        [arm-disk.os, arm-disk.atf, arm-disk.uefi, arm-disk.bsp, arm-disk.ofed, card.nic]
+    busy: busy
+    tooLarge: too-large
+    mismatch: no-image
+    refusals:
+      no-rshim: {now: {status: 404, form: redfish, messageId: ResourceNotFound, messageArgs: [Target, /dev/rshim0/boot]}}
+      not-a-target:
+        now: {status: 400, form: redfish, messageId: ActionParameterNotSupported,
+          messageArgs: [Targets, UpdateService.SimpleUpdate]}
+      busy: {now: {status: 503, form: redfish, messageId: ServiceTemporarilyUnavailable, messageArgs: ["30"]}}
+      too-large: {now: {status: 413, form: empty}}
+      no-image: {task: {phase: transfer, messages: [Update.1.0.TransferFailed]}}
+stated:
+  - {at: "/redfish/v1/Systems/Bluefield#/SerialNumber", source: "q:card.serial"}
+  - {at: "/redfish/v1/Chassis/Card1#/SerialNumber", source: "q:card.serial"}
+  - {at: "/redfish/v1/Chassis/Bluefield_BMC#/SerialNumber", source: "q:card.serial"}
+  - {at: "/redfish/v1/Managers/Bluefield_BMC#/FirmwareVersion", source: bmc.image.active}
+  - {at: "/redfish/v1/Systems/Bluefield#/PowerState", source: arm.power, words: {"off": Paused}}
+  - {at: "/redfish/v1/Systems/Bluefield#/Status/State", source: arm.power, words: {"on": Enabled, "off": StandbyOffline},
+     shared: true}
+  - {at: "/redfish/v1/Systems/Bluefield/Oem/Nvidia#/Mode", source: card.mode.active}
+  - {at: "/redfish/v1/Systems/Bluefield/Oem/Nvidia#/HostRshim", source: card.host-rshim.active}
+  - {at: "/redfish/v1/Systems/Bluefield/SecureBoot#/SecureBootMode", source: card.platform-key.active,
+     words: {"false": SetupMode, "true": UserMode}}
+  # Without a platform key no boot is a secure one, whatever is enabled
+  - {at: "/redfish/v1/Systems/Bluefield/SecureBoot#/SecureBootCurrentBoot", source: card.secure-boot.active,
+     words: {"false": Disabled, "true": Enabled}, while: "mirror(card.platform-key.active) == true", else: Disabled}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/DPU_OS#/Version", source: arm-disk.os.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/DPU_ATF#/Version", source: arm-disk.atf.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/DPU_UEFI#/Version", source: arm-disk.uefi.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/DPU_BSP#/Version", source: arm-disk.bsp.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/DPU_OFED#/Version", source: arm-disk.ofed.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/DPU_NIC#/Version", source: card.nic.active}
+  - {at: "/redfish/v1/Systems/Bluefield#/BootProgress/LastState", source: arm.boot-progress}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/12V_ATX#/Reading", source: "q:card.s-12v-atx", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/12V_PCIe#/Reading", source: "q:card.s-12v-pcie", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/1V_BMC#/Reading", source: "q:card.s-1v-bmc", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/1_2V_BMC#/Reading", source: "q:card.s-1-2v-bmc", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/1_8V#/Reading", source: "q:card.s-1-8v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/1_8V_BMC#/Reading", source: "q:card.s-1-8v-bmc", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/2_5V#/Reading", source: "q:card.s-2-5v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/3_3V#/Reading", source: "q:card.s-3-3v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/3_3V_RGM#/Reading", source: "q:card.s-3-3v-rgm", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/5V#/Reading", source: "q:card.s-5v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/DVDD#/Reading", source: "q:card.dvdd", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/HVDD#/Reading", source: "q:card.hvdd", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/VDD#/Reading", source: "q:card.vdd", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/VDDQ#/Reading", source: "q:card.vddq", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/VDD_CPU_L#/Reading", source: "q:card.vdd-cpu-l", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/VDD_CPU_R#/Reading", source: "q:card.vdd-cpu-r", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Sensors/bluefield_temp#/Reading", source: "q:card.bluefield-temp", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Thermal#/Temperatures/0/ReadingCelsius", source: "q:card.bluefield-temp", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/0/ReadingVolts", source: "q:card.s-1-2v-bmc", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/1/ReadingVolts", source: "q:card.s-1-8v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/2/ReadingVolts", source: "q:card.s-1-8v-bmc", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/3/ReadingVolts", source: "q:card.s-12v-atx", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/4/ReadingVolts", source: "q:card.s-12v-pcie", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/5/ReadingVolts", source: "q:card.s-1v-bmc", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/6/ReadingVolts", source: "q:card.s-2-5v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/7/ReadingVolts", source: "q:card.s-3-3v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/8/ReadingVolts", source: "q:card.s-3-3v-rgm", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/9/ReadingVolts", source: "q:card.s-5v", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/10/ReadingVolts", source: "q:card.dvdd-page", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/11/ReadingVolts", source: "q:card.hvdd", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/12/ReadingVolts", source: "q:card.vdd", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/13/ReadingVolts", source: "q:card.vdd-cpu-l", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/14/ReadingVolts", source: "q:card.vdd-cpu-r", shared: true}
+  - {at: "/redfish/v1/Chassis/Card1/Power#/Voltages/15/ReadingVolts", source: "q:card.vddq", shared: true}

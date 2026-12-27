@@ -1,0 +1,16 @@
+# Of 10.79.0.0/24: .2 Warewulf, .10 the lab, .11 and .12 the machines, .100 to .150 the machines while they start
+services:
+  warewulf:
+    build: ../image
+    hostname: warewulf
+    # systemd wants its own cgroups to write in
+    cap_add: [NET_ADMIN, NET_RAW]
+    security_opt: [writable-cgroups=true]
+    cgroup: private
+    tmpfs: [/run, /run/lock]
+    volumes: ["../warewulf.conf:/etc/warewulf/warewulf.conf:ro"]
+    networks: {lab: {ipv4_address: 172.30.0.2}, machines: {ipv4_address: 10.79.0.2}}
+    healthcheck:
+      test: [CMD, systemctl, is-active, warewulfd]
+      interval: 2s
+      retries: 60

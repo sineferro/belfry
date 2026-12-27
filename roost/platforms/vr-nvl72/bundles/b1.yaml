@@ -1,0 +1,5 @@
+# Around the PCI layout that NVIDIA published: see third-party/nvidia-k8s-test-infra
+apiVersion: roost/v1
+kind: Bundle
+controllers: {bmc: L1}
+components: {bmc.image: "1.0"}

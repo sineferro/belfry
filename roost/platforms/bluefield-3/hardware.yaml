@@ -1,0 +1,88 @@
+# The card behind the BMC, by itself: its Arm cores are the computer, and the slot that it is in gives it power. The readings are
+# those that NVIDIA published. How the card acts on a reset, a mode or an image follows NVIDIA's BMC manual where that says it,
+# and how long that takes is ours
+apiVersion: roost/v1
+kind: Hardware
+sku: bluefield-3
+computers:
+  arm: {}
+components:
+  bmc: {kind: bmc, firmware: [image]}
+  card:
+    kind: card
+    firmware: [nic]
+    # What a client chooses, and what has to happen, in this order, before the choice is in effect
+    choices:
+      mode: {values: [DpuMode, NicMode], realisedBy: [host-reset, host-reset, dc-cycle]}
+      bmc-rshim: {values: ["false", "true"], realisedBy: none}
+      host-rshim: {values: [Disabled, Enabled], realisedBy: none}
+      secure-boot: {values: ["false", "true"], realisedBy: [host-reset, host-reset]}
+      # Whether a certificate was added to each database, which UEFI takes in as the Arm cores restart
+      platform-key: {values: ["false", "true"], realisedBy: host-reset}
+      key-exchange-keys: {values: ["false", "true"], realisedBy: host-reset}
+      allowed-keys: {values: ["false", "true"], realisedBy: host-reset}
+      forbidden-keys: {values: ["false", "true"], realisedBy: host-reset}
+      timestamp-keys: {values: ["false", "true"], realisedBy: host-reset}
+  arm-disk: {kind: disk, firmware: [os, atf, uefi, bsp, ofed]}
+  # The slot as the card feels it: whether the server holds the card in reset (PERST). The card has no way to know that by itself,
+  # so an act says it. asserted is first, as a card without a server has nothing that keeps it from a power cycle
+  host-slot: {kind: slot, choices: {perst: {values: [asserted, released], realisedBy: none}}}
+  # The card's end of the network function that the server has of it
+  pf0: {kind: port}
+links: {pf0: {width: 1}}
+power:
+  sources: {slot: {external: true}}
+  graph: {slot: [card]}
+signals:
+  # What the card draws from its slot, in watts. The published answers have no such reading, so both numbers are made up
+  card.draw: {from: "on(arm.power, 75, 20)"}
+  card.s-12v-atx: {from: "12.2"}
+  card.s-12v-pcie: {from: "12.224"}
+  card.s-1v-bmc: {from: "0.996"}
+  card.s-1-2v-bmc: {from: "1.201"}
+  card.s-1-8v: {from: "1.806"}
+  card.s-1-8v-bmc: {from: "1.8108"}
+  card.s-2-5v: {from: "2.5008"}
+  card.s-3-3v: {from: "3.3429"}
+  card.s-3-3v-rgm: {from: "3.3584"}
+  card.s-5v: {from: "5.0033"}
+  card.dvdd: {from: "0.842"}
+  card.hvdd: {from: "1.21"}
+  card.vdd: {from: "0.856"}
+  card.vddq: {from: "1.12"}
+  card.vdd-cpu-l: {from: "0.891"}
+  card.vdd-cpu-r: {from: "0.891"}
+  card.bluefield-temp: {from: "57.0"}
+  card.dvdd-page: {from: "sum(card.dvdd, -0.003)"}
+wiring:
+  bmc:
+    power: arm
+    flash: [bmc, card, arm-disk]
+    sensors: ["card.*"]
+firmwareRules:
+  bmc.image: {realisedBy: controller-reset}
+  card.nic: {realisedBy: dc-cycle}
+  disk.os: {realisedBy: none, interrupted: recovery, recovery: "none"}
+  disk.bsp: {realisedBy: none, interrupted: recovery, recovery: "none"}
+  disk.ofed: {realisedBy: none, interrupted: recovery, recovery: "none"}
+  disk.atf: {realisedBy: none}
+  disk.uefi: {realisedBy: none}
+statechart:
+  arm:
+    regions: [power, boot-progress]
+    # A power cycle needs the server to hold the card in reset. SOC.ForceReset asks nobody
+    guards: {dc-cycle: "mirror(host-slot.perst.active) == asserted"}
+    parentEvents:
+      ac-loss: propagate
+      ac-restore: power-on
+      standby: propagate
+      host-reset: propagate
+      dc-cycle: propagate
+      ac-cycle: propagate
+hosts:
+  arm:
+    complete: OSRunning
+    noBoot: SetupEntered
+    startsWhile: "mirror(card.mode.active) != NicMode"
+    resetWhenOff: start
+    install: {part: arm-disk, state: OEM, for: 5m}

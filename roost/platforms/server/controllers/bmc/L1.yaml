@@ -1,0 +1,117 @@
+# What the BMC can do, what it says over IPMI, and which of its Redfish values move with the machine
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: server}]
+capabilities:
+  reset: {acts: {"On": on, ForceOff: off, ForceRestart: host-reset, GracefulShutdown: shutdown, GracefulRestart: restart,
+    PowerCycle: dc-cycle}}
+  boot-override: {modes: [UEFI], enablements: [Disabled, Once, Continuous]}
+  network-links: {}
+  firmware-update:
+    fetch: {protocols: [HTTP, HTTPS]}
+    task: {messages: {ImageVerificationFailed: {message: The image could not be verified.}}}
+    refusals:
+      bad-image: {now: {status: 400, form: redfish, messageId: PropertyValueNotInList}}
+      unknown-image: {task: {phase: verify, messages: [ImageVerificationFailed]}}
+    mismatch: unknown-image
+    phases: {verify: {for: 1s}, apply: {for: 3s}}
+  # lets the services of the BMC hang or crash
+  surface-life:
+    redfish: {restart: 5s}
+    ipmi: {restart: 5s}
+ipmi:
+  # The sensors. A raw value times `m` is the reading, and the thresholds are raw values
+  sdr:
+    - id: 1
+      full: {owner: 0x20, number: 1, entity: {id: 55, instance: 1}, type: 1, eventType: 1, units: {base: 1},
+        m: 1, maximum: 255, capabilities: {thresholdAccess: 1}, deassertionMask: 0x3000, readingMask: 0x18,
+        thresholds: {upperNonCritical: 35, upperCritical: 40}, idString: Inlet Temp}
+      reading: {source: "q:board.inlet"}
+    - id: 2
+      full: {owner: 0x20, number: 2, entity: {id: 3, instance: 1}, type: 1, eventType: 1, units: {base: 1},
+        m: 1, maximum: 255, capabilities: {thresholdAccess: 1}, deassertionMask: 0x3000, readingMask: 0x18,
+        thresholds: {upperNonCritical: 85, upperCritical: 95}, idString: CPU1 Temp}
+      reading: {source: "q:cpu1.temp"}
+    - id: 3
+      full: {owner: 0x20, number: 3, entity: {id: 3, instance: 2}, type: 1, eventType: 1, units: {base: 1},
+        m: 1, maximum: 255, capabilities: {thresholdAccess: 1}, deassertionMask: 0x3000, readingMask: 0x18,
+        thresholds: {upperNonCritical: 85, upperCritical: 95}, idString: CPU2 Temp}
+      reading: {source: "q:cpu2.temp"}
+    - id: 4
+      full: {owner: 0x20, number: 4, entity: {id: 29, instance: 1}, type: 4, eventType: 1, units: {base: 18},
+        m: 100, maximum: 255, capabilities: {thresholdAccess: 1}, assertionMask: 0x2000, readingMask: 0x02,
+        thresholds: {lowerCritical: 10}, idString: Fan1}
+      reading: {source: "q:fan1.speed"}
+    - id: 5
+      full: {owner: 0x20, number: 5, entity: {id: 29, instance: 2}, type: 4, eventType: 1, units: {base: 18},
+        m: 100, maximum: 255, capabilities: {thresholdAccess: 1}, assertionMask: 0x2000, readingMask: 0x02,
+        thresholds: {lowerCritical: 10}, idString: Fan2}
+      reading: {source: "q:fan2.speed"}
+    - id: 6
+      full: {owner: 0x20, number: 6, entity: {id: 29, instance: 3}, type: 4, eventType: 1, units: {base: 18},
+        m: 100, maximum: 255, capabilities: {thresholdAccess: 1}, assertionMask: 0x2000, readingMask: 0x02,
+        thresholds: {lowerCritical: 10}, idString: Fan3}
+      reading: {source: "q:fan3.speed"}
+    - id: 7
+      full: {owner: 0x20, number: 7, entity: {id: 10, instance: 1}, type: 8, eventType: 1, units: {base: 6},
+        m: 4, maximum: 255, capabilities: {thresholdAccess: 1}, deassertionMask: 0x3000, readingMask: 0x18,
+        thresholds: {upperNonCritical: 175, upperCritical: 200}, idString: PSU1 Input}
+      reading: {source: "q:psu1.input"}
+    - id: 8
+      full: {owner: 0x20, number: 8, entity: {id: 10, instance: 2}, type: 8, eventType: 1, units: {base: 6},
+        m: 4, maximum: 255, capabilities: {thresholdAccess: 1}, deassertionMask: 0x3000, readingMask: 0x18,
+        thresholds: {upperNonCritical: 175, upperCritical: 200}, idString: PSU2 Input}
+      reading: {source: "q:psu2.input"}
+    - id: 9
+      fruLocator: {accessAddress: 0x20, logical: true, deviceType: 0x10, entity: {id: 7, instance: 1}, idString: Server}
+  fru:
+    - id: 0
+      product: {manufacturer: {source: "/redfish/v1/Systems/1#/Manufacturer"}, name: {source: "/redfish/v1/Systems/1#/Model"},
+        serialNumber: {source: "/redfish/v1/Systems/1#/SerialNumber"}}
+# Where a value of Redfish comes from: `q:` is a signal of hardware.yaml, `c:` says whether a part is there
+stated:
+  - {at: "/redfish/v1/Systems/1#/PowerState", source: host.power}
+  - {at: "/redfish/v1/Systems/1#/BiosVersion", source: bios.fw.active}
+  - {at: "/redfish/v1/Managers/1#/FirmwareVersion", source: bmc.image.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/BIOS#/Version", source: bios.fw.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/BMC#/Version", source: bmc.image.active}
+  - {at: "/redfish/v1/Chassis/1/Sensors/Inlet#/Reading", source: "q:board.inlet"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/CPU1Temp#/Reading", source: "q:cpu1.temp"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/CPU2Temp#/Reading", source: "q:cpu2.temp"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/Fan1#/Reading", source: "q:fan1.speed"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/Fan2#/Reading", source: "q:fan2.speed"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/Fan3#/Reading", source: "q:fan3.speed"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/PSU1Input#/Reading", source: "q:psu1.input"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/PSU2Input#/Reading", source: "q:psu2.input"}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan1#/SpeedPercent/SpeedRPM", source: "q:fan1.speed"}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan2#/SpeedPercent/SpeedRPM", source: "q:fan2.speed"}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan3#/SpeedPercent/SpeedRPM", source: "q:fan3.speed"}
+  # each part: whether it is there, and how it is
+  - {at: "/redfish/v1/Systems/1/Processors/CPU1#/Status/State", source: "c:cpu1"}
+  - {at: "/redfish/v1/Systems/1/Processors/CPU1#/Status/Health", source: cpu1.health}
+  - {at: "/redfish/v1/Systems/1/Processors/CPU2#/Status/State", source: "c:cpu2"}
+  - {at: "/redfish/v1/Systems/1/Processors/CPU2#/Status/Health", source: cpu2.health}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM1#/Status/State", source: "c:dimm1"}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM1#/Status/Health", source: dimm1.health}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM2#/Status/State", source: "c:dimm2"}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM2#/Status/Health", source: dimm2.health}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM3#/Status/State", source: "c:dimm3"}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM3#/Status/Health", source: dimm3.health}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM4#/Status/State", source: "c:dimm4"}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM4#/Status/Health", source: dimm4.health}
+  - {at: "/redfish/v1/Systems/1/Storage/1/Drives/1#/Status/State", source: "c:disk1"}
+  - {at: "/redfish/v1/Systems/1/Storage/1/Drives/1#/Status/Health", source: disk1.health}
+  - {at: "/redfish/v1/Systems/1/Storage/1/Drives/2#/Status/State", source: "c:disk2"}
+  - {at: "/redfish/v1/Systems/1/Storage/1/Drives/2#/Status/Health", source: disk2.health}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Status/State", source: "c:nic1"}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Status/Health", source: nic1.health}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan1#/Status/State", source: "c:fan1"}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan1#/Status/Health", source: fan1.health}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan2#/Status/State", source: "c:fan2"}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan2#/Status/Health", source: fan2.health}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan3#/Status/State", source: "c:fan3"}
+  - {at: "/redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan3#/Status/Health", source: fan3.health}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1#/Status/State", source: "c:psu1"}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1#/Status/Health", source: psu1.health}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU2#/Status/State", source: "c:psu2"}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU2#/Status/Health", source: psu2.health}

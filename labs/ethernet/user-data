@@ -1,0 +1,42 @@
+## template: jinja
+#cloud-config
+# What cloud-init does at the first boot of a machine. The two cards become the bond bond0, by the kernel's own driver, and the
+# system's systemd-networkd sets it up. The packages are Debian's. common/secrets.sh puts the lab's key in
+disable_root: false
+users:
+  - name: root
+    lock_passwd: true
+    ssh_authorized_keys: ["SSH_KEY"]
+write_files:
+  - path: /etc/systemd/network/10-bond0.netdev
+    content: |
+      [NetDev]
+      Name=bond0
+      Kind=bond
+      [Bond]
+      Mode=active-backup
+      MIIMonitorSec=100ms
+  # the card in slot 1 has the traffic whenever it has a link
+  - path: /etc/systemd/network/10-first.network
+    content: |
+      [Match]
+      Name=enp1s0np0
+      [Network]
+      Bond=bond0
+      PrimarySlave=yes
+  - path: /etc/systemd/network/10-second.network
+    content: |
+      [Match]
+      Name=enp2s0np0
+      [Network]
+      Bond=bond0
+  # server-1 is 10.80.0.1, and server-2 is 10.80.0.2
+  - path: /etc/systemd/network/10-bond0.network
+    content: |
+      [Match]
+      Name=bond0
+      [Network]
+      Address=10.80.0.{{ v1.local_hostname.split("-")[1] }}/24
+package_update: true
+packages: [lldpd, iperf3]
+runcmd: [networkctl reload]

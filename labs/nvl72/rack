@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# ./rack in this directory: the rack as it is now. `watch -n 1 ./rack` keeps it on the screen
+set -euo pipefail
+LAB_DIR=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=../../common/lib.sh
+. "$LAB_DIR/../../common/lib.sh"
+api status | jq -r '
+  def on: if . then "on" else "OFF" end;
+  def pad($n): tostring | . + " " * ([$n - length, 0] | max);
+  (reduce (.facts.links[] | select(.up).a | split("-nvlink")[0]) as $gpu ({}; .[$gpu] += 1)) as $links
+  | .enclosures as $all | .facts as $f
+  | def powered: $all[.].powered == true;
+  "feeds       " + ([$f.feeds | to_entries[] | "\(.key) \(.value.on | on)"] | join("   ")),
+  "shelves     " + ([range(1; 9) | "shelf-\(.)" | powered | on] | join(" ")),
+  "busbar      \($f.buses.busbar.up | on), \($f.buses.busbar.drawn / 1000) kW of \($f.buses.busbar.capacity / 1000)",
+  "cartridges  " + ([$f.paths | to_entries[] | if .value.out then "OUT" else "in" end] | join(" ")),
+  "nvswitches  " + ([range(1; 10) | "nvswitch-\(.)" | powered | on] | join(" ")),
+  "",
+  "tray        host  NVLinks up, of 18: GPU 0  1  2  3",
+  (range(1; 19) as $n | "tray-\($n)" | . as $tray
+    | "\(pad(12))\(powered | on | pad(26))" + ([range(0; 4) | $links["\($tray)/gpu\(.)"] // 0 | pad(3)] | join(" "))),
+  "",
+  "GPUs with all 18 links: \([$links[] | select(. == 18)] | length) of 72"'

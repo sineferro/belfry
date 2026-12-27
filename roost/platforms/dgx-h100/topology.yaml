@@ -1,0 +1,5 @@
+# Which controllers the server has: its BMC, which also passes on what the BMC of the GPU baseboard says
+apiVersion: roost/v1
+kind: Topology
+controllers:
+  bmc: {family: dgx-h100, exposed: [oob], levels: [L1]}

@@ -1,0 +1,5 @@
+# Written by make.sh. Every value is invented
+apiVersion: roost/v1
+kind: Topology
+controllers:
+  bmc: {family: dmtf, exposed: [oob], levels: [L1]}

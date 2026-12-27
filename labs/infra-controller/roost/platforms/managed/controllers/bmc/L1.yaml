@@ -1,0 +1,49 @@
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: managed}]
+capabilities:
+  reset: {acts: {"On": on, ForceOff: off, ForceRestart: host-reset, GracefulShutdown: shutdown, GracefulRestart: restart,
+    Nmi: nmi, PowerCycle: dc-cycle}}
+  boot-override: {modes: [UEFI], enablements: [Disabled, Once, Continuous]}
+  boot-order: {}
+  # what is written to the settings of the BIOS holds from the machine's next start
+  staged-settings: {livePatch: stage, copy: delta, applyOn: next-post, enumerations: {BootMode: [Uefi, Legacy]}}
+  stored-settings:
+    resources: ["{manager}/NetworkProtocol", /redfish/v1/Systems/1/SecureBoot]
+    pointers: [{pointer: /NTP/ProtocolEnabled, kind: boolean}]
+  network-links: {}
+  virtual-media: {collection: /redfish/v1/Managers/1/VirtualMedia, protocols: [HTTP, HTTPS], protocolOptional: true}
+  firmware-update:
+    fetch: {protocols: [HTTP, HTTPS]}
+    task: {messages: {ImageVerificationFailed: {message: The image could not be verified.}}}
+    refusals:
+      bad-image: {now: {status: 400, form: redfish, messageId: PropertyValueNotInList}}
+      unknown-image: {task: {phase: verify, messages: [ImageVerificationFailed]}}
+    mismatch: unknown-image
+    phases: {verify: {for: 1s}, apply: {for: 2s}}
+  surface-life:
+    redfish: {restart: 5s}
+    ipmi: {restart: 5s}
+  event-log:
+    logs:
+      events:
+        service: /redfish/v1/Managers/1/LogServices/Events
+        capacity: 512
+        full: wrap
+        entries:
+          power-on: {on: [{key: host.power, to: "on"}], entryType: Event, severity: OK, message: The server is on}
+          power-off: {on: [{key: host.power, to: "off"}], entryType: Event, severity: OK, message: The server is off}
+ipmi:
+  sol: {}
+  # gives the BMC a clock that runs, and lets NTP set it
+  sel:
+    log: events
+    clockAt: "/redfish/v1/Managers/1#/DateTime"
+    ntpAt: "/redfish/v1/Managers/1/NetworkProtocol#/NTP/ProtocolEnabled"
+stated:
+  - {at: "/redfish/v1/Systems/1#/PowerState", source: host.power}
+  - {at: "/redfish/v1/Systems/1#/BiosVersion", source: bios.fw.active}
+  - {at: "/redfish/v1/Managers/1#/FirmwareVersion", source: bmc.image.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/BIOS#/Version", source: bios.fw.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/BMC#/Version", source: bmc.image.active}
+  - {at: "/redfish/v1/UpdateService/FirmwareInventory/CPLD#/Version", source: cpld.fw.active}

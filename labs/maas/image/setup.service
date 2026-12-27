@@ -1,0 +1,16 @@
+# What the package maas-region-controller does when it is installed. That one wants its database in the same place
+[Unit]
+Description=MAAS gets its database and its first user
+After=network-online.target dbus.service
+Before=maas-openfga.service maas-temporal.service maas-temporal-worker.service maas-apiserver.service
+Before=maas-regiond.service maas-rackd.service
+ConditionPathExists=!/var/lib/maas/ready
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+PassEnvironment=MAAS_URL DATABASE_HOST DATABASE_PASSWORD
+ExecStart=/usr/local/sbin/setup.sh
+
+[Install]
+WantedBy=multi-user.target

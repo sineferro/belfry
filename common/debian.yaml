@@ -1,0 +1,18 @@
+# For a lab whose machines boot Debian at once: its cloud image `generic`, which parliament makes their disks from
+services:
+  disk:
+    image: ${PARLIAMENT}
+    command:
+      - sh
+      - -euc
+      - |
+        cd /guest
+        [ ! -e disk.img ] || exit 0
+        curl -sSfLo new.img "$$FROM/debian-13-generic-amd64-20261217-2695.qcow2"
+        echo "$$SHA256  new.img" | sha256sum -c -
+        chmod 0444 new.img
+        mv new.img disk.img
+    user: "0:0"
+    environment:
+      FROM: https://cloud.debian.org/images/cloud/trixie/20261217-2695
+      SHA256: 92a8719093c4412930e76414d0a45cda31015dad9a655654a7b30e5aa59ac745

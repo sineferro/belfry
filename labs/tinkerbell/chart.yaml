@@ -1,0 +1,23 @@
+# k3s installs Tinkerbell's chart from this, with what the chart's README says, and each image by its digest
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata: {name: tinkerbell, namespace: kube-system}
+spec:
+  # v0.26.0. Helm 4 refuses a chart with both its version and its digest
+  chart: oci://ghcr.io/tinkerbell/charts/tinkerbell@sha256:409d618cf6d18bee805233c75a88b5e40e1552d22403c4a7e4af3358fb645028
+  targetNamespace: tinkerbell
+  createNamespace: true
+  valuesContent: |
+    publicIP: 10.79.0.3
+    artifactsFileServer: http://10.79.0.4:7173
+    trustedProxies: [10.42.0.0/24]
+    deployment:
+      imageTag: v0.26.0@sha256:919ad7f3027f934e4b52b724c1f3d8f8f8cb154cc660e37e9447fbe654bc5ea5
+      agentImageTag: v0.26.0@sha256:780e272f00211ce8702eed32e6fa58ae0f849bd7b3d096847bb0b469092388e5
+      init:
+        image: ghcr.io/jacobweinstock/relay-init:v0.1.0@sha256:4a4e10f338348b237c337362b5754eb38d7f458efcaa78d7c8dbf2affc830299
+    optional:
+      osie: {image: "nginx:1.29.5@sha256:0236ee02dcbce00b9bd83e0f5fbc51069e7e1161bd59d99885b3ae1734f3392e"}
+      captainos:
+        image: ghcr.io/tinkerbell/captain/artifacts:v0.1.0@sha256:6df9ad9610bc87fcfb7c44ebe542b2329ba3fbe19597b0083da538cde96d92ec
+      kubevip: {image: "ghcr.io/kube-vip/kube-vip:v1.0.0@sha256:4f256554a83a6d824ea9c5307450a2c3fd132e09c52b339326f94fefaf67155c"}

@@ -1,0 +1,11 @@
+#!/bin/sh
+# QEMU's NVMe controller says that it manages namespaces (OACS bit 3) but only attaches and detaches them. Scout believes it,
+# asks for delete-ns and fails. For that controller alone the bit is taken out, so scout formats the namespaces and stops there.
+real=/usr/sbin/nvme.distrib
+if [ "$1" = id-ctrl ] && [ "$3 $4" = "-o json" ]; then
+    out=$("$real" "$@") || exit $?
+    printf '%s\n' "$out" | jq 'if (.mn // "" | startswith("QEMU NVMe Ctrl")) and (.oacs / 8 | floor) % 2 == 1
+        then .oacs -= 8 else . end'
+else
+    exec "$real" "$@"
+fi

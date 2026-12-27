@@ -1,0 +1,104 @@
+# The site as the controller knows it. crates/api-core/src/cfg/README.md in its source has every setting
+listen = "0.0.0.0:1079"
+listen_mode = "tls"
+metrics_endpoint = "0.0.0.0:1080"
+database_url = "@DATABASE@"
+deny_unknown_fields = true
+asn = 4200000001
+initial_domain_name = "lab.example"
+# off: which time servers a BMC is to use. The simulated BMC refuses to be told a list of them
+ntp_servers = []
+
+# off: what a machine measured of itself while it started, which its agent reads from a TPM. The machines have none
+attestation_enabled = false
+tpm_required = false
+
+# off: who may ask what. The lab's networks and this computer alone reach the controller
+bypass_rbac = true
+[auth]
+permissive_mode = true
+# what the certificates of machines and services are named: keys.sh and OpenBao make them so
+[auth.trust]
+spiffe_trust_domain = "lab.example"
+spiffe_service_base_paths = ["/lab/service/"]
+spiffe_machine_base_path = "/lab/machine/"
+additional_issuer_cns = []
+
+[tls]
+identity_pemfile_path = "/keys/controller.crt"
+identity_keyfile_path = "/keys/controller.key"
+root_cafile_path = "/keys/ca.crt"
+admin_root_cafile_path = "/keys/ca.crt"
+
+# the logins of the BMCs are in the database, sealed with a key of this lab, and not in a Vault
+[secrets]
+backends = ["postgres"]
+writer = "postgres"
+[secrets.kms]
+active = "lab"
+[secrets.kms.providers.lab]
+type = "integrated"
+keys = { "lab-1" = { env = "NICO_SECRETS_KEK" } }
+[secrets.routing]
+"/" = "lab-1"
+
+# numbers and addresses that it wants to have, for DPUs and tenants
+[pools.lo-ip]
+type = "ipv4"
+ranges = [{ start = "10.78.0.1", end = "10.78.0.62" }]
+[pools.vlan-id]
+type = "integer"
+ranges = [{ start = "100", end = "199" }]
+[pools.vni]
+type = "integer"
+ranges = [{ start = "10000", end = "10099" }]
+[pools.vpc-vni]
+type = "integer"
+ranges = [{ start = "20000", end = "20099" }]
+
+[networks.admin]
+type = "admin"
+prefix = "10.66.0.0/24"
+gateway = "10.66.0.1"
+mtu = 1500
+reserve_first = 5
+# where the BMCs are
+[networks.bmcs]
+type = "underlay"
+prefix = "172.30.0.0/24"
+gateway = "172.30.0.1"
+mtu = 1500
+reserve_first = 2
+# where the machines are, which have no DPU
+[networks.machines]
+type = "hostinband"
+prefix = "10.79.0.0/24"
+gateway = "10.79.0.1"
+mtu = 1500
+reserve_first = 10
+
+[site_explorer]
+# 2 minutes in the controller
+run_interval = "10s"
+# no machine here has a BlueField card
+dpu_policy = "ignore"
+[machine_state_controller.controller]
+# 30 seconds in the controller
+iteration_time = "10s"
+
+# off: BlueField by Kubernetes, tests of the machines, and updates of firmware, as there is nothing here to do them with
+[dpf]
+enabled = false
+[machine_validation_config]
+enabled = false
+[firmware_global]
+autoupdate = false
+# 30 seconds in the controller: how often it goes on with a BMC that is not yet a machine's
+run_interval = "10s"
+
+# The standard drivers write no boot order. This one writes the standard Boot.BootOrder, with the boot option first that its
+# UEFI device path says is HTTP over IPv4 by the machine's card. It has nothing of the maker whose machines it was made for
+[[bmc_driver_rules]]
+id = "lab-boot-order"
+matchers = [{ field = "service_root_vendor", pattern = { kind = "exact", value = "Contoso" } }]
+selections = { boot_order = "ami-ingrasys-vera-rubin-boot-order" }

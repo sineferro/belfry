@@ -1,0 +1,8 @@
+# The firmware images that the BMC knows, by their digests. An image is one line of text: `echo example-bmc-1.1 > bmc.bin`
+apiVersion: roost/v1
+kind: Images
+images:
+  - {sha256: ae32bb69aa1426e842d7a7d3f39f8cb4d32fc26ed245ca8579c4afcbf345f1d0, sets: {bios.fw: "1.0"}} # example-bios-1.0
+  - {sha256: 6d26d123a83bcfe0ca5a5510cf7943601b5f30a5a51bc8fda2c4b6fef6e1fd13, sets: {bios.fw: "1.1"}} # example-bios-1.1
+  - {sha256: 4775e6a7e96f41964d53adc80dc3d22354d1ee4cbb404323954a5e99d64587f2, sets: {bmc.image: "1.0"}} # example-bmc-1.0
+  - {sha256: 8ff2c3512257d4699dcccb3eb9402c796d9fcb99bd8f9d53d49de81fd629f052, sets: {bmc.image: "1.1"}} # example-bmc-1.1

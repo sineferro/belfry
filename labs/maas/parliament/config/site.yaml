@@ -1,0 +1,21 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+apiVersion: parliament/v0
+kind: Site
+places:
+  r1: {kind: rack}
+networks:
+  ethernet: {technology: Ethernet 25}
+kinds:
+  # the second card is in no cable, which its node is told
+  tray: {platform: tray, bundle: b1, feed: feed-a, powered: {host.power: "on"}, ports: {host.cable.1: 1, host.cable.2: 1}, network: {host.cable.1: {of: ethernet}}}
+  # swp64 is in no cable of the site. It is where the uplink is, at switch-r1/swp64
+  switch: {platform: switch, bundle: b1, feed: feed, powered: {host.power: "on"}, ports: {"swp{1..63}": 1}, network: {"swp{1..63}": {of: ethernet, joins: any}}}
+feeds:
+  r1-feed: {at: r1}
+enclosures:
+  r1-tray-01: {kind: tray, at: r1/1, feeds: {from: [r1-feed]}, vm: vm-r1-tray-01.yaml}
+  r1-tray-02: {kind: tray, at: r1/2, feeds: {from: [r1-feed]}, vm: vm-r1-tray-02.yaml}
+  switch-r1: {kind: switch, at: r1/3, feeds: {from: [r1-feed]}}
+links:
+  - {a: r1-tray-01/host.cable.1, b: switch-r1/swp1, path: r1-tray-01-cable}
+  - {a: r1-tray-02/host.cable.1, b: switch-r1/swp2, path: r1-tray-02-cable}

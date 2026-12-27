@@ -1,0 +1,16 @@
+#!/bin/bash
+# act PATH [JSON]: asks tyto's operator API, which plays the hands at the machine. It runs in the container, whose image has no
+# curl. With JSON it does something, and a JSON of - is read from standard input. Without, it reads. A refusal ends it with 1
+set -euo pipefail
+export LC_ALL=C # so that a length is in bytes
+method=GET body=${2-}
+if [[ -n $body ]]; then method=POST; fi
+if [[ $body == - ]]; then body=$(cat); fi
+exec 3<> /dev/tcp/127.0.0.1/9443
+printf '%s /admin/v1/%s HTTP/1.0\r\nHost: 127.0.0.1:9443\r\nAuthorization: Bearer %s\r\nContent-Length: %d\r\n\r\n%s' \
+  "$method" "$1" "$TYTO_ADMIN_TOKEN" "${#body}" "$body" >&3
+read -r _ status _ <&3
+while read -r line <&3 && [[ $line != $'\r' ]]; do :; done
+if [[ $status == 2* ]]; then exec cat <&3; fi
+echo "act: $1: $status $(cat <&3)" >&2
+exit 1

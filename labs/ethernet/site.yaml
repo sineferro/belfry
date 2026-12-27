@@ -1,0 +1,36 @@
+# One rack: two servers with two network cards each, one to each leaf switch, and a spine that joins the leaves. The rack has two
+# feeds. Each leaf hangs on one of them, and all else on both, so a feed that fails takes one leaf with it and nothing more
+apiVersion: parliament/v0
+kind: Site
+places:
+  r1: {kind: rack}
+kinds:
+  # the ports have the names that Linux gives the cards in slot 1 and 2
+  server:
+    platform: server
+    bundle: b1
+    feed: feed
+    powered: {host.power: "on"}
+    ports: {"enp{1..2}s0np0": 4}
+    network: {"enp{1..2}s0np0": {of: lan}}
+  switch:
+    platform: switch
+    bundle: b1
+    feed: feed
+    powered: {host.power: "on"}
+    ports: {"swp{1..4}": 4}
+    network: {"swp{1..4}": {of: lan, joins: any}}
+networks:
+  lan: {technology: Ethernet 100}
+feeds:
+  "feed-{1..2}": {at: r1}
+enclosures:
+  "server-{1..2}": {kind: server, at: "r1/{1..2}", feeds: {from: ["feed-{1..2}"]}, vm: "vm-server-{1..2}.yaml"}
+  leaf-1: {kind: switch, at: r1/3, feeds: {from: [feed-1]}, level: 1}
+  leaf-2: {kind: switch, at: r1/4, feeds: {from: [feed-2]}, level: 1}
+  spine-1: {kind: switch, at: r1/5, feeds: {from: ["feed-{1..2}"]}, level: 2}
+links:
+  # port swpN of each leaf is for server N
+  - {a: "server-{1..2}/enp1s0np0", b: "leaf-1/swp{1..2}", path: "server-{1..2}-cable-1"}
+  - {a: "server-{1..2}/enp2s0np0", b: "leaf-2/swp{1..2}", path: "server-{1..2}-cable-2"}
+  - {a: "leaf-{1..2}/swp4", b: "spine-1/swp{1..2}", path: "leaf-{1..2}-spine-1"}

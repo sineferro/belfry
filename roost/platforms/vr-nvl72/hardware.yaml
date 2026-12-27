@@ -1,0 +1,50 @@
+# Around the PCI layout that NVIDIA published: see third-party/nvidia-k8s-test-infra
+# The parts whose places on PCI the listings give. The names are ours. GPUs are in the order of nvidia-smi, the others in that of
+# their addresses
+apiVersion: roost/v1
+kind: Hardware
+sku: vr-nvl72
+computers:
+  host: {}
+components:
+  gpu0: {kind: gpu}
+  gpu1: {kind: gpu}
+  gpu2: {kind: gpu}
+  gpu3: {kind: gpu}
+  nic0: {kind: nic}
+  nic1: {kind: nic}
+  nic2: {kind: nic}
+  nic3: {kind: nic}
+  nic4: {kind: nic}
+  nic5: {kind: nic}
+  nic6: {kind: nic}
+  nic7: {kind: nic}
+  dpu0: {kind: dpu}
+  dpu1: {kind: dpu}
+  drive0: {kind: drive}
+  drive1: {kind: drive}
+  drive2: {kind: drive}
+  drive3: {kind: drive}
+  drive4: {kind: drive}
+  # the invented BMC's; power, times and firmware are invented too
+  bmc: {kind: bmc, firmware: [image]}
+power:
+  sources: {feed-a: {external: true}}
+  graph: {feed-a: []}
+wiring:
+  bmc: {power: host, flash: [bmc]}
+firmwareRules:
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 1s}
+      - {state: OSBootStarted, for: 1s}
+    complete: OSRunning
+    noBoot: SetupEntered
+    shutdownTime: 2s
+    powerTime: 1s

@@ -1,0 +1,38 @@
+# Of 10.79.0.0/24: .2 MAAS, .10 the lab, from .41 the machines once installed, .100 to .150 the machines before that
+services:
+  maas:
+    build: ../image
+    hostname: maas
+    # systemd wants its own cgroups to write in. MAAS's DHCP server and its look at the network want the two rights
+    cap_add: [NET_ADMIN, NET_RAW]
+    security_opt: [writable-cgroups=true]
+    cgroup: private
+    tmpfs: [/run, /run/lock]
+    environment:
+      MAAS_URL: http://10.79.0.2:5240/MAAS
+      DATABASE_HOST: db
+      DATABASE_PASSWORD: example-password-1
+    networks: {lab: {ipv4_address: 172.30.0.2}, machines: {ipv4_address: 10.79.0.2}}
+    depends_on: {db: {condition: service_healthy}}
+    # at the first start maas-apiserver may fail for want of a certificate that maas-regiond has yet to make. When it starts
+    # again, systemd restarts maas-regiond too, so MAAS answers, is gone for a minute or two, and is back. So both are asked.
+    # The third is what a machine asks as it starts. Until the rack controller has set up its web server, which may take two
+    # minutes more, that answers 404 or nothing, and the machine gives up
+    healthcheck:
+      test: [CMD-SHELL, "test -e /var/lib/maas/ready && curl -sSf -o /dev/null http://10.79.0.2:5240/MAAS/a/openapi.json &&
+        curl -sSf -o /dev/null http://10.79.0.2:5240/MAAS/api/2.0/version/ &&
+        curl -sSf -o /dev/null 'http://10.79.0.2:5248/MAAS/metadata/latest/enlist-preseed/?op=get_enlist_preseed'"]
+      interval: 3s
+      timeout: 10s
+      start_period: 600s
+      start_interval: 3s
+
+  db:
+    image: postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+    environment: {POSTGRES_USER: maas, POSTGRES_DB: maas, POSTGRES_PASSWORD: example-password-1}
+    networks: [lab]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: {test: [CMD, pg_isready, -h, 127.0.0.1, -U, maas], interval: 2s, retries: 60}
+
+volumes:
+  db: {}

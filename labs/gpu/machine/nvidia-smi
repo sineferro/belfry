@@ -1,0 +1,13 @@
+#!/bin/sh
+cat >&2 <<'END'
+nvidia-smi is not here. It is NVIDIA's own program, and its licence does not let us pass it on.
+
+These show the same GPUs, by the same library, NVML:
+
+  gpustat          what they are, and how warm. gpustat -i 1 goes on
+  nvtop            the same as a picture
+
+If you think of bringing a copy, read NVIDIA's licence first: it may allow the program only with NVIDIA's own hardware, and these
+GPUs are simulated.
+END
+exit 127

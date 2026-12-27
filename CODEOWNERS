@@ -1,0 +1,4 @@
+# Data that a vendor published, or that somebody shared, needs a code owner's review: its source, its licence and what was
+# changed
+/roost/ @cammoraton
+/third-party/ @cammoraton

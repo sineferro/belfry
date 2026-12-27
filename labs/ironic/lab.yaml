@@ -1,0 +1,12 @@
+# two servers whose provisioner is a neighbour on the network `machines`, and the switches between them
+apiVersion: parliament/v0
+kind: Lab
+trays: 2
+machines: 2
+memory: 4096
+disk: 8192
+kvm: true
+network: machines
+address: 10.79.0.10/24
+ethernet: true
+provisioner: network

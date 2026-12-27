@@ -1,0 +1,14 @@
+# MACHINE and MAC are filled in. Tinkerbell has the BMC boot the machine from the network, and from its disk once all is done
+apiVersion: tinkerbell.org/v1alpha1
+kind: Workflow
+metadata: {name: MACHINE, namespace: tinkerbell}
+spec:
+  templateRef: debian
+  hardwareRef: MACHINE
+  hardwareMap: {device_1: "MAC"}
+  bootOptions:
+    toggleAllowNetboot: true
+    bootMode: customboot
+    custombootConfig:
+      preparingActions: [{powerAction: "off"}, {bootDevice: {device: pxe, efiBoot: true}}, {powerAction: "on"}]
+      postActions: [{powerAction: "off"}, {bootDevice: {device: disk, efiBoot: true}}, {powerAction: "on"}]

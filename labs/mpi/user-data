@@ -1,0 +1,20 @@
+#cloud-config
+# What cloud-init does at the first boot of a machine. The packages are Debian's: Open MPI with UCX, a compiler, and the tools of
+# InfiniBand. common/secrets.sh puts the lab's key and the files of machine/ in, and the last step builds the program
+disable_root: false
+users:
+  - name: root
+    lock_passwd: true
+    ssh_authorized_keys: ["SSH_KEY"]
+package_update: true
+write_files:
+  - {path: /root/hosts, content: "10.77.0.2\n10.77.0.3\n"}
+  - {path: /root/beat.c, encoding: b64, content: FILE_BASE64(machine/beat.c)}
+  - {path: /root/job, encoding: b64, content: FILE_BASE64(machine/job)}
+  # each may log in to the other, as mpirun does
+  - {path: /root/.ssh/id_ecdsa, encoding: b64, content: PRIVATE_BASE64, permissions: "0600", defer: true}
+  - {path: /root/.ssh/config, content: "StrictHostKeyChecking accept-new\n", permissions: "0600", defer: true}
+packages: [openmpi-bin, libopenmpi-dev, gcc, libc6-dev, rdma-core, infiniband-diags]
+# Open MPI does nothing without HOME, which cloud-init does not set
+runcmd:
+  - [sh, -c, "export HOME=/root; cd && mpicc -O2 -Wall -Werror -o beat beat.c && install job /usr/local/bin/"]

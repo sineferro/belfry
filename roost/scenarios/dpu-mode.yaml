@@ -1,0 +1,77 @@
+# The card goes to NIC mode and back as NVIDIA's BMC manual has a client do it: the mode is set, the Arm cores are reset twice,
+# and the card is power cycled. In NIC mode its computer has power and boots nothing, and an image that arrives, here by an act at
+# the machine, is installed all the same
+apiVersion: roost/v1
+kind: Scenario
+needs: [choices, machine-acts, reset]
+roles: [system]
+with: {inventory: /redfish/v1/UpdateService/FirmwareInventory}
+checks:
+  dpu: {at: {/Mode: DpuMode}}
+  nic: {at: {/Mode: NicMode}}
+steps:
+  - session:
+      login: admin
+      requests:
+        - {method: POST, path: "{system}/Oem/Nvidia/Actions/Mode.Set", body: {Mode: Separated}, expect: {outcome: refused}}
+        - {method: POST, path: "{system}/Oem/Nvidia/Actions/Mode.Set", body: {Mode: NicMode}, expect: {outcome: ok}}
+        - {method: GET, path: "{system}/Oem/Nvidia", expect: dpu}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}/Oem/Nvidia", expect: dpu}
+        - {method: GET, path: "{system}", expect: {at: {/BootProgress/LastState: OSRunning}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: PowerCycle}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}/Oem/Nvidia", expect: nic}
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On", /BootProgress/LastState: None}}}
+  - operator: {act: machine-install, body: {computer: arm, images: [{component: arm-disk, firmware: os, version: "9.1"}]}}
+  - operator: {act: clock-advance, body: {by: 6m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{inventory}/DPU_OS", expect: {at: {/Version: "9.1"}}}
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On", /BootProgress/LastState: None}}}
+        - {method: POST, path: "{system}/Oem/Nvidia/Actions/Mode.Set", body: {Mode: DpuMode}, expect: {outcome: ok}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}/Oem/Nvidia", expect: nic}
+        - {method: POST, path: "{system}/Oem/Nvidia/SOC.ForceReset", expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}/Oem/Nvidia", expect: dpu}
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On", /BootProgress/LastState: OSRunning}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: GracefulShutdown},
+           expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: Paused, /Status/State: StandbyOffline}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}",
+           expect: {at: {/PowerState: "On", /Status/State: Enabled, /BootProgress/LastState: OSRunning}}}

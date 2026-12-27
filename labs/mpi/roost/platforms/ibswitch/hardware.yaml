@@ -1,0 +1,28 @@
+# An InfiniBand switch with four ports, which is on from the start
+apiVersion: roost/v1
+kind: Hardware
+sku: example-ibswitch
+computers:
+  host: {}
+components:
+  p1: {kind: port}
+  p2: {kind: port}
+  p3: {kind: port}
+  p4: {kind: port}
+links:
+  p1: {width: 4}
+  p2: {width: 4}
+  p3: {width: 4}
+  p4: {width: 4}
+power:
+  sources: {feed: {external: true}}
+  graph: {feed: []}
+wiring:
+  bmc: {power: host, boot: 5s}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host: {complete: OSRunning}

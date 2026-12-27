@@ -1,0 +1,27 @@
+# A processor that is held at 97 degrees is past its critical threshold over IPMI, and Redfish reads the same. Its health is set
+# apart from that
+apiVersion: roost/v1
+kind: Scenario
+needs: [ipmi]
+# number is that of the sensor over IPMI, and raw what 97 is there
+with: {sensor: /redfish/v1/Chassis/1/Sensors/CPU1Temp, processor: /redfish/v1/Systems/1/Processors/CPU1, number: "02", raw: "61"}
+checks:
+  well: {at: {2: {mask: "3f", equal: "00"}}}
+require:
+  - {wait: {polls: 1, request: {method: GET, path: "{sensor}"}, expect: {at: {/Thresholds/UpperCritical/Reading: 95}}}}
+steps:
+  - {name: within its thresholds, ipmi: {login: admin, level: user, netFn: 0x04, command: 0x2d, data: "{number}", expect: well}}
+  - operator: {act: machine-hold, body: {signal: cpu1.temp, value: "97"}}
+  - operator: {act: clock-advance, body: {by: 1s}}
+  - {name: past the critical one, ipmi: {login: admin, level: user, netFn: 0x04, command: 0x2d, data: "{number}",
+      expect: {at: {0: "{raw}", 2: {mask: "10", equal: "10"}}}}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{sensor}", expect: {at: {/Reading: 97}}}
+        - {method: GET, path: "{processor}", expect: {at: {/Status/Health: OK}}}
+  - operator: {act: machine-condition, body: {component: cpu1, health: critical}}
+  - {request: {login: admin, method: GET, path: "{processor}", expect: {at: {/Status/Health: Critical}}}}
+  - operator: {act: machine-release, body: {signal: cpu1.temp}}
+  - operator: {act: clock-advance, body: {by: 1s}}
+  - {name: cool again, ipmi: {login: admin, level: user, netFn: 0x04, command: 0x2d, data: "{number}", expect: well}}

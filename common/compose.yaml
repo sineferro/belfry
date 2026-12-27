@@ -1,0 +1,34 @@
+# What each lab lays over parliament's half: addresses that stay, one network with the machines that the tool is on too, and
+# passwords and keys that are made when the lab first starts. Paths begin at the lab's parliament/.
+# `lab` has the BMCs and no way out. `machines` is the machines' own: the tool may serve DHCP there, and has 10.79.0.2 to .9.
+# What has no address of its own here gets one of ip_range
+services:
+  # parliament's half takes them from files of this computer. A volume goes with `docker compose down -v`, and leaves nothing
+  secrets:
+    image: ${PARLIAMENT}
+    command: [bash, /secrets.sh]
+    user: "0:0"
+    network_mode: none
+    volumes: ["secrets:/secrets", "../../../common/secrets.sh:/secrets.sh:ro", "..:/lab:ro"]
+
+  lab:
+    image: ${PARLIAMENT}
+    networks: {lab: {ipv4_address: 172.30.0.10}, machines: {}}
+    secrets: !reset null
+    volumes: ["secrets:/run/secrets:ro"]
+    depends_on: {secrets: {condition: service_completed_successfully}}
+    healthcheck:
+      test: [CMD-SHELL, "setpriv --reuid=1000 --regid=1000 --clear-groups test -s /data/run/inventory &&
+        curl -sSfk -o /dev/null https://172.30.0.10:10001/redfish/v1/"]
+      interval: 2s
+      retries: 60
+
+networks:
+  lab: {ipam: {config: [{subnet: 172.30.0.0/24, ip_range: 172.30.0.128/25}]}}
+  # parliament expects a network that is there already. This has compose make it, and take it away
+  machines: !override {ipam: {config: [{subnet: 10.79.0.0/24, ip_range: 10.79.0.240/28, gateway: 10.79.0.1}]}}
+
+secrets: !reset null
+
+volumes:
+  secrets: {}

@@ -1,0 +1,26 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+# for ip -batch: the bridge of the machines, the tap of each, and the lab's own address among them
+link add lab0 type bridge
+# lab0 is where the uplink of the switches leads, by the tap up0. A small bridge joins each machine's tap to that of its
+# switch's port. It passes LLDP, which lab0 keeps, and the kernel is not to speak on it
+tuntap add dev up0 mode tap user 1000
+link set up0 master lab0 up
+tuntap add dev tap1 mode tap user 1000
+tuntap add dev port1 mode tap user 1000
+link add wire1 type bridge mcast_snooping 0 group_fwd_mask 0x4000
+link set tap1 mtu 9000 arp off addrgenmode none
+link set port1 mtu 9000 arp off addrgenmode none
+link set wire1 mtu 9000 arp off addrgenmode none
+link set tap1 master wire1 up
+link set port1 master wire1 up
+link set wire1 up
+tuntap add dev tap2 mode tap user 1000
+tuntap add dev port2 mode tap user 1000
+link add wire2 type bridge mcast_snooping 0 group_fwd_mask 0x4000
+link set tap2 mtu 9000 arp off addrgenmode none
+link set port2 mtu 9000 arp off addrgenmode none
+link set wire2 mtu 9000 arp off addrgenmode none
+link set tap2 master wire2 up
+link set port2 master wire2 up
+link set wire2 up
+address add 10.79.0.10/24 dev lab0

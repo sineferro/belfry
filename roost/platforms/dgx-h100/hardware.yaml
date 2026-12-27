@@ -1,0 +1,72 @@
+# The machine behind the BMC. The readings are those of NVIDIA's dump. All else is ours: what a part does when the server is
+# turned off, and how long it takes to start, which is a few seconds here
+apiVersion: roost/v1
+kind: Hardware
+sku: dgx-h100
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  tray: {kind: chassis}
+  gpu1: {kind: gpu}
+  gpu2: {kind: gpu}
+  gpu3: {kind: gpu}
+  gpu4: {kind: gpu}
+  gpu5: {kind: gpu}
+  gpu6: {kind: gpu}
+  gpu7: {kind: gpu}
+  gpu8: {kind: gpu}
+  psu0: {kind: psu}
+  psu1: {kind: psu}
+  psu2: {kind: psu}
+  psu3: {kind: psu}
+  psu4: {kind: psu}
+  psu5: {kind: psu}
+power:
+  sources: {feed-a: {external: true}}
+  graph: {feed-a: [psu0, psu1, psu2, psu3, psu4, psu5]}
+# on(host.power, A, B) is A while the server is on and B while it is off
+signals:
+  gpu1.temp: {from: "26.75"}
+  gpu1.power: {from: "on(host.power, 71.675, 0)"}
+  gpu2.temp: {from: "31"}
+  gpu2.power: {from: "on(host.power, 73.78, 0)"}
+  gpu3.temp: {from: "32.40625"}
+  gpu3.power: {from: "on(host.power, 73.317, 0)"}
+  gpu4.temp: {from: "35.34375"}
+  gpu4.power: {from: "on(host.power, 74.661, 0)"}
+  gpu5.temp: {from: "28.28125"}
+  gpu5.power: {from: "on(host.power, 73.757, 0)"}
+  gpu6.temp: {from: "30.96875"}
+  gpu6.power: {from: "on(host.power, 75.904, 0)"}
+  gpu7.temp: {from: "30.6875"}
+  gpu7.power: {from: "on(host.power, 73.54, 0)"}
+  gpu8.temp: {from: "30.28125"}
+  gpu8.power: {from: "on(host.power, 74.627, 0)"}
+  psu0.output: {from: "on(host.power, 351, 0)"}
+  psu1.output: {from: "on(host.power, 351, 0)"}
+  psu2.output: {from: "on(host.power, 312, 0)"}
+  psu3.output: {from: "on(host.power, 312, 0)"}
+  psu4.output: {from: "on(host.power, 351, 0)"}
+  psu5.output: {from: "on(host.power, 312, 0)"}
+  tray.ambient: {from: "22"}
+wiring:
+  bmc: {power: host, flash: [bios, bmc], sensors: ["gpu*.*", "psu*.*", "tray.*"]}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 1s}
+      - {state: OSBootStarted, for: 1s}
+    complete: OSRunning
+    noBoot: SetupEntered
+    shutdownTime: 2s
+    powerTime: 1s

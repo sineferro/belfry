@@ -1,0 +1,25 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+# One rack: two servers with an InfiniBand card, each at a leaf of its own, two spines between the leaves, and the computer that
+# the subnet manager is on. So there are two ways from one server to the other, one by each spine
+apiVersion: parliament/v0
+kind: Site
+places:
+  r1: {kind: rack}
+networks:
+  ib: {technology: NDR}
+kinds:
+  server: {platform: server, powered: {host.power: "on"}, ports: {hca0: 4}, network: {hca0: {of: ib}}}
+  manager: {platform: manager, powered: {host.power: "on"}, ports: {hca0: 4}, network: {hca0: {of: ib}}}
+  ibswitch: {platform: ibswitch, powered: {host.power: "on"}, ports: {"p{1..4}": 4}, network: {"p{1..4}": {of: ib, joins: any}}}
+feeds:
+  r1-feed: {at: r1}
+enclosures:
+  "server-{1..2}": {kind: server, at: "r1/{1..2}", feeds: {from: [r1-feed]}, vm: "vm-server-{1..2}.yaml"}
+  manager: {kind: manager, at: r1/3, feeds: {from: [r1-feed]}}
+  "leaf-{1..2}": {kind: ibswitch, at: "r1/{4..5}", feeds: {from: [r1-feed]}}
+  "spine-{1..2}": {kind: ibswitch, at: "r1/{6..7}", feeds: {from: [r1-feed]}}
+links:
+  - {a: "server-{1..2}/hca0", b: "leaf-{1..2}/p1", path: "server-{1..2}-cable"}
+  - {a: manager/hca0, b: leaf-1/p4, path: manager-cable}
+  - {a: "leaf-1/p{2..3}", b: "spine-{1..2}/p1", path: "leaf-1-spine-{1..2}"}
+  - {a: "leaf-2/p{2..3}", b: "spine-{1..2}/p2", path: "leaf-2-spine-{1..2}"}

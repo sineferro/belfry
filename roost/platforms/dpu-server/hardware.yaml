@@ -1,0 +1,39 @@
+# The machine behind the BMC: a server with a DPU in its slot, as the server sees that. The DPU itself is a machine of its own,
+# bluefield-3, with a BMC of its own. examples/server-with-dpu joins the two
+apiVersion: roost/v1
+kind: Hardware
+sku: example-dpu-server
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  nic1: {kind: nic}
+  dpu1: {kind: nic}
+  psu1: {kind: psu}
+  board: {kind: board}
+power:
+  sources: {feed-a: {external: true}}
+  graph: {feed-a: [psu1]}
+# In watts. The server cannot know what the DPU draws, so whoever joins the two says it at board.slot. By itself it is 0
+signals:
+  board.slot: {from: 0, input: true}
+  psu1.input: {from: "sum(on(host.power, 280, 16), board.slot)"}
+wiring:
+  bmc: {power: host, flash: [bios, bmc], sensors: ["board.*", "psu1.*"], boot: 10s}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 2s}
+      - {state: OSBootStarted, for: 2s}
+    complete: OSRunning
+    shutdownTime: 3s
+    powerTime: 1s

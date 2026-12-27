@@ -1,0 +1,105 @@
+# Two servers with a DPU each. The slot of server-1 has standby power, and that of server-2 has power only while the server is on
+apiVersion: parliament/v0
+kind: Scenario
+steps:
+  # Both servers are off
+  - name: before
+    wait:
+      limit: 1m
+      status:
+        {/facts/buses/slot-1/up: true, /facts/buses/slot-2/up: false, /facts/enclosures/dpu-1/ac: true,
+         /facts/enclosures/dpu-2/ac: false}
+  - {name: dpu-2-has-no-power, wait: {limit: 1m, machine: {enclosure: dpu-2, keys: {node.power: ac-off}}}}
+  - {name: dark-without-its-server, no-answer: {enclosure: dpu-2}}
+  - {name: faster, clock-scale: {scale: 10}}
+  - name: servers-on
+    request:
+      enclosure: "server-{1..2}"
+      method: POST
+      path: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
+      body: {ResetType: "On"}
+  - name: dpus-run
+    wait:
+      limit: 10m
+      request:
+        {enclosure: "dpu-{1..2}", path: /redfish/v1/Systems/Bluefield,
+         expect: {at: {/PowerState: "On", /BootProgress/LastState: OSRunning}}}
+  - {name: normal, clock-scale: {scale: 1}}
+  - {name: links-up, wait: {limit: 10s, links: {"server-{1..2}/host.cable.DPU1": up}}}
+  - name: server-shows-link
+    wait:
+      limit: 10s
+      request:
+        {enclosure: "server-{1..2}", path: /redfish/v1/Systems/1/EthernetInterfaces/DPU1,
+         expect: {at: {/LinkStatus: LinkUp}}}
+
+  # The draw: 75 W of the DPU and 280 W of the server's own
+  - {name: draw-told, wait: {limit: 10s, machine: {enclosure: "server-{1..2}", keys: {"i:board.slot": "75"}}}}
+  - name: draw-shown
+    wait:
+      limit: 10s
+      request: {enclosure: "server-{1..2}", path: /redfish/v1/Chassis/1/Sensors/PSU1Input, expect: {at: {/Reading: 355}}}
+
+  # The system of a DPU ends, and the server loses the link. The DPU then draws less
+  - name: arm-off
+    request:
+      enclosure: dpu-1
+      method: POST
+      path: /redfish/v1/Systems/Bluefield/Actions/ComputerSystem.Reset
+      body: {ResetType: GracefulShutdown}
+  - {name: link-down, wait: {limit: 1m, links: {server-1/host.cable.DPU1: down, server-2/host.cable.DPU1: up}}}
+  - name: server-shows-no-link
+    wait:
+      limit: 10s
+      request: {enclosure: server-1, path: /redfish/v1/Systems/1/EthernetInterfaces/DPU1, expect: {at: {/LinkStatus: LinkDown}}}
+  - name: draws-less
+    wait:
+      limit: 10s
+      request: {enclosure: server-1, path: /redfish/v1/Chassis/1/Sensors/PSU1Input, expect: {at: {/Reading: 300}}}
+  - name: arm-on
+    request:
+      enclosure: dpu-1
+      method: POST
+      path: /redfish/v1/Systems/Bluefield/Actions/ComputerSystem.Reset
+      body: {ResetType: ForceRestart}
+  - {name: link-back, wait: {limit: 1m, links: {server-1/host.cable.DPU1: up}}}
+
+  # While its server is on, a DPU takes no power cycle. The 500 is ours: see README.md
+  - name: refused-while-the-server-runs
+    request:
+      enclosure: "dpu-{1..2}"
+      method: POST
+      path: /redfish/v1/Systems/Bluefield/Actions/ComputerSystem.Reset
+      body: {ResetType: PowerCycle}
+      expect: {status: 500}
+
+  # Both servers go off. One DPU runs on, without a link, and the other goes dark
+  - name: servers-off
+    request:
+      enclosure: "server-{1..2}"
+      method: POST
+      path: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
+      body: {ResetType: ForceOff}
+  - name: one-slot-has-power
+    wait:
+      limit: 1m
+      status:
+        {/facts/buses/slot-1/up: true, /facts/buses/slot-2/up: false, /facts/enclosures/dpu-1/ac: true,
+         /facts/enclosures/dpu-2/ac: false}
+  - {name: no-links, wait: {limit: 10s, links: {"server-{1..2}/host.cable.DPU1": down}}}
+  - name: dpu-1-runs-on
+    request:
+      enclosure: dpu-1
+      path: /redfish/v1/Systems/Bluefield
+      expect: {at: {/PowerState: "On", /BootProgress/LastState: OSRunning}}
+  - {name: dpu-2-loses-power, wait: {limit: 10s, machine: {enclosure: dpu-2, keys: {node.power: ac-off}}}}
+  - {name: dpu-2-dark, no-answer: {enclosure: dpu-2}}
+
+  # Now the DPU that has power takes a power cycle
+  - name: taken-while-the-server-is-off
+    wait: {limit: 10s, machine: {enclosure: dpu-1, keys: {host-slot.perst.active: asserted}}}
+  - request:
+      enclosure: dpu-1
+      method: POST
+      path: /redfish/v1/Systems/Bluefield/Actions/ComputerSystem.Reset
+      body: {ResetType: PowerCycle}

@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        update-types: [minor, patch]
+  # Our other projects' images, all in one pull request, as releases that belong together come together. CI runs the labs with
+  # them. Then somebody runs common/generate.sh on its branch, as make check asks
+  - package-ecosystem: docker-compose
+    directories: [/, /common/images]
+    schedule:
+      interval: daily
+    groups:
+      sineferro:
+        patterns: ['sineferro/*']

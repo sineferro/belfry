@@ -1,0 +1,71 @@
+# Ironic as Metal3 publishes it: one image, of which the API with the conductor, the web server and the DHCP and TFTP server each
+# run apart. They share a network namespace and /shared, as in Metal3's own pod
+x-ironic: &ironic
+  # release-40.0 of 2026-12-23
+  image: quay.io/metal3-io/ironic@sha256:388c1420dcde9b7bbcb1a7ec8ce8803720becf125cc8db4b160ba9bfca67fbb6
+  environment:
+    PROVISIONING_IP: 10.79.0.2
+    DHCP_RANGE: 10.79.0.100,10.79.0.150
+    # else Ironic looks for an agent of before, which may be gone
+    IRONIC_FAST_TRACK: "false"
+    # a machine's second card has no cable. The agent would listen there for a switch, 30 s each time, and wait 60 s for an
+    # address
+    IRONIC_KERNEL_PARAMS: console=ttyS0 ipa-lldp-timeout=5 ipa-inspection-dhcp-wait-timeout=0
+    # 20 and 80 minutes in the image: how long a machine may be silent until Ironic starts it again, and until it gives up
+    OS_PXE__BOOT_RETRY_TIMEOUT: 300
+    OS_CONDUCTOR__DEPLOY_CALLBACK_TIMEOUT: 1200
+    # after a BIOS update Ironic wants to see the machine start, in the BMC's BootProgress. It looks each 15 s, and a simulated
+    # machine starts in 2, so it waits this long and goes on, after 600 s if not told. Looking each second is no way out: Ironic
+    # then restarts the machine before the BMC has all of the image, and waits for good
+    OS_REDFISH__FIRMWARE_UPDATE_POST_REBOOT_WAIT: 60
+  volumes: [shared:/shared]
+
+services:
+  # the agent that Ironic boots on a machine, the system that it installs, and a BIOS image for the simulated tray,
+  # which is a line of text
+  files:
+    image: quay.io/metal3-io/ironic-ipa-downloader@sha256:81eb133dd1515db28979b725d1dcf04c41564914776b4caf03ac9025ce77d5dd
+    environment: {IPA_FLAVOR: centos9, IPA_BRANCH: stable/2026.2}
+    networks: [machines]
+    volumes: [shared:/shared]
+    entrypoint: [bash, -euc]
+    command:
+      - |
+        /usr/local/bin/get-resource.sh
+        cd /shared/html/images
+        echo tray-bios-1.1 > tray-bios-1.1
+        curl -sSfL --retry 3 -o debian.qcow2 \
+          https://cloud.debian.org/images/cloud/trixie/20261217-2695/debian-13-generic-amd64-20261217-2695.qcow2
+        echo "92a8719093c4412930e76414d0a45cda31015dad9a655654a7b30e5aa59ac745  debian.qcow2" | tee debian.sha256 | sha256sum -c
+
+  ironic:
+    <<: *ironic
+    command: [/bin/runironic]
+    networks: {lab: {}, machines: {ipv4_address: 10.79.0.2}}
+    depends_on: {files: {condition: service_completed_successfully}, lab: {condition: service_healthy}}
+    healthcheck: {test: [CMD, curl, -sSf, -o, /dev/null, "http://10.79.0.2:6385/v1/"], interval: 2s, retries: 60}
+
+  httpd:
+    <<: *ironic
+    command: [/bin/runhttpd]
+    network_mode: service:ironic
+    depends_on: {ironic: {condition: service_healthy}}
+    healthcheck: {test: [CMD, curl, -sSf, -o, /dev/null, "http://10.79.0.2/images/debian.sha256"], interval: 2s, retries: 30}
+
+  dnsmasq:
+    <<: *ironic
+    command: [/bin/rundnsmasq]
+    network_mode: service:ironic
+    cap_add: [NET_ADMIN, NET_RAW]
+    depends_on: {ironic: {condition: service_healthy}}
+
+  # the command `baremetal`, for test.sh and for you
+  client:
+    image: quay.io/metal3-io/ironic-client@sha256:1967f5918bdcfef4ac6590a3c04f02be391ede2b233f1b8e5737a8be07c1c9b4
+    entrypoint: [sleep, infinity]
+    init: true
+    environment: {OS_AUTH_TYPE: none, OS_ENDPOINT: "http://10.79.0.2:6385"}
+    networks: [machines]
+
+volumes:
+  shared: {}

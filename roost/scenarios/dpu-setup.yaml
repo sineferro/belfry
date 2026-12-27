@@ -1,0 +1,48 @@
+# What a tool may set as it takes a card in: the time servers, an account, the BIOS settings, and a boot from HTTP, asked for
+# once. A restart of the Arm cores takes the last two and is told in the event log. An account's id is its user's name
+apiVersion: roost/v1
+kind: Scenario
+needs: [boot-order, boot-override, choices, event-log, reset, staged-settings, stored-settings]
+roles: [system, manager]
+with: {log: /redfish/v1/Systems/Bluefield/LogServices/EventLog/Entries, accounts: /redfish/v1/AccountService/Accounts,
+  user: example-1, password: Example-Pass-4567, changed: Changed-Pass-4567}
+steps:
+  - session:
+      login: admin
+      requests:
+        - {method: PATCH, path: "{manager}/NetworkProtocol", expect: {outcome: ok},
+          body: {NTP: {NTPServers: [192.0.2.1, 192.0.2.2], ProtocolEnabled: true}}}
+        - {method: GET, path: "{manager}/NetworkProtocol",
+          expect: {at: {/NTP/NTPServers/0: 192.0.2.1, /NTP/NTPServers/1: 192.0.2.2}}}
+        - {method: PATCH, path: "{system}/SecureBoot", body: {SecureBootEnable: true}, expect: {outcome: ok}}
+        - {method: GET, path: "{system}/SecureBoot", expect: {at: {/SecureBootEnable: true, /SecureBootCurrentBoot: Disabled}}}
+        - {method: PATCH, path: "{system}/SecureBoot", body: {SecureBootEnable: false}, expect: {outcome: ok}}
+        - {method: GET, path: "{system}/SecureBoot", expect: {at: {/SecureBootEnable: false}}}
+        - {method: PATCH, path: "{system}/Bios/Settings", body: {Attributes: {NicMode: NicMode}}, expect: {outcome: ok}}
+        - {method: GET, path: "/redfish/v1/Managers?$expand=.($levels=1)", expect: {at: {/Members/0/Id: Bluefield_BMC}}}
+        - {method: POST, path: "{accounts}", body: {UserName: "{user}", Password: "{password}", RoleId: Administrator},
+           expect: {status: 201}}
+        - {method: PATCH, path: "{accounts}/{user}", body: {Password: "{changed}"}, expect: {outcome: ok}}
+        - {method: GET, path: "{accounts}/{user}", expect: {at: {/Id: "{user}", /UserName: "{user}"}}}
+        - {method: PATCH, path: "{system}/Settings", expect: {outcome: ok},
+           body: {Boot: {BootSourceOverrideTarget: UefiHttp, BootSourceOverrideEnabled: Once, BootSourceOverrideMode: UEFI}}}
+        - {method: GET, path: "{system}/Settings",
+           expect: {at: {/Boot/BootSourceOverrideTarget: UefiHttp, /Boot/BootSourceOverrideEnabled: Once}}}
+        - {method: GET, path: "{system}",
+           expect: {at: {/Boot/BootSourceOverrideTarget: UefiHttp, /Boot/BootSourceOverrideEnabled: Once}}}
+        - {method: PATCH, path: "{system}", body: {Boot: {BootSourceOverrideTarget: Pxe}}, expect: {outcome: refused}}
+        - {method: GET, path: "{log}", expect: {at: {/Members@odata.count: 0}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - session:
+      login: {user: "{user}", password: "{changed}"}
+      requests: [{method: GET, path: "{system}"}]
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}",
+           expect: {at: {/Boot/BootSourceOverrideTarget: None, /Boot/BootSourceOverrideEnabled: Disabled}}}
+        - {method: GET, path: "{system}/Bios", expect: {at: {/Attributes/NicMode: NicMode}}}
+        - {method: GET, path: "{log}", expect: {at: {/Members@odata.count: 1, /Members/0/Message: DPU Warm Reset}}}
+        - {method: GET, path: "{log}/1", expect: {at: {/EntryType: Event, /Message: DPU Warm Reset}}}
+        - {method: GET, path: "{manager}/NetworkProtocol", expect: {at: {/NTP/NTPServers/1: 192.0.2.2}}}

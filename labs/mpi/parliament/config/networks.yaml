@@ -1,0 +1,16 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+# The InfiniBand between the cards, which parliament makes of the cables in site.yaml. ibsim and OpenSM are in the lab's image.
+# parliament's image puts the lab's own address in the place of ADDRESS: there the cards have their switch
+apiVersion: parliament/v0
+kind: Networks
+networks:
+  ib:
+    infiniband:
+      manager: manager/hca0
+      ibsim: /usr/bin/ibsim
+      umad2sim: /usr/lib/umad2sim/libumad2sim.so
+      opensm: /usr/sbin/opensm
+      data:
+        listen: "ADDRESS:8432"
+        # The ports whose cards are in a machine, with the GUIDs that compose.yaml gives the cards
+        ports: ["server-1/hca0=02:00:00:03:00:00:71:01", "server-2/hca0=02:00:00:03:00:00:71:03"]

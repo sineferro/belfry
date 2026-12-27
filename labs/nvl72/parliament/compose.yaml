@@ -1,0 +1,66 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+# The lab lab: the 35 enclosures of site.yaml, 0 of them with a virtual machine.
+# secrets/ beside this directory is the user's to fill. The n-th BMC by name is at port 10000 + n of `lab`
+# 10001 nvswitch-1
+# 10002 nvswitch-2
+# 10003 nvswitch-3
+# 10004 nvswitch-4
+# 10005 nvswitch-5
+# 10006 nvswitch-6
+# 10007 nvswitch-7
+# 10008 nvswitch-8
+# 10009 nvswitch-9
+# 10010 shelf-1
+# 10011 shelf-2
+# 10012 shelf-3
+# 10013 shelf-4
+# 10014 shelf-5
+# 10015 shelf-6
+# 10016 shelf-7
+# 10017 shelf-8
+# 10018 tray-1
+# 10019 tray-10
+# 10020 tray-11
+# 10021 tray-12
+# 10022 tray-13
+# 10023 tray-14
+# 10024 tray-15
+# 10025 tray-16
+# 10026 tray-17
+# 10027 tray-18
+# 10028 tray-2
+# 10029 tray-3
+# 10030 tray-4
+# 10031 tray-5
+# 10032 tray-6
+# 10033 tray-7
+# 10034 tray-8
+# 10035 tray-9
+name: lab
+
+services:
+  lab:
+    image: ghcr.io/sineferro/parliament:v0.4.0
+    command: [lab-serve]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes: ["./config:/etc/lab:ro", "data:/data", "../roost:/opt/roost:ro"]
+    secrets: [accounts, token, tls.crt, tls.key]
+    networks: [lab]
+    stop_grace_period: 30s
+
+networks:
+  # nerdctl leaves `internal` out with a warning. The machines are held by the lab all the same, and other containers are not
+  lab: {internal: true}
+
+secrets:
+  accounts: {file: ../secrets/accounts}
+  token: {file: ../secrets/token}
+  tls.crt: {file: ../secrets/tls.crt}
+  tls.key: {file: ../secrets/tls.key}
+
+volumes:
+  data: {}

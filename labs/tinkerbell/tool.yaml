@@ -1,0 +1,79 @@
+# Of 10.79.0.0/24: .2 Kubernetes, .3 Tinkerbell and .4 its installer's files, both set by the chart, .5 the files, .6 DNS
+services:
+  # the platform of the machines is this repository's. It joins those in parliament's image, of which the switch is one
+  lab:
+    volumes:
+      - ../../../roost/platforms/gpu-server:/opt/roost/platforms/gpu-server:ro
+      - ../../../roost/machines/gpu-server.yaml:/opt/roost/machines/gpu-server.yaml:ro
+
+  k3s:
+    image: rancher/k3s:v1.37.4-k3s1@sha256:df13d70f3ae9f8b4fc60516ef6c78d6f7da7367e41016611ed9a7f2e9b804f9a
+    command:
+      - server
+      - --disable=traefik,servicelb,metrics-server,local-storage
+      - --node-ip=10.79.0.2
+      - --resolv-conf=/resolv.conf
+    privileged: true
+    tmpfs: [/run, /var/run]
+    volumes:
+      - k3s:/var/lib/rancher/k3s
+      - ../chart.yaml:/var/lib/rancher/k3s/server/manifests/tinkerbell.yaml:ro
+    configs: [{source: resolv, target: /resolv.conf}]
+    networks: {lab: {ipv4_address: 172.30.0.2}, machines: {ipv4_address: 10.79.0.2}}
+    depends_on: {dns: {condition: service_started}}
+    healthcheck:
+      test: [CMD-SHELL, "for d in tinkerbell hookos; do
+        kubectl -n tinkerbell rollout status deploy $$d --timeout=1s || exit 1; done"]
+      interval: 3s
+      timeout: 10s
+      start_period: 900s
+      start_interval: 3s
+
+  # the machines' network has no DNS of its own. This hands their questions on to docker's
+  dns:
+    extends: {file: ../../../common/dns.yaml, service: dns}
+    networks: {machines: {ipv4_address: 10.79.0.6}}
+
+  # made raw and packed, as the README of Tinkerbell's image2disk says, by the tools that parliament's image has
+  image:
+    image: ${PARLIAMENT}
+    command:
+      - sh
+      - -euc
+      - |
+        cd /image
+        [ ! -e debian.raw.gz ] || exit 0
+        curl -sSfLo debian.qcow2 "$$FROM/debian-13-genericcloud-amd64-20261217-2695.qcow2"
+        echo "$$SHA512  debian.qcow2" | sha512sum -c -
+        qemu-img convert -O raw debian.qcow2 debian.raw
+        gzip -1 < debian.raw > new.gz
+        chmod 0644 new.gz
+        rm debian.qcow2 debian.raw
+        mv new.gz debian.raw.gz
+    user: "0:0"
+    environment:
+      FROM: https://cloud.debian.org/images/cloud/trixie/20261217-2695
+      SHA512: "95353a3ba8480eb3560ccbb6cff82738d9d0fb066cc30fff9ce8d6978468f8cb\
+        82d5b935b8f150d3f481f33dba62be6b2236e7a79111e33569762269867a2e42"
+    volumes: ["image:/image"]
+    networks: [machines]
+
+  owlet:
+    extends: {file: ../../../common/owlet.yaml, service: owlet}
+    volumes: ["image:/packages"]
+    networks: [machines]
+
+  files:
+    image: nginx:1.29.5@sha256:0236ee02dcbce00b9bd83e0f5fbc51069e7e1161bd59d99885b3ae1734f3392e
+    volumes:
+      - image:/usr/share/nginx/html/image:ro
+      - ../files/gpus:/usr/share/nginx/html/gpus:ro
+    networks: {machines: {ipv4_address: 10.79.0.5}}
+    depends_on: {image: {condition: service_completed_successfully}, owlet: {condition: service_completed_successfully}}
+
+configs:
+  resolv: {content: "nameserver 10.79.0.6\n"}
+
+volumes:
+  k3s: {}
+  image: {}

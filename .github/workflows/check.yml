@@ -1,0 +1,33 @@
+name: check
+# What every push and every pull request gets: the checks of this repository, and our projects together in the examples and in the
+# labs that fit. weekly.yml has the rest
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    name: scripts, compose files and the roost
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
+          cache: false
+      # what is written from the images that a pull request raises. make check says if that was not committed
+      - run: common/generate.sh
+      - name: roost and tyto as of our images
+        run: |
+          . common/versions-or-own.sh
+          go install "github.com/sineferro/roost/cmd/roost@${ROOST##*:}"
+          git clone -q --depth 1 --branch "${TYTO##*:}" https://github.com/sineferro/tyto "$RUNNER_TEMP/tyto"
+      - run: PATH="$(go env GOPATH)/bin:$PATH" SIMULATOR="$RUNNER_TEMP/tyto" make check
+  together:
+    uses: ./.github/workflows/integration.yml

@@ -1,0 +1,60 @@
+# The machine behind the BMC: a server with two GPUs, which starts and stops in seconds. The names of the GPUs' parts and signals
+# are those of owlet's example platform, so owlet shows them in the machine as they are
+apiVersion: roost/v1
+kind: Hardware
+sku: example-gpu-server
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  tray: {kind: chassis}
+  gpu0: {kind: gpu}
+  gpu1: {kind: gpu}
+  gpu0-nvlink0: {kind: nvlink, board: gpu0}
+  gpu0-nvlink1: {kind: nvlink, board: gpu0}
+  gpu1-nvlink0: {kind: nvlink, board: gpu1}
+  gpu1-nvlink1: {kind: nvlink, board: gpu1}
+links:
+  gpu0-nvlink0: {width: 4}
+  gpu0-nvlink1: {width: 4}
+  gpu1-nvlink0: {width: 4}
+  gpu1-nvlink1: {width: 4}
+power:
+  sources: {feed-a: {external: true}}
+  graph: {feed-a: []}
+# temp0 is in degrees and power0 in watts. noise(A, B) moves around A by up to B. module, slot and index say where a GPU is
+signals:
+  gpu0.temp0: {from: "noise(41, 1)"}
+  gpu1.temp0: {from: "noise(39, 1)"}
+  gpu0.power0: {from: "on(gpu0.power, 150, 0)"}
+  gpu1.power0: {from: "on(gpu1.power, 145, 0)"}
+  gpu0.module: {from: "1"}
+  gpu1.module: {from: "2"}
+  tray.slot: {from: "1"}
+  tray.index: {from: "0"}
+wiring:
+  bmc: {power: host, flash: [bios, bmc], sensors: ["gpu*.*", "tray.*"]}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+  gpu0: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate,
+    power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu1: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate,
+    power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+hosts:
+  host:
+    # Tinkerbell's installer has its console there. Where that port is missing, a race in Linux's tty code can stop it for good
+    consolePort: ttyS1
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 1s}
+      - {state: OSBootStarted, for: 1s}
+    complete: OSRunning
+    noBoot: SetupEntered
+    shutdownTime: 2s
+    powerTime: 1s

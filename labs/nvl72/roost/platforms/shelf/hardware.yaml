@@ -1,0 +1,21 @@
+# Written by make.sh. Every value is invented
+apiVersion: roost/v1
+kind: Hardware
+sku: example-shelf
+computers:
+  output: {}
+components:
+  psu1: {kind: psu}
+  psu2: {kind: psu}
+  chassis: {kind: chassis}
+power:
+  sources: {feed: {external: true}}
+  graph: {feed: [psu1, psu2]}
+signals:
+  chassis.power: {from: "on(output.power, 30000, 50)"}
+wiring:
+  bmc: {sensors: ["chassis.*"], power: output, boot: 10s}
+statechart:
+  output:
+    regions: [power]
+    parentEvents: {ac-loss: propagate, ac-restore: power-on, standby: propagate, ac-cycle: propagate}

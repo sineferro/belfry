@@ -1,0 +1,21 @@
+# What the BMC can do, and which of its Redfish values move with the machine
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: dpu-server}]
+capabilities:
+  reset: {acts: {"On": on, ForceOff: off, ForceRestart: host-reset, GracefulShutdown: shutdown, GracefulRestart: restart,
+    PowerCycle: dc-cycle}}
+  # the LinkStatus of each network port follows its cable
+  network-links: {}
+stated:
+  - {at: "/redfish/v1/Systems/1#/PowerState", source: host.power}
+  - {at: "/redfish/v1/Systems/1#/BiosVersion", source: bios.fw.active}
+  - {at: "/redfish/v1/Managers/1#/FirmwareVersion", source: bmc.image.active}
+  - {at: "/redfish/v1/Chassis/1/Sensors/PSU1Input#/Reading", source: "q:psu1.input"}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1#/Status/State", source: "c:psu1"}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1#/Status/Health", source: psu1.health}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Status/State", source: "c:nic1"}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Status/Health", source: nic1.health}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/DPU1#/Status/State", source: "c:dpu1"}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/DPU1#/Status/Health", source: dpu1.health}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/DPU1#/SerialNumber", source: "q:dpu1.serial"}

@@ -1,0 +1,11 @@
+# One rack with one server. All of it is this lab's own
+apiVersion: parliament/v0
+kind: Site
+places:
+  r1: {kind: rack}
+kinds:
+  server: {platform: gpus, powered: {host.power: "on"}}
+feeds:
+  feed-1: {at: r1}
+enclosures:
+  server-1: {kind: server, at: r1/1, feeds: {from: [feed-1]}, vm: vm-server-1.yaml}

@@ -1,0 +1,5 @@
+# Which controllers the card has: one BMC
+apiVersion: roost/v1
+kind: Topology
+controllers:
+  bmc: {family: bluefield-3, exposed: [oob], levels: [L1]}

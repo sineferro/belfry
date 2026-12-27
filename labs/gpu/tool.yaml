@@ -1,0 +1,34 @@
+# Of 172.30.0.0/24: .5 has files for the machine, .6 answers its DNS, and .10 is the lab, with the BMC and the machine
+services:
+  # not on the network `machines`, as its machine has one inside the container
+  lab:
+    networks: !override {lab: {ipv4_address: 172.30.0.10}}
+    environment: {NAMESERVER: "${NAMESERVER:-172.30.0.6}"}
+    volumes: ["guest:/guest:ro"]
+    depends_on: {disk: {condition: service_completed_successfully}, files: {condition: service_started}}
+
+  # what the machine asks this for goes to the DNS server that your computer asks. NAMESERVER names another
+  dns:
+    extends: {file: ../../../common/dns.yaml, service: dns}
+    networks: {lab: {ipv4_address: 172.30.0.6}}
+
+  owlet:
+    extends: {file: ../../../common/owlet.yaml, service: owlet}
+    volumes: ["packages:/packages"]
+    networks: [lab]
+
+  files:
+    image: nginx:1.29.5@sha256:0236ee02dcbce00b9bd83e0f5fbc51069e7e1161bd59d99885b3ae1734f3392e
+    volumes: ["packages:/usr/share/nginx/html:ro"]
+    networks: {lab: {ipv4_address: 172.30.0.5}}
+    depends_on: {owlet: {condition: service_completed_successfully}}
+
+  # the disk that parliament makes the machine's from: Debian's cloud image `generic`
+  disk:
+    extends: {file: ../../../common/debian.yaml, service: disk}
+    volumes: ["guest:/guest"]
+    networks: [lab]
+
+volumes:
+  guest: {}
+  packages: {}

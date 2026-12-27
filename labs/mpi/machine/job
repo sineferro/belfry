@@ -1,0 +1,15 @@
+#!/bin/sh
+# An MPI job of two ranks, one in each machine of /root/hosts: job [PROGRAM ARGUMENT...]. By itself it is `beat`, which adds up
+# 4096 numbers of 8 bytes, over and over, until somebody makes the file /tmp/stop
+set -eu
+rm -f /tmp/stop
+# the other machine may still be at its first boot
+until ssh -o BatchMode=yes -o ConnectTimeout=3 "$(tail -n 1 /root/hosts)" command -v job > /dev/null 2>&1; do sleep 1; done
+[ $# -gt 0 ] || set -- /root/beat 4096 /tmp/stop
+card=$(ls /sys/class/infiniband)
+# Between the ranks UCX has the InfiniBand card alone, so there is no way round a broken fabric. It says which transport it takes.
+# The programs of mpirun itself talk by Ethernet: over a cable that is pulled they could not end the job.
+# Open MPI takes UCX by itself only for cards with a name that it knows, hence `any`
+exec mpirun --allow-run-as-root --hostfile /root/hosts --map-by node -np 2 --prtemca oob_tcp_if_include 10.77.0.0/24 \
+  --mca pml ucx --mca osc ucx --mca opal_common_ucx_devices any --mca opal_common_ucx_tls any \
+  -x "UCX_NET_DEVICES=$card:1" -x UCX_LOG_LEVEL=info "$@" 2>&1

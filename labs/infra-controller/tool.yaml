@@ -1,0 +1,183 @@
+# Of 172.30.0.0/24: .2 the controller, .3 its database, .4 OpenBao, .11 and .12 the BMCs. Of 10.79.0.0/24: .2 the controller,
+# .3 the files that machines start from, .4 DHCP, .5 its relay, the time and names, .6 the tenant's image, .10 the lab, .11 and
+# .12 the machines
+x-card: &card
+  image: ${CUCKOO}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges]
+  init: true
+  network_mode: none
+  volumes: ["cards:/cards", "../card.yaml:/card.yaml:ro"]
+
+x-bmc: &bmc
+  build: &controller {context: ../image, target: controller}
+  # the controller finds each BMC at an address of its own, with Redfish at 443 and IPMI at 623. The lab has them at ports of
+  # one address
+  entrypoint:
+    - sh
+    - -c
+    - socat TCP-LISTEN:443,fork,reuseaddr TCP:172.30.0.10:$$0 & exec socat UDP-LISTEN:623,fork,reuseaddr UDP:172.30.0.10:$$0
+  init: true
+
+services:
+  lab:
+    volumes: ["cards:/cards"]
+    # a server looks for its card when it is switched on
+    depends_on: {cards: {condition: service_completed_successfully}}
+
+  # a ConnectX-7 for each server, with one cable between the two
+  card-1:
+    <<: *card
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/r1-tray-01, --wire, /cards/wire-1,
+      --peer, /cards/wire-2, --serial-number, SIM0000001, --mac, "02:00:00:00:71:01", --guid, "02:00:00:03:00:00:71:01"]
+  card-2:
+    <<: *card
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/r1-tray-02, --wire, /cards/wire-2,
+      --peer, /cards/wire-1, --serial-number, SIM0000002, --mac, "02:00:00:00:71:02", --guid, "02:00:00:03:00:00:71:02"]
+    # one after the other, as both would fill the new volume
+    depends_on: {card-1: {condition: service_started}}
+
+  # cuckoo's image has cuckoo alone, and nothing that could look for its sockets
+  cards:
+    image: ${PARLIAMENT}
+    command: [timeout, "60", sh, -c, "until [ -S /cards/r1-tray-01 ] && [ -S /cards/r1-tray-02 ]; do sleep 0.1; done"]
+    network_mode: none
+    volumes: ["cards:/cards"]
+    depends_on: {card-1: {condition: service_started}, card-2: {condition: service_started}}
+
+  # a certificate authority for this lab alone, certificates from it, and the key for the secrets in the database
+  keys:
+    build: *controller
+    command: [bash, /setup/keys.sh]
+    network_mode: none
+    volumes: ["keys:/keys", "../keys.sh:/setup/keys.sh:ro"]
+
+  # gives the agent of each machine its certificate, in place of a Vault
+  openbao:
+    image: openbao/openbao:2.4.4@sha256:595c83b42614a4d2b044608e4593c05b019c5db25bc9c185d8fff3ac96c03ddd
+    entrypoint: [sh, /setup/openbao.sh]
+    init: true
+    environment: {BAO_ADDR: "http://127.0.0.1:8200", BAO_TOKEN: example-token}
+    volumes: ["keys:/keys:ro", "../openbao.sh:/setup/openbao.sh:ro"]
+    networks: {lab: {ipv4_address: 172.30.0.4}}
+    depends_on: {keys: {condition: service_completed_successfully}}
+    healthcheck: {test: [CMD, bao, read, certs/roles/machine], interval: 1s, retries: 60}
+
+  postgres:
+    image: postgres:17.7-trixie@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4
+    # the controller speaks to its database by TLS alone
+    command: [-c, ssl=on, -c, ssl_cert_file=/keys/postgres.crt, -c, ssl_key_file=/keys/postgres.key]
+    environment: {POSTGRES_PASSWORD: example-password-3, POSTGRES_DB: nico}
+    volumes: ["keys:/keys:ro", "database:/var/lib/postgresql/data"]
+    networks: {lab: {ipv4_address: 172.30.0.3}}
+    depends_on: {keys: {condition: service_completed_successfully}}
+    healthcheck: {test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, nico], interval: 1s, retries: 60}
+
+  controller:
+    build: *controller
+    command: [bash, /setup/controller.sh]
+    init: true
+    environment:
+      VAULT_ADDR: http://172.30.0.4:8200
+      VAULT_CACERT: /keys/ca.crt
+      VAULT_KV_MOUNT_LOCATION: secrets
+      VAULT_PKI_MOUNT_LOCATION: certs
+      VAULT_PKI_ROLE_NAME: machine
+      VAULT_TOKEN: example-token
+      VAULT_SPIFFE_TRUST_DOMAIN: lab.example
+      VAULT_SPIFFE_MACHINE_BASE_PATH: /lab/machine/
+      CARBIDE_WEB_AUTH_TYPE: none
+      DATABASE: postgresql://postgres:example-password-3@172.30.0.3/nico
+    volumes: ["keys:/keys:ro", "../controller.sh:/setup/controller.sh:ro", "../controller.toml:/setup/controller.toml:ro"]
+    networks: {lab: {ipv4_address: 172.30.0.2}, machines: {ipv4_address: 10.79.0.2}}
+    depends_on: {postgres: {condition: service_healthy}, openbao: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, curl, -sSf, --cacert, /keys/ca.crt, -o, /dev/null, "http://127.0.0.1:1080/ready", "https://127.0.0.1:1079/"]
+      interval: 1s
+      retries: 120
+
+  # iPXE, the agent's system, and what the controller says that a machine is to start
+  pxe:
+    build: {context: ../image, target: pxe}
+    environment:
+      CARBIDE_API_INTERNAL_URL: https://10.79.0.2:1079
+      CARBIDE_API_URL: https://10.79.0.2:1079
+      CARBIDE_PXE_URL: http://10.79.0.3:8080
+      FORGE_ROOT_CAFILE_PATH: /keys/ca.crt
+      FORGE_CLIENT_CERT_PATH: /keys/nico-pxe.crt
+      FORGE_CLIENT_KEY_PATH: /keys/nico-pxe.key
+    volumes: ["keys:/keys:ro"]
+    networks: {machines: {ipv4_address: 10.79.0.3}}
+    depends_on: {controller: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, curl, -sSf, -o, /dev/null, "http://127.0.0.1:8080/api/v0/tls/root_ca"]
+      interval: 1s
+      retries: 60
+
+  dhcp:
+    build: {context: ../image, target: dhcp}
+    environment:
+      FORGE_ROOT_CAFILE_PATH: /keys/ca.crt
+      FORGE_CLIENT_CERT_PATH: /keys/nico-dhcp.crt
+      FORGE_CLIENT_KEY_PATH: /keys/nico-dhcp.key
+    volumes: ["keys:/keys:ro", "../kea-dhcp4.conf:/etc/kea/kea-dhcp4.conf:ro"]
+    networks: {machines: {ipv4_address: 10.79.0.4}}
+    depends_on: {controller: {condition: service_healthy}}
+
+  # the controller knows the machines' network by the address of the relay
+  relay:
+    image: ${PARLIAMENT}
+    command: [dnsmasq, --keep-in-foreground, --log-facility=-, --user=root, --no-resolv, --no-hosts, --bind-interfaces,
+      --listen-address=10.79.0.5, "--dhcp-relay=10.79.0.5,10.79.0.4", --log-dhcp,
+      --address=/carbide-pxe.forge/10.79.0.3, --address=/carbide-static-pxe.forge/10.79.0.3,
+      --address=/carbide-api.forge/10.79.0.2]
+    user: "0:0"
+    cap_add: [NET_ADMIN]
+    networks: {machines: {ipv4_address: 10.79.0.5}}
+    depends_on: {dhcp: {condition: service_started}, pxe: {condition: service_healthy}}
+
+  # at the address of the relay, where the machines look for the time
+  time:
+    image: python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+    command: [python3, /sntp.py, 10.79.0.5]
+    init: true
+    network_mode: service:relay
+    volumes: ["../sntp.py:/sntp.py:ro"]
+
+  # the system that a tenant has on its machine. Debian's smaller image, genericcloud, has no driver for these network cards
+  image:
+    build: *controller
+    command:
+      - sh
+      - -euc
+      - |
+        cd /image
+        [ ! -e debian.qcow2 ] || exit 0
+        curl -sSfLo new "$$FROM/debian-13-generic-amd64-20261217-2695.qcow2"
+        echo "$$SHA512  new" | sha512sum -c -
+        chmod 0644 new
+        mv new debian.qcow2
+    environment:
+      FROM: https://cloud.debian.org/images/cloud/trixie/20261217-2695
+      SHA512: &sha512 "9f1a8c1fbca490070086a4c815400a9e6da6815aabe14cc855f295177feb51b4\
+        d24eb88beeafcd8979231f7b0571b03cea264aa4a1c4eb8e18fcbcf8fb953c96"
+    volumes: ["image:/image"]
+    networks: [machines]
+
+  files:
+    image: nginx:1.29.5@sha256:0236ee02dcbce00b9bd83e0f5fbc51069e7e1161bd59d99885b3ae1734f3392e
+    environment: {SHA512: *sha512}
+    volumes: ["image:/usr/share/nginx/html:ro"]
+    networks: {machines: {ipv4_address: 10.79.0.6}}
+    depends_on: {image: {condition: service_completed_successfully}}
+
+  bmc-1: {<<: *bmc, command: ["10001"], networks: {lab: {ipv4_address: 172.30.0.11}}}
+  bmc-2: {<<: *bmc, command: ["10002"], networks: {lab: {ipv4_address: 172.30.0.12}}}
+
+volumes:
+  cards: {}
+  keys: {}
+  database: {}
+  image: {}

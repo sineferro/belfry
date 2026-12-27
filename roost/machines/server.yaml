@@ -1,0 +1,540 @@
+# What the BMC shows over Redfish: one resource after another, each with the values that it starts with. Every value is invented.
+# Those that move with the machine are named in platforms/server/controllers/bmc/L1.yaml
+apiVersion: roost/v1
+kind: Machine
+family: dmtf
+platform: server
+# How the BMC writes its answers
+styles:
+  bmc:
+    etag: {digits: 16, quoted: true}
+    contentType: application/json
+    headers:
+      - [Content-Type, "${type}"]
+      - [Content-Length, "${length}"]
+      - [ETag, "${etag}"]
+      - [Allow, "${allow}"]
+      - [OData-Version, "4.0"]
+      - [Date, "${date}"]
+resources:
+  # The start of the service, and logging in
+  - path: /redfish/v1
+    style: bmc
+    allow: GET
+    build: ServiceRoot
+    version: v1_22_0
+    body:
+      Id: RootService
+      Name: Root Service
+      Systems: {"@odata.id": /redfish/v1/Systems}
+      Chassis: {"@odata.id": /redfish/v1/Chassis}
+      Managers: {"@odata.id": /redfish/v1/Managers}
+      UpdateService: {"@odata.id": /redfish/v1/UpdateService}
+      Links: {Sessions: {"@odata.id": /redfish/v1/SessionService/Sessions}}
+  - path: /redfish/v1/SessionService/Sessions
+    style: bmc
+    allow: GET, POST
+    collection: {type: SessionCollection, name: Sessions}
+  # The server
+  - path: /redfish/v1/Systems
+    style: bmc
+    allow: GET
+    collection:
+      type: ComputerSystemCollection
+      name: Systems
+      members:
+        - /redfish/v1/Systems/1
+  - path: /redfish/v1/Systems/1
+    style: bmc
+    allow: GET, PATCH
+    build: ComputerSystem
+    version: v1_29_0
+    body:
+      Name: Server
+      Manufacturer: Example Maker
+      Model: Example 2U Server
+      SerialNumber: EXAMPLE-SYS-0001
+      UUID: 00000000-0000-4000-8000-000000000001
+      BiosVersion: "1.0"
+      PowerState: "Off"
+      BootProgress: {LastState: None}
+      ProcessorSummary: {Count: 2, Model: Example Processor}
+      MemorySummary: {TotalSystemMemoryGiB: 128}
+      Processors: {"@odata.id": /redfish/v1/Systems/1/Processors}
+      Memory: {"@odata.id": /redfish/v1/Systems/1/Memory}
+      Storage: {"@odata.id": /redfish/v1/Systems/1/Storage}
+      EthernetInterfaces: {"@odata.id": /redfish/v1/Systems/1/EthernetInterfaces}
+      Links:
+        Chassis: [{"@odata.id": /redfish/v1/Chassis/1}]
+        ManagedBy: [{"@odata.id": /redfish/v1/Managers/1}]
+      Boot:
+        BootSourceOverrideEnabled: Disabled
+        BootSourceOverrideMode: UEFI
+        BootSourceOverrideTarget: None
+        BootSourceOverrideTarget@Redfish.AllowableValues: [None, Pxe, Hdd, BiosSetup]
+      Actions:
+        "#ComputerSystem.Reset":
+          target: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
+          ResetType@Redfish.AllowableValues: ["On", ForceOff, ForceRestart, GracefulShutdown, GracefulRestart, PowerCycle]
+  # Two processors
+  - path: /redfish/v1/Systems/1/Processors
+    style: bmc
+    allow: GET
+    collection:
+      type: ProcessorCollection
+      name: Processors
+      members:
+        - /redfish/v1/Systems/1/Processors/CPU1
+        - /redfish/v1/Systems/1/Processors/CPU2
+  - path: /redfish/v1/Systems/1/Processors/CPU1
+    style: bmc
+    allow: GET
+    build: Processor
+    version: v1_20_0
+    body:
+      Name: Processor 1
+      Manufacturer: Example Maker
+      Model: Example Processor
+      ProcessorType: CPU
+      TotalCores: 16
+      TotalThreads: 32
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Processors/CPU2
+    style: bmc
+    allow: GET
+    build: Processor
+    version: v1_20_0
+    body:
+      Name: Processor 2
+      Manufacturer: Example Maker
+      Model: Example Processor
+      ProcessorType: CPU
+      TotalCores: 16
+      TotalThreads: 32
+      Status: {State: Enabled, Health: OK}
+  # Four memory modules
+  - path: /redfish/v1/Systems/1/Memory
+    style: bmc
+    allow: GET
+    collection:
+      type: MemoryCollection
+      name: Memory
+      members:
+        - /redfish/v1/Systems/1/Memory/DIMM1
+        - /redfish/v1/Systems/1/Memory/DIMM2
+        - /redfish/v1/Systems/1/Memory/DIMM3
+        - /redfish/v1/Systems/1/Memory/DIMM4
+  - path: /redfish/v1/Systems/1/Memory/DIMM1
+    style: bmc
+    allow: GET
+    build: Memory
+    version: v1_20_0
+    body:
+      Name: Memory Module 1
+      MemoryDeviceType: DDR5
+      CapacityMiB: 32768
+      SerialNumber: EXAMPLE-DIMM-0001
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Memory/DIMM2
+    style: bmc
+    allow: GET
+    build: Memory
+    version: v1_20_0
+    body:
+      Name: Memory Module 2
+      MemoryDeviceType: DDR5
+      CapacityMiB: 32768
+      SerialNumber: EXAMPLE-DIMM-0002
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Memory/DIMM3
+    style: bmc
+    allow: GET
+    build: Memory
+    version: v1_20_0
+    body:
+      Name: Memory Module 3
+      MemoryDeviceType: DDR5
+      CapacityMiB: 32768
+      SerialNumber: EXAMPLE-DIMM-0003
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Memory/DIMM4
+    style: bmc
+    allow: GET
+    build: Memory
+    version: v1_20_0
+    body:
+      Name: Memory Module 4
+      MemoryDeviceType: DDR5
+      CapacityMiB: 32768
+      SerialNumber: EXAMPLE-DIMM-0004
+      Status: {State: Enabled, Health: OK}
+  # Two disks. A third one is a line in Drives and a resource like these
+  - path: /redfish/v1/Systems/1/Storage
+    style: bmc
+    allow: GET
+    collection:
+      type: StorageCollection
+      name: Storage
+      members:
+        - /redfish/v1/Systems/1/Storage/1
+  - path: /redfish/v1/Systems/1/Storage/1
+    style: bmc
+    allow: GET
+    build: Storage
+    version: v1_18_0
+    body:
+      Name: Storage
+      Drives:
+        - {"@odata.id": /redfish/v1/Systems/1/Storage/1/Drives/1}
+        - {"@odata.id": /redfish/v1/Systems/1/Storage/1/Drives/2}
+  - path: /redfish/v1/Systems/1/Storage/1/Drives/1
+    style: bmc
+    allow: GET
+    build: Drive
+    version: v1_20_0
+    body:
+      Name: Disk 1
+      Model: Example Disk
+      MediaType: SSD
+      Protocol: NVMe
+      CapacityBytes: 960000000000
+      SerialNumber: EXAMPLE-DISK-0001
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Storage/1/Drives/2
+    style: bmc
+    allow: GET
+    build: Drive
+    version: v1_20_0
+    body:
+      Name: Disk 2
+      Model: Example Disk
+      MediaType: SSD
+      Protocol: NVMe
+      CapacityBytes: 960000000000
+      SerialNumber: EXAMPLE-DISK-0002
+      Status: {State: Enabled, Health: OK}
+  # The two ports of the network card. Each MAC is locally administered, so it is no maker's
+  - path: /redfish/v1/Systems/1/EthernetInterfaces
+    style: bmc
+    allow: GET
+    collection:
+      type: EthernetInterfaceCollection
+      name: Network Ports
+      members:
+        - /redfish/v1/Systems/1/EthernetInterfaces/1
+        - /redfish/v1/Systems/1/EthernetInterfaces/2
+  - path: /redfish/v1/Systems/1/EthernetInterfaces/1
+    style: bmc
+    allow: GET
+    build: EthernetInterface
+    version: v1_12_4
+    body:
+      Name: Port 1
+      MACAddress: "02:00:00:00:00:01"
+      SpeedMbps: 25000
+      LinkStatus: LinkUp
+  - path: /redfish/v1/Systems/1/EthernetInterfaces/2
+    style: bmc
+    allow: GET
+    build: EthernetInterface
+    version: v1_12_4
+    body:
+      Name: Port 2
+      MACAddress: "02:00:00:00:00:02"
+      SpeedMbps: 25000
+      LinkStatus: LinkUp
+  # The box: the network card, the fans, the power supplies and the sensors
+  - path: /redfish/v1/Chassis
+    style: bmc
+    allow: GET
+    collection:
+      type: ChassisCollection
+      name: Chassis
+      members:
+        - /redfish/v1/Chassis/1
+  - path: /redfish/v1/Chassis/1
+    style: bmc
+    allow: GET
+    build: Chassis
+    version: v1_29_0
+    body:
+      Name: Chassis
+      ChassisType: RackMount
+      HeightMm: 88.9
+      Manufacturer: Example Maker
+      Model: Example 2U Server
+      SerialNumber: EXAMPLE-CHS-0001
+      NetworkAdapters: {"@odata.id": /redfish/v1/Chassis/1/NetworkAdapters}
+      ThermalSubsystem: {"@odata.id": /redfish/v1/Chassis/1/ThermalSubsystem}
+      PowerSubsystem: {"@odata.id": /redfish/v1/Chassis/1/PowerSubsystem}
+      Sensors: {"@odata.id": /redfish/v1/Chassis/1/Sensors}
+      Links:
+        ComputerSystems: [{"@odata.id": /redfish/v1/Systems/1}]
+        ManagedBy: [{"@odata.id": /redfish/v1/Managers/1}]
+  - path: /redfish/v1/Chassis/1/NetworkAdapters
+    style: bmc
+    allow: GET
+    collection:
+      type: NetworkAdapterCollection
+      name: Network Adapters
+      members:
+        - /redfish/v1/Chassis/1/NetworkAdapters/NIC1
+  - path: /redfish/v1/Chassis/1/NetworkAdapters/NIC1
+    style: bmc
+    allow: GET
+    build: NetworkAdapter
+    version: v1_12_0
+    body:
+      Name: Network Card
+      Manufacturer: Example Maker
+      Model: Example Card With Two Ports
+      SerialNumber: EXAMPLE-NIC-0001
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/ThermalSubsystem
+    style: bmc
+    allow: GET
+    build: ThermalSubsystem
+    version: v1_3_3
+    body:
+      Name: Cooling
+      Fans: {"@odata.id": /redfish/v1/Chassis/1/ThermalSubsystem/Fans}
+  - path: /redfish/v1/Chassis/1/ThermalSubsystem/Fans
+    style: bmc
+    allow: GET
+    collection:
+      type: FanCollection
+      name: Fans
+      members:
+        - /redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan1
+        - /redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan2
+        - /redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan3
+  - path: /redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan1
+    style: bmc
+    allow: GET
+    build: Fan
+    version: v1_5_2
+    body:
+      Name: Fan 1
+      SpeedPercent: {DataSourceUri: /redfish/v1/Chassis/1/Sensors/Fan1, SpeedRPM: 0}
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan2
+    style: bmc
+    allow: GET
+    build: Fan
+    version: v1_5_2
+    body:
+      Name: Fan 2
+      SpeedPercent: {DataSourceUri: /redfish/v1/Chassis/1/Sensors/Fan2, SpeedRPM: 0}
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/ThermalSubsystem/Fans/Fan3
+    style: bmc
+    allow: GET
+    build: Fan
+    version: v1_5_2
+    body:
+      Name: Fan 3
+      SpeedPercent: {DataSourceUri: /redfish/v1/Chassis/1/Sensors/Fan3, SpeedRPM: 0}
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/PowerSubsystem
+    style: bmc
+    allow: GET
+    build: PowerSubsystem
+    version: v1_1_3
+    body:
+      Name: Power
+      PowerSupplies: {"@odata.id": /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies}
+  - path: /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies
+    style: bmc
+    allow: GET
+    collection:
+      type: PowerSupplyCollection
+      name: Power Supplies
+      members:
+        - /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1
+        - /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU2
+  - path: /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1
+    style: bmc
+    allow: GET
+    build: PowerSupply
+    version: v1_6_0
+    body:
+      Name: Power Supply 1
+      Model: Example Supply
+      SerialNumber: EXAMPLE-PSU-0001
+      PowerCapacityWatts: 800
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU2
+    style: bmc
+    allow: GET
+    build: PowerSupply
+    version: v1_6_0
+    body:
+      Name: Power Supply 2
+      Model: Example Supply
+      SerialNumber: EXAMPLE-PSU-0002
+      PowerCapacityWatts: 800
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/Sensors
+    style: bmc
+    allow: GET
+    collection:
+      type: SensorCollection
+      name: Sensors
+      members:
+        - /redfish/v1/Chassis/1/Sensors/Inlet
+        - /redfish/v1/Chassis/1/Sensors/CPU1Temp
+        - /redfish/v1/Chassis/1/Sensors/CPU2Temp
+        - /redfish/v1/Chassis/1/Sensors/Fan1
+        - /redfish/v1/Chassis/1/Sensors/Fan2
+        - /redfish/v1/Chassis/1/Sensors/Fan3
+        - /redfish/v1/Chassis/1/Sensors/PSU1Input
+        - /redfish/v1/Chassis/1/Sensors/PSU2Input
+  - path: /redfish/v1/Chassis/1/Sensors/Inlet
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Air Inlet
+      ReadingType: Temperature
+      ReadingUnits: Cel
+      Reading: 22.0
+      Thresholds: {UpperCaution: {Reading: 35}, UpperCritical: {Reading: 40}}
+  - path: /redfish/v1/Chassis/1/Sensors/CPU1Temp
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Processor 1
+      ReadingType: Temperature
+      ReadingUnits: Cel
+      Reading: 24
+      Thresholds: {UpperCaution: {Reading: 85}, UpperCritical: {Reading: 95}}
+  - path: /redfish/v1/Chassis/1/Sensors/CPU2Temp
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Processor 2
+      ReadingType: Temperature
+      ReadingUnits: Cel
+      Reading: 24
+      Thresholds: {UpperCaution: {Reading: 85}, UpperCritical: {Reading: 95}}
+  - path: /redfish/v1/Chassis/1/Sensors/Fan1
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Fan 1
+      ReadingType: Rotational
+      ReadingUnits: RPM
+      Reading: 0
+  - path: /redfish/v1/Chassis/1/Sensors/Fan2
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Fan 2
+      ReadingType: Rotational
+      ReadingUnits: RPM
+      Reading: 0
+  - path: /redfish/v1/Chassis/1/Sensors/Fan3
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Fan 3
+      ReadingType: Rotational
+      ReadingUnits: RPM
+      Reading: 0
+  - path: /redfish/v1/Chassis/1/Sensors/PSU1Input
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Power Supply 1
+      ReadingType: Power
+      ReadingUnits: W
+      Reading: 8
+      Thresholds: {UpperCaution: {Reading: 700}, UpperCritical: {Reading: 800}}
+  - path: /redfish/v1/Chassis/1/Sensors/PSU2Input
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Power Supply 2
+      ReadingType: Power
+      ReadingUnits: W
+      Reading: 8
+      Thresholds: {UpperCaution: {Reading: 700}, UpperCritical: {Reading: 800}}
+  # The BMC and its firmware
+  - path: /redfish/v1/Managers
+    style: bmc
+    allow: GET
+    collection:
+      type: ManagerCollection
+      name: Managers
+      members:
+        - /redfish/v1/Managers/1
+  - path: /redfish/v1/Managers/1
+    style: bmc
+    allow: GET
+    build: Manager
+    version: v1_25_0
+    body:
+      Name: BMC
+      ManagerType: BMC
+      FirmwareVersion: "1.0"
+      Links:
+        ManagerForServers: [{"@odata.id": /redfish/v1/Systems/1}]
+        ManagerForChassis: [{"@odata.id": /redfish/v1/Chassis/1}]
+      Actions:
+        "#Manager.Reset":
+          target: /redfish/v1/Managers/1/Actions/Manager.Reset
+          ResetType@Redfish.AllowableValues: [ForceRestart, GracefulRestart]
+  - path: /redfish/v1/UpdateService
+    style: bmc
+    allow: GET
+    build: UpdateService
+    version: v1_17_1
+    body:
+      Name: Update Service
+      ServiceEnabled: true
+      HttpPushUri: /redfish/v1/UpdateService/update
+      MultipartHttpPushUri: /redfish/v1/UpdateService/update-multipart
+      FirmwareInventory: {"@odata.id": /redfish/v1/UpdateService/FirmwareInventory}
+      Actions: {"#UpdateService.SimpleUpdate": {target: /redfish/v1/UpdateService/Actions/UpdateService.SimpleUpdate}}
+  - path: /redfish/v1/UpdateService/FirmwareInventory
+    style: bmc
+    allow: GET
+    collection:
+      type: SoftwareInventoryCollection
+      name: Firmware
+      members:
+        - /redfish/v1/UpdateService/FirmwareInventory/BIOS
+        - /redfish/v1/UpdateService/FirmwareInventory/BMC
+  - path: /redfish/v1/UpdateService/FirmwareInventory/BIOS
+    style: bmc
+    allow: GET
+    build: SoftwareInventory
+    version: v1_15_0
+    body:
+      Name: BIOS Firmware
+      Updateable: true
+      Version: "1.0"
+  - path: /redfish/v1/UpdateService/FirmwareInventory/BMC
+    style: bmc
+    allow: GET
+    build: SoftwareInventory
+    version: v1_15_0
+    body:
+      Name: BMC Firmware
+      Updateable: true
+      Version: "1.0"

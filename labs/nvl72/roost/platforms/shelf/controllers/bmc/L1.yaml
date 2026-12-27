@@ -1,0 +1,8 @@
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: shelf}]
+capabilities:
+  reset: {}
+stated:
+  - {at: "/redfish/v1/Systems/1#/PowerState", source: output.power}
+  - {at: "/redfish/v1/Chassis/1/EnvironmentMetrics#/PowerWatts/Reading", source: "q:chassis.power"}

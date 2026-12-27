@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 370" width="800" height="370" role="img" aria-labelledby="t">
+<title id="t">In the lab tinkerbell a program in an installed machine sees one GPU overheat, and the other one disappear</title>
+<!-- What the commands printed in labs/tinkerbell on 2026-12-26. The pauses are not the real ones, and what act answers is left out -->
+<style>
+text{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;fill:#d6dde4;animation:a .15s backwards}
+.h{animation:none}.h,.n{fill:#8b98a5}.p{fill:#7ec699}.c{fill:#fff}.bad{fill:#ff9b85}
+@keyframes a{from,to{opacity:0}}
+@media (prefers-reduced-motion:reduce){text{animation:none}}
+</style>
+<rect width="800" height="370" rx="8" fill="#161b22"/>
+<text class="h" x="20" y="28">labs/tinkerbell</text>
+<text class="n" x="20" y="60" style="animation-delay:0.5s"># An installed machine, and a program in it: GPU, serial number, degrees, slowed down</text>
+<text class="c" x="20" y="81" style="animation-delay:1.7s"><tspan class="p">$ </tspan>./ssh 1 gpus | jq -c '[.gpu, .serial, .celsius, .slowed]'</text>
+<text class="o" x="20" y="102" style="animation-delay:2.5s">[0,"DA-CRD-5088",42,false]</text>
+<text class="o" x="20" y="123" style="animation-delay:2.5s">[1,"JE-IZA-2708",38,false]</text>
+<text class="n" x="20" y="152" style="animation-delay:4.1s"># Overheat the first GPU</text>
+<text class="c" x="20" y="173" style="animation-delay:5.3s"><tspan class="p">$ </tspan>act hold '{"signal": "gpu0.temp0", "value": "91"}'</text>
+<text class="c" x="20" y="194" style="animation-delay:7.7s"><tspan class="p">$ </tspan>./ssh 1 gpus | jq -c '[.gpu, .serial, .celsius, .slowed]'</text>
+<text class="bad" x="20" y="215" style="animation-delay:8.5s">[0,"DA-CRD-5088",91,true]</text>
+<text class="o" x="20" y="236" style="animation-delay:8.5s">[1,"JE-IZA-2708",38,false]</text>
+<text class="n" x="20" y="265" style="animation-delay:10.1s"># Pull the second one out while the machine runs</text>
+<text class="c" x="20" y="286" style="animation-delay:11.3s"><tspan class="p">$ </tspan>act remove '{"component": "gpu1"}'</text>
+<text class="c" x="20" y="307" style="animation-delay:13.7s"><tspan class="p">$ </tspan>./ssh 1 gpus | jq -c '[.gpu, .serial, .celsius, .slowed]'</text>
+<text class="bad" x="20" y="328" style="animation-delay:14.5s">[0,"DA-CRD-5088",91,true]</text>
+<text class="bad" x="20" y="349" style="animation-delay:14.5s">[1,"JE-IZA-2708","ERROR_GPU_IS_LOST","ERROR_GPU_IS_LOST"]</text>
+</svg>

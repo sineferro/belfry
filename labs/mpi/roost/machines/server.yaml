@@ -1,0 +1,163 @@
+# What the BMC of the server shows over Redfish. Every value is invented. Each machine draws serial numbers, a UUID and a MAC of
+# its own in the place of these. The InfiniBand card is not shown
+apiVersion: roost/v1
+kind: Machine
+family: dmtf
+platform: server
+styles:
+  bmc:
+    etag: {digits: 20, quoted: true}
+    contentType: application/json
+    headers:
+      - [Content-Type, "${type}"]
+      - [Content-Length, "${length}"]
+      - [ETag, "${etag}"]
+      - [Allow, "${allow}"]
+      - [OData-Version, "4.0"]
+      - [Date, "${date}"]
+resources:
+  - path: /redfish/v1
+    style: bmc
+    allow: GET
+    build: ServiceRoot
+    version: v1_22_0
+    body:
+      Id: RootService
+      Name: Root Service
+      Systems: {"@odata.id": /redfish/v1/Systems}
+      Chassis: {"@odata.id": /redfish/v1/Chassis}
+      Managers: {"@odata.id": /redfish/v1/Managers}
+      Links: {Sessions: {"@odata.id": /redfish/v1/SessionService/Sessions}}
+  - path: /redfish/v1/SessionService/Sessions
+    style: bmc
+    allow: GET, POST
+    collection: {type: SessionCollection, name: Sessions}
+  - path: /redfish/v1/Systems
+    style: bmc
+    allow: GET
+    collection: {type: ComputerSystemCollection, name: Systems, members: [/redfish/v1/Systems/1]}
+  - path: /redfish/v1/Systems/1
+    style: bmc
+    allow: GET, PATCH
+    build: ComputerSystem
+    version: v1_29_0
+    body:
+      Name: System
+      Manufacturer: Example Maker
+      Model: Example Server
+      SerialNumber: EX-SYS-0001
+      UUID: 00000000-0000-4000-8000-000000000003
+      BiosVersion: "1.0"
+      PowerState: "Off"
+      BootProgress: {LastState: None}
+      Links:
+        ManagedBy: [{"@odata.id": /redfish/v1/Managers/1}]
+        Chassis: [{"@odata.id": /redfish/v1/Chassis/1}]
+      ProcessorSummary: {Count: 1, Model: Example Processor}
+      MemorySummary: {TotalSystemMemoryGiB: 2}
+      Storage: {"@odata.id": /redfish/v1/Systems/1/Storage}
+      EthernetInterfaces: {"@odata.id": /redfish/v1/Systems/1/EthernetInterfaces}
+      Boot:
+        BootSourceOverrideEnabled: Disabled
+        BootSourceOverrideMode: UEFI
+        BootSourceOverrideTarget: None
+        BootSourceOverrideTarget@Redfish.AllowableValues: [None, Pxe, UefiHttp, Hdd, BiosSetup, UefiBootNext]
+        BootNext: null
+        BootOptions: {"@odata.id": /redfish/v1/Systems/1/BootOptions}
+        BootOrder: [Boot0001, Boot0002]
+      Actions:
+        "#ComputerSystem.Reset":
+          target: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
+          ResetType@Redfish.AllowableValues: ["On", ForceOff, ForceRestart, GracefulShutdown, GracefulRestart, Nmi, PowerCycle]
+  - path: /redfish/v1/Systems/1/BootOptions
+    style: bmc
+    allow: GET
+    collection: {type: BootOptionCollection, name: Boot Options,
+      members: [/redfish/v1/Systems/1/BootOptions/Boot0001, /redfish/v1/Systems/1/BootOptions/Boot0002]}
+  - path: /redfish/v1/Systems/1/BootOptions/Boot0001
+    style: bmc
+    allow: GET
+    build: BootOption
+    version: v1_0_5
+    body:
+      Name: Boot Option
+      BootOptionReference: Boot0001
+      DisplayName: Disk
+      UefiDevicePath: "PciRoot(0x1)/Pci(0x2,0x0)/NVMe(0x1,00-00-00-00-00-00-00-01)"
+  - path: /redfish/v1/Systems/1/BootOptions/Boot0002
+    style: bmc
+    allow: GET
+    build: BootOption
+    version: v1_0_5
+    body:
+      Name: Boot Option
+      BootOptionReference: Boot0002
+      DisplayName: Network
+      UefiDevicePath: "PciRoot(0x0)/Pci(0x1C,0x0)/MAC(020000000301,0x1)/IPv4(0.0.0.0)"
+  - path: /redfish/v1/Systems/1/EthernetInterfaces
+    style: bmc
+    allow: GET
+    collection: {type: EthernetInterfaceCollection, name: Interfaces,
+      members: [/redfish/v1/Systems/1/EthernetInterfaces/1]}
+  - path: /redfish/v1/Systems/1/EthernetInterfaces/1
+    style: bmc
+    allow: GET
+    build: EthernetInterface
+    version: v1_12_4
+    body:
+      Name: Interface
+      MACAddress: "02:00:00:00:03:01"
+      LinkStatus: LinkUp
+  - path: /redfish/v1/Systems/1/Storage
+    style: bmc
+    allow: GET
+    collection: {type: StorageCollection, name: Storage, members: [/redfish/v1/Systems/1/Storage/1]}
+  - path: /redfish/v1/Systems/1/Storage/1
+    style: bmc
+    allow: GET
+    build: Storage
+    version: v1_18_0
+    body:
+      Name: Storage
+      Drives: [{"@odata.id": /redfish/v1/Systems/1/Storage/1/Drives/1}]
+  - path: /redfish/v1/Systems/1/Storage/1/Drives/1
+    style: bmc
+    allow: GET
+    build: Drive
+    version: v1_20_0
+    body:
+      Name: Drive 1
+      SerialNumber: EX-DISK-0001
+      Status: {State: Enabled}
+  - path: /redfish/v1/Chassis
+    style: bmc
+    allow: GET
+    collection: {type: ChassisCollection, name: Chassis, members: [/redfish/v1/Chassis/1]}
+  - path: /redfish/v1/Chassis/1
+    style: bmc
+    allow: GET
+    build: Chassis
+    version: v1_29_0
+    body:
+      Name: Chassis
+      ChassisType: RackMount
+      Manufacturer: Example Maker
+      Model: Example Server
+      SerialNumber: EX-CHS-0001
+  - path: /redfish/v1/Managers
+    style: bmc
+    allow: GET
+    collection: {type: ManagerCollection, name: Managers, members: [/redfish/v1/Managers/1]}
+  - path: /redfish/v1/Managers/1
+    style: bmc
+    allow: GET
+    build: Manager
+    version: v1_25_0
+    body:
+      Name: Manager
+      ManagerType: BMC
+      FirmwareVersion: "1.0"
+      Actions:
+        "#Manager.Reset":
+          target: /redfish/v1/Managers/1/Actions/Manager.Reset
+          ResetType@Redfish.AllowableValues: [ForceRestart, GracefulRestart]

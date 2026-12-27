@@ -1,0 +1,60 @@
+# What the BMC can do, and which of its Redfish values move with the machine. The rest stays as NVIDIA's dump has it. That it
+# takes a reset or a boot override, and what these do, is ours
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: dgx-h100}]
+capabilities:
+  reset: {acts: {"On": on, ForceOff: off, ForceRestart: host-reset, GracefulShutdown: shutdown}}
+  boot-override: {enablements: [Disabled, Once, Continuous]}
+stated:
+  - {at: "/redfish/v1/Systems/DGX#/PowerState", source: host.power}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0#/PowerState", source: host.power, shared: true}
+  - {at: "/redfish/v1/Chassis/DGX#/PowerState", source: host.power, shared: true}
+  - {at: "/redfish/v1/Systems/DGX#/BiosVersion", source: bios.fw.active}
+  - {at: "/redfish/v1/Managers/BMC#/FirmwareVersion", source: bmc.image.active}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/TEMP_AMBIENT#/Reading", source: "q:tray.ambient"}
+  - {at: "/redfish/v1/Chassis/CPUBaseboard/Sensors/TEMP_AMBIENT#/Reading", source: "q:tray.ambient", shared: true}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_1#/Status/State", source: "c:gpu1"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_1#/Status/Health", source: gpu1.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_1/Sensors/HGX_GPU_SXM_1_TEMP_0#/Reading", source: "q:gpu1.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_1/Sensors/HGX_GPU_SXM_1_Power_0#/Reading", source: "q:gpu1.power"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_2#/Status/State", source: "c:gpu2"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_2#/Status/Health", source: gpu2.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_2/Sensors/HGX_GPU_SXM_2_TEMP_0#/Reading", source: "q:gpu2.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_2/Sensors/HGX_GPU_SXM_2_Power_0#/Reading", source: "q:gpu2.power"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_3#/Status/State", source: "c:gpu3"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_3#/Status/Health", source: gpu3.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_3/Sensors/HGX_GPU_SXM_3_TEMP_0#/Reading", source: "q:gpu3.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_3/Sensors/HGX_GPU_SXM_3_Power_0#/Reading", source: "q:gpu3.power"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_4#/Status/State", source: "c:gpu4"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_4#/Status/Health", source: gpu4.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_4/Sensors/HGX_GPU_SXM_4_TEMP_0#/Reading", source: "q:gpu4.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_4/Sensors/HGX_GPU_SXM_4_Power_0#/Reading", source: "q:gpu4.power"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_5#/Status/State", source: "c:gpu5"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_5#/Status/Health", source: gpu5.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_5/Sensors/HGX_GPU_SXM_5_TEMP_0#/Reading", source: "q:gpu5.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_5/Sensors/HGX_GPU_SXM_5_Power_0#/Reading", source: "q:gpu5.power"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_6#/Status/State", source: "c:gpu6"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_6#/Status/Health", source: gpu6.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_6/Sensors/HGX_GPU_SXM_6_TEMP_0#/Reading", source: "q:gpu6.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_6/Sensors/HGX_GPU_SXM_6_Power_0#/Reading", source: "q:gpu6.power"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_7#/Status/State", source: "c:gpu7"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_7#/Status/Health", source: gpu7.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_7/Sensors/HGX_GPU_SXM_7_TEMP_0#/Reading", source: "q:gpu7.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_7/Sensors/HGX_GPU_SXM_7_Power_0#/Reading", source: "q:gpu7.power"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_8#/Status/State", source: "c:gpu8"}
+  - {at: "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_SXM_8#/Status/Health", source: gpu8.health}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_8/Sensors/HGX_GPU_SXM_8_TEMP_0#/Reading", source: "q:gpu8.temp"}
+  - {at: "/redfish/v1/Chassis/HGX_GPU_SXM_8/Sensors/HGX_GPU_SXM_8_Power_0#/Reading", source: "q:gpu8.power"}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU0#/Reading", source: "q:psu0.output"}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU0#/Status/Health", source: psu0.health}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU1#/Reading", source: "q:psu1.output"}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU1#/Status/Health", source: psu1.health}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU2#/Reading", source: "q:psu2.output"}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU2#/Status/Health", source: psu2.health}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU3#/Reading", source: "q:psu3.output"}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU3#/Status/Health", source: psu3.health}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU4#/Reading", source: "q:psu4.output"}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU4#/Status/Health", source: psu4.health}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU5#/Reading", source: "q:psu5.output"}
+  - {at: "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU5#/Status/Health", source: psu5.health}

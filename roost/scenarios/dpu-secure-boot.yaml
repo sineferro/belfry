@@ -1,0 +1,123 @@
+# Secure Boot: a platform key is added, which is a task that ends once the Arm cores have restarted. Then it is enabled, and the
+# cores restart twice, the first time for UEFI to read the setting and the second for it to take effect. Then come a certificate
+# for db, Secure Boot off and on again, and the platform key taken away, without which no boot is a secure one. The certificate
+# is made up
+apiVersion: roost/v1
+kind: Scenario
+needs: [certificates, choices, firmware-update, reset]
+roles: [system]
+with: {databases: /redfish/v1/Systems/Bluefield/SecureBoot/SecureBootDatabases}
+checks:
+  up: {at: {/PowerState: "On", /BootProgress/LastState: OSRunning}}
+  off: {at: {/SecureBootEnable: false, /SecureBootCurrentBoot: Disabled}}
+  pending: {at: {/SecureBootEnable: true, /SecureBootCurrentBoot: Disabled, /SecureBootMode: UserMode}}
+  on: {at: {/SecureBootEnable: true, /SecureBootCurrentBoot: Enabled, /SecureBootMode: UserMode}}
+steps:
+  - session:
+      login: admin
+      requests:
+        - method: GET
+          path: "{system}/SecureBoot"
+          expect: {at: {/SecureBootEnable: false, /SecureBootCurrentBoot: Disabled, /SecureBootMode: SetupMode}}
+        - {method: GET, path: "{databases}/PK", expect: {at: {/DatabaseId: PK}}}
+        - {method: GET, path: "{databases}/PK/Certificates", expect: {at: {/Members@odata.count: 0}}}
+        - method: POST
+          path: "{databases}/PK/Certificates"
+          body:
+            CertificateType: PEM
+            CertificateString: |
+              -----BEGIN CERTIFICATE-----
+              MIIBlzCCAT6gAwIBAgIUUmRtBm44hkKks5+2GM4M73+Q12kwCgYIKoZIzj0EAwIw
+              MTEQMA4GA1UECgwHRXhhbXBsZTEdMBsGA1UEAwwURXhhbXBsZSBQbGF0Zm9ybSBL
+              ZXkwIBcNMjYxMjI1MTExMjQ3WhgPMjEyNjEyMDExMTEyNDdaMDExEDAOBgNVBAoM
+              B0V4YW1wbGUxHTAbBgNVBAMMFEV4YW1wbGUgUGxhdGZvcm0gS2V5MFkwEwYHKoZI
+              zj0CAQYIKoZIzj0DAQcDQgAElEEJgBSoIKpcwPzzddRtmV5+aYEVRN/Kmy4zxDen
+              NlRtwP/9GlQB5yg+yEbNthucW1a1K26mUubXaICbSTV2V6MyMDAwHQYDVR0OBBYE
+              FIfNKWJwd5diD2IyZQHQlFGZx3aPMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0E
+              AwIDRwAwRAIgK31vUzySuCyWh1YXSFMzDu8CYcpsHXk81j6gA7s9Ny8CIBY8tfvu
+              Pxu7jC5dG2mppbmOKKhnfGGzymOT65XzV9YC
+              -----END CERTIFICATE-----
+          expect: {status: 202, at: {/TaskState: Running, /TaskStatus: OK}}
+          save: [{name: task, at: /@odata.id}]
+        - {method: GET, path: "{$task}", expect: {at: {/TaskState: Running, /PercentComplete: 0}}}
+        - {method: GET, path: "{$task}/Monitor", expect: {status: 202}}
+        - {method: GET, path: "{system}/SecureBoot", expect: {at: {/SecureBootMode: SetupMode}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{$task}", expect: {at: {/TaskState: Completed, /TaskStatus: OK}}}
+        - {method: GET, path: "{databases}/PK/Certificates", expect: {at: {/Members@odata.count: 1}}}
+        - {method: PATCH, path: "{system}/SecureBoot", body: {SecureBootEnable: true}, expect: {outcome: ok}}
+        - {method: GET, path: "{system}/SecureBoot", expect: pending}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: up}
+        - {method: GET, path: "{system}/SecureBoot", expect: pending}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: up}
+        - {method: GET, path: "{system}/SecureBoot", expect: on}
+        # A database that holds certificates already takes one more, as a Task of its own.
+        - {method: GET, path: "{databases}/db/Certificates", expect: {at: {/Members@odata.count: 6}}}
+        - method: POST
+          path: "{databases}/db/Certificates"
+          body:
+            CertificateType: PEM
+            CertificateString: |
+              -----BEGIN CERTIFICATE-----
+              MIIBlzCCAT6gAwIBAgIUUmRtBm44hkKks5+2GM4M73+Q12kwCgYIKoZIzj0EAwIw
+              MTEQMA4GA1UECgwHRXhhbXBsZTEdMBsGA1UEAwwURXhhbXBsZSBQbGF0Zm9ybSBL
+              ZXkwIBcNMjYxMjI1MTExMjQ3WhgPMjEyNjEyMDExMTEyNDdaMDExEDAOBgNVBAoM
+              B0V4YW1wbGUxHTAbBgNVBAMMFEV4YW1wbGUgUGxhdGZvcm0gS2V5MFkwEwYHKoZI
+              zj0CAQYIKoZIzj0DAQcDQgAElEEJgBSoIKpcwPzzddRtmV5+aYEVRN/Kmy4zxDen
+              NlRtwP/9GlQB5yg+yEbNthucW1a1K26mUubXaICbSTV2V6MyMDAwHQYDVR0OBBYE
+              FIfNKWJwd5diD2IyZQHQlFGZx3aPMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0E
+              AwIDRwAwRAIgK31vUzySuCyWh1YXSFMzDu8CYcpsHXk81j6gA7s9Ny8CIBY8tfvu
+              Pxu7jC5dG2mppbmOKKhnfGGzymOT65XzV9YC
+              -----END CERTIFICATE-----
+          expect: {status: 202, at: {/TaskState: Running}}
+          save: [{name: second, at: /@odata.id}]
+        - {method: PATCH, path: "{system}/SecureBoot", body: {SecureBootEnable: false}, expect: {outcome: ok}}
+        - {method: GET, path: "{system}/SecureBoot", expect: {at: {/SecureBootEnable: false, /SecureBootCurrentBoot: Enabled}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{$second}", expect: {at: {/TaskState: Completed}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}/SecureBoot", expect: off}
+        - {method: PATCH, path: "{system}/SecureBoot", body: {SecureBootEnable: true}, expect: {outcome: ok}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}/SecureBoot", expect: on}
+        - {method: DELETE, path: "{databases}/PK/Certificates/1", expect: {outcome: ok}}
+        - {method: GET, path: "{databases}/PK/Certificates", expect: {at: {/Members@odata.count: 0}}}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: ForceRestart}, expect: {outcome: ok}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - method: GET
+          path: "{system}/SecureBoot"
+          expect: {at: {/SecureBootEnable: true, /SecureBootCurrentBoot: Disabled, /SecureBootMode: SetupMode}}

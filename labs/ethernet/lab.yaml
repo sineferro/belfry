@@ -1,0 +1,15 @@
+# Two servers, whose machines have the lab's own network, by which you log in, and two network cards each. The site is this lab's
+# own
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml
+networks: ethernet.yaml
+roost: roost
+memory: 1024
+disk: 8192
+kvm: true
+powered: true
+network: namespace
+internet: true
+# the cards of a machine, by the name of the machine in the directory of the slot
+slots: {1: {vfio-user: /cards/1}, 2: {vfio-user: /cards/2}}

@@ -1,0 +1,1149 @@
+# Written by make.sh. Every value is invented
+apiVersion: roost/v1
+kind: Machine
+family: dmtf
+platform: nvswitch
+styles:
+  bmc:
+    etag: {digits: 20, quoted: true}
+    contentType: application/json
+    headers:
+      - [Content-Type, "${type}"]
+      - [Content-Length, "${length}"]
+      - [ETag, "${etag}"]
+      - [Allow, "${allow}"]
+      - [Date, "${date}"]
+resources:
+  - path: /redfish/v1
+    style: bmc
+    allow: GET
+    build: ServiceRoot
+    version: v1_22_0
+    body:
+      Id: RootService
+      Name: Root Service
+      Systems: {"@odata.id": /redfish/v1/Systems}
+      Chassis: {"@odata.id": /redfish/v1/Chassis}
+      Managers: {"@odata.id": /redfish/v1/Managers}
+      Fabrics: {"@odata.id": /redfish/v1/Fabrics}
+      Links: {Sessions: {"@odata.id": /redfish/v1/SessionService/Sessions}}
+  - path: /redfish/v1/SessionService/Sessions
+    style: bmc
+    allow: GET, POST
+    collection: {type: SessionCollection, name: Sessions}
+  - path: /redfish/v1/Systems/1
+    style: bmc
+    allow: GET
+    build: ComputerSystem
+    version: v1_29_0
+    body:
+      Name: System
+      Manufacturer: Example Maker
+      Model: Example nvswitch
+      SerialNumber: EXAMPLE-0001
+      PowerState: "On"
+
+      Actions:
+        "#ComputerSystem.Reset":
+          target: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
+          ResetType@Redfish.AllowableValues: ["On", ForceOff, GracefulShutdown]
+  - path: /redfish/v1/Systems
+    style: bmc
+    allow: GET
+    collection:
+      type: ComputerSystemCollection
+      name: Systems
+      members:
+        - /redfish/v1/Systems/1
+  - path: /redfish/v1/Managers
+    style: bmc
+    allow: GET
+    collection:
+      type: ManagerCollection
+      name: Managers
+      members:
+        - /redfish/v1/Managers/1
+  - path: /redfish/v1/Managers/1
+    style: bmc
+    allow: GET
+    build: Manager
+    version: v1_25_0
+    body: {Name: Manager, ManagerType: BMC, FirmwareVersion: "1.0"}
+  - path: /redfish/v1/Chassis
+    style: bmc
+    allow: GET
+    collection:
+      type: ChassisCollection
+      name: Chassis
+      members:
+        - /redfish/v1/Chassis/1
+  - path: /redfish/v1/Chassis/1
+    style: bmc
+    allow: GET
+    build: Chassis
+    version: v1_29_0
+    body: {Name: Chassis, ChassisType: Sled, Manufacturer: Example Maker, Model: Example nvswitch,
+      SerialNumber: EXAMPLE-0001, EnvironmentMetrics: {"@odata.id": /redfish/v1/Chassis/1/EnvironmentMetrics}}
+  - path: /redfish/v1/Chassis/1/EnvironmentMetrics
+    style: bmc
+    allow: GET
+    build: EnvironmentMetrics
+    version: v1_5_0
+    body: {Name: Environment Metrics, PowerWatts: {Reading: 800}}
+  - path: /redfish/v1/Fabrics
+    style: bmc
+    allow: GET
+    collection:
+      type: FabricCollection
+      name: Fabrics
+      members:
+        - /redfish/v1/Fabrics/1
+  - path: /redfish/v1/Fabrics/1
+    style: bmc
+    allow: GET
+    build: Fabric
+    version: v1_3_0
+    body: {Name: Fabric, FabricType: NVLink, Switches: {"@odata.id": /redfish/v1/Fabrics/1/Switches}}
+  - path: /redfish/v1/Fabrics/1/Switches
+    style: bmc
+    allow: GET
+    collection:
+      type: SwitchCollection
+      name: Switches
+      members:
+        - /redfish/v1/Fabrics/1/Switches/0
+        - /redfish/v1/Fabrics/1/Switches/1
+  - path: /redfish/v1/Fabrics/1/Switches/0
+    style: bmc
+    allow: GET
+    build: Switch
+    version: v1_9_0
+    body: {Name: Switch 0, SwitchType: NVLink, Ports: {"@odata.id": /redfish/v1/Fabrics/1/Switches/0/Ports}}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports
+    style: bmc
+    allow: GET
+    collection:
+      type: PortCollection
+      name: Ports
+      members:
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/0
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/1
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/2
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/3
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/4
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/5
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/6
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/7
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/8
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/9
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/10
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/11
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/12
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/13
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/14
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/15
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/16
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/17
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/18
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/19
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/20
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/21
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/22
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/23
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/24
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/25
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/26
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/27
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/28
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/29
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/30
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/31
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/32
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/33
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/34
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/35
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/36
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/37
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/38
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/39
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/40
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/41
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/42
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/43
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/44
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/45
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/46
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/47
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/48
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/49
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/50
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/51
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/52
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/53
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/54
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/55
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/56
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/57
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/58
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/59
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/60
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/61
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/62
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/63
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/64
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/65
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/66
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/67
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/68
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/69
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/70
+        - /redfish/v1/Fabrics/1/Switches/0/Ports/71
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/0
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 0, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/1
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 1, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/2
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 2, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/3
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 3, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/4
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 4, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/5
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 5, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/6
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 6, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/7
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 7, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/8
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 8, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/9
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 9, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/10
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 10, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/11
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 11, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/12
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 12, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/13
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 13, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/14
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 14, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/15
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 15, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/16
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 16, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/17
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 17, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/18
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 18, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/19
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 19, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/20
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 20, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/21
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 21, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/22
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 22, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/23
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 23, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/24
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 24, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/25
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 25, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/26
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 26, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/27
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 27, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/28
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 28, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/29
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 29, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/30
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 30, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/31
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 31, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/32
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 32, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/33
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 33, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/34
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 34, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/35
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 35, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/36
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 36, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/37
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 37, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/38
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 38, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/39
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 39, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/40
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 40, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/41
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 41, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/42
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 42, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/43
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 43, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/44
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 44, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/45
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 45, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/46
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 46, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/47
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 47, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/48
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 48, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/49
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 49, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/50
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 50, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/51
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 51, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/52
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 52, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/53
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 53, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/54
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 54, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/55
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 55, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/56
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 56, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/57
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 57, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/58
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 58, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/59
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 59, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/60
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 60, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/61
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 61, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/62
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 62, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/63
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 63, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/64
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 64, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/65
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 65, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/66
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 66, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/67
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 67, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/68
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 68, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/69
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 69, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/70
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 70, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/0/Ports/71
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 71, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1
+    style: bmc
+    allow: GET
+    build: Switch
+    version: v1_9_0
+    body: {Name: Switch 1, SwitchType: NVLink, Ports: {"@odata.id": /redfish/v1/Fabrics/1/Switches/1/Ports}}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports
+    style: bmc
+    allow: GET
+    collection:
+      type: PortCollection
+      name: Ports
+      members:
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/0
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/1
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/2
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/3
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/4
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/5
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/6
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/7
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/8
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/9
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/10
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/11
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/12
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/13
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/14
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/15
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/16
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/17
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/18
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/19
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/20
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/21
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/22
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/23
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/24
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/25
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/26
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/27
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/28
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/29
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/30
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/31
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/32
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/33
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/34
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/35
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/36
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/37
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/38
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/39
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/40
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/41
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/42
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/43
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/44
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/45
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/46
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/47
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/48
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/49
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/50
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/51
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/52
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/53
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/54
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/55
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/56
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/57
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/58
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/59
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/60
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/61
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/62
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/63
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/64
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/65
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/66
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/67
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/68
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/69
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/70
+        - /redfish/v1/Fabrics/1/Switches/1/Ports/71
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/0
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 0, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/1
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 1, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/2
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 2, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/3
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 3, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/4
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 4, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/5
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 5, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/6
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 6, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/7
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 7, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/8
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 8, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/9
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 9, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/10
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 10, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/11
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 11, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/12
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 12, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/13
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 13, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/14
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 14, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/15
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 15, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/16
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 16, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/17
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 17, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/18
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 18, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/19
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 19, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/20
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 20, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/21
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 21, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/22
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 22, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/23
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 23, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/24
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 24, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/25
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 25, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/26
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 26, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/27
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 27, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/28
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 28, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/29
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 29, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/30
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 30, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/31
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 31, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/32
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 32, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/33
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 33, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/34
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 34, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/35
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 35, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/36
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 36, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/37
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 37, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/38
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 38, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/39
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 39, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/40
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 40, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/41
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 41, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/42
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 42, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/43
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 43, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/44
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 44, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/45
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 45, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/46
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 46, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/47
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 47, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/48
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 48, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/49
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 49, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/50
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 50, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/51
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 51, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/52
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 52, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/53
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 53, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/54
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 54, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/55
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 55, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/56
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 56, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/57
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 57, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/58
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 58, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/59
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 59, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/60
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 60, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/61
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 61, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/62
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 62, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/63
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 63, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/64
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 64, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/65
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 65, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/66
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 66, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/67
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 67, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/68
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 68, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/69
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 69, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/70
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 70, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}
+  - path: /redfish/v1/Fabrics/1/Switches/1/Ports/71
+    style: bmc
+    allow: GET
+    build: Port
+    version: v1_14_0
+    body: {Name: Port 71, PortProtocol: NVLink, Width: 2, ActiveWidth: 2}

@@ -1,0 +1,11 @@
+# Around the PCI layout that NVIDIA published: see third-party/nvidia-k8s-test-infra
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: vr-nvl72}]
+capabilities:
+  reset: {acts: {"On": on, ForceOff: off, ForceRestart: host-reset, GracefulShutdown: shutdown}}
+ipmi:
+  sol: {}
+stated:
+  - {at: "/redfish/v1/Systems/1#/PowerState", source: host.power}
+  - {at: "/redfish/v1/Managers/1#/FirmwareVersion", source: bmc.image.active}

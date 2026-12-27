@@ -1,0 +1,55 @@
+# Of 172.30.0.0/24: .10 the lab, with the switches of the InfiniBand at port 8432
+x-card: &card
+  image: ${CUCKOO}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges]
+  init: true
+  volumes: ["cards:/cards", "../card.yaml:/card.yaml:ro"]
+  networks: [lab]
+
+services:
+  # not on the network `machines`, as its machines have one inside the container
+  lab:
+    image: !reset null
+    build:
+      context: ../image
+      args: {PARLIAMENT: "${PARLIAMENT}", FLIGHTPATH: "${FLIGHTPATH}"}
+    networks: !override {lab: {ipv4_address: 172.30.0.10}}
+    environment: {NAMESERVER: "${NAMESERVER:-172.30.0.6}"}
+    volumes: ["cards:/cards"]
+    # a machine looks for its card when it is switched on
+    depends_on: {cards: {condition: service_completed_successfully}}
+
+  # what the machines ask this for goes to the DNS server that your computer asks. NAMESERVER names another
+  dns:
+    extends: {file: ../../../common/dns.yaml, service: dns}
+    networks: {lab: {ipv4_address: 172.30.0.6}}
+
+  # flightpath, inside parliament, knows a card by its GUID, which is in networks.yaml too. The test compares the two
+  card-1:
+    <<: *card
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/server-1, --switch, "172.30.0.10:8432",
+      --serial-number, SIM0000001, --mac, "02:00:00:00:71:01", --guid, "02:00:00:03:00:00:71:01"]
+  card-2:
+    <<: *card
+    command: [serve, --card, /card.yaml, --flash, /tmp/card, --socket, /cards/server-2, --switch, "172.30.0.10:8432",
+      --serial-number, SIM0000002, --mac, "02:00:00:00:71:02", --guid, "02:00:00:03:00:00:71:03"]
+    # one after the other, as both would fill the new volume
+    depends_on: {card-1: {condition: service_started}}
+
+  # cuckoo's image has cuckoo alone, and nothing that could look for its sockets
+  cards:
+    image: ${PARLIAMENT}
+    command: [timeout, "60", sh, -c, "until [ -S /cards/server-1 ] && [ -S /cards/server-2 ]; do sleep 0.1; done"]
+    network_mode: none
+    volumes: ["cards:/cards"]
+    depends_on: {card-1: {condition: service_started}, card-2: {condition: service_started}}
+
+# a packet of InfiniBand has up to 4096 bytes of data, and is to stay whole
+networks:
+  lab: {driver_opts: {com.docker.network.driver.mtu: "9000"}}
+
+volumes:
+  cards: {}

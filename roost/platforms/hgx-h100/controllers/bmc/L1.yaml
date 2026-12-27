@@ -1,0 +1,75 @@
+# What the BMC can do, and which of its Redfish values move with the machine. The rest stays as NVIDIA's dump has it. That it
+# takes a reset or a boot override, and what these do, is ours
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: hgx-h100}]
+capabilities:
+  reset: {acts: {"On": on, ForceOn: on, ForceOff: off, ForceRestart: host-reset, GracefulShutdown: shutdown,
+    GracefulRestart: restart, Nmi: nmi, PowerCycle: dc-cycle}}
+  boot-override: {modes: [UEFI], enablements: [Disabled, Once, Continuous]}
+stated:
+  - {at: "/redfish/v1/Systems/1#/PowerState", source: host.power}
+  - {at: "/redfish/v1/Chassis/1#/PowerState", source: host.power, shared: true}
+  - {at: "/redfish/v1/Systems/1#/BootProgress/LastState", source: host.boot-progress}
+  - {at: "/redfish/v1/Systems/1#/BiosVersion", source: bios.fw.active}
+  - {at: "/redfish/v1/Managers/1#/FirmwareVersion", source: bmc.image.active}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Temperatures/0/ReadingCelsius", source: "q:cpu1.temp"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Temperatures/1/ReadingCelsius", source: "q:cpu2.temp"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Temperatures/2/ReadingCelsius", source: "q:tray.inlet"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Temperatures/18/ReadingCelsius", source: "q:tray.gpus"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU1#/Status/State", source: "c:gpu1"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU1#/Status/Health", source: gpu1.health}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU2#/Status/State", source: "c:gpu2"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU2#/Status/Health", source: gpu2.health}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU3#/Status/State", source: "c:gpu3"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU3#/Status/Health", source: gpu3.health}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU4#/Status/State", source: "c:gpu4"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU4#/Status/Health", source: gpu4.health}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU5#/Status/State", source: "c:gpu5"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU5#/Status/Health", source: gpu5.health}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU6#/Status/State", source: "c:gpu6"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU6#/Status/Health", source: gpu6.health}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU7#/Status/State", source: "c:gpu7"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU7#/Status/Health", source: gpu7.health}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU8#/Status/State", source: "c:gpu8"}
+  - {at: "/redfish/v1/Chassis/1/PCIeDevices/GPU8#/Status/Health", source: gpu8.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/0/Status/State", source: "c:psu1"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/0/Status/Health", source: psu1.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/1/Status/State", source: "c:psu2"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/1/Status/Health", source: psu2.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/2/Status/State", source: "c:psu3"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/2/Status/Health", source: psu3.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/3/Status/State", source: "c:psu4"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/3/Status/Health", source: psu4.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/4/Status/State", source: "c:psu5"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/4/Status/Health", source: psu5.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/5/Status/State", source: "c:psu6"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/5/Status/Health", source: psu6.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/6/Status/State", source: "c:psu7"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/6/Status/Health", source: psu7.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/7/Status/State", source: "c:psu8"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/7/Status/Health", source: psu8.health}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/0/PowerInputWatts", source: "q:psu1.input"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/0/PowerOutputWatts", source: "q:psu1.output"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/1/PowerInputWatts", source: "q:psu2.input"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/1/PowerOutputWatts", source: "q:psu2.output"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/2/PowerInputWatts", source: "q:psu3.input"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/2/PowerOutputWatts", source: "q:psu3.output"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/3/PowerInputWatts", source: "q:psu4.input"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/3/PowerOutputWatts", source: "q:psu4.output"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/4/PowerInputWatts", source: "q:psu5.input"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/4/PowerOutputWatts", source: "q:psu5.output"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/7/PowerInputWatts", source: "q:psu8.input"}
+  - {at: "/redfish/v1/Chassis/1/Power#/PowerSupplies/7/PowerOutputWatts", source: "q:psu8.output"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/0/Reading", source: "q:fan1.speed"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/0/Status/Health", source: fan1.health}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/1/Reading", source: "q:fan2.speed"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/1/Status/Health", source: fan2.health}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/2/Reading", source: "q:fan3.speed"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/2/Status/Health", source: fan3.health}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/3/Reading", source: "q:fan4.speed"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/3/Status/Health", source: fan4.health}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/4/Reading", source: "q:fan5.speed"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/4/Status/Health", source: fan5.health}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/5/Reading", source: "q:fan6.speed"}
+  - {at: "/redfish/v1/Chassis/1/Thermal#/Fans/5/Status/Health", source: fan6.health}

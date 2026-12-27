@@ -1,0 +1,104 @@
+# Around the PCI layout that NVIDIA published: see third-party/nvidia-k8s-test-infra
+# The BMC is invented, and small: no listing says anything about the tray's own
+apiVersion: roost/v1
+kind: Machine
+family: dmtf
+platform: vr-nvl72
+styles:
+  bmc:
+    etag: {digits: 20, quoted: true}
+    contentType: application/json
+    headers:
+      - [Content-Type, "${type}"]
+      - [Content-Length, "${length}"]
+      - [ETag, "${etag}"]
+      - [Allow, "${allow}"]
+      - [OData-Version, "4.0"]
+      - [Date, "${date}"]
+resources:
+  - path: /redfish/v1
+    style: bmc
+    allow: GET
+    build: ServiceRoot
+    version: v1_22_0
+    body:
+      Id: RootService
+      Name: Root Service
+      Systems: {"@odata.id": /redfish/v1/Systems}
+      Managers: {"@odata.id": /redfish/v1/Managers}
+      Links: {Sessions: {"@odata.id": /redfish/v1/SessionService/Sessions}}
+  - path: /redfish/v1/SessionService/Sessions
+    style: bmc
+    allow: GET, POST
+    collection: {type: SessionCollection, name: Sessions}
+  - path: /redfish/v1/Systems
+    style: bmc
+    allow: GET
+    collection: {type: ComputerSystemCollection, name: Systems, members: [/redfish/v1/Systems/1]}
+  - path: /redfish/v1/Systems/1
+    style: bmc
+    allow: GET
+    build: ComputerSystem
+    version: v1_29_0
+    body:
+      Name: System
+      Model: Example BMC around a published PCI layout
+      SerialNumber: EX-SYS-0001
+      UUID: 00000000-0000-4000-8000-000000000003
+      PowerState: "Off"
+      BootProgress: {LastState: None}
+      Storage: {"@odata.id": /redfish/v1/Systems/1/Storage}
+      EthernetInterfaces: {"@odata.id": /redfish/v1/Systems/1/EthernetInterfaces}
+      Links: {ManagedBy: [{"@odata.id": /redfish/v1/Managers/1}]}
+      Actions:
+        "#ComputerSystem.Reset":
+          target: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
+          ResetType@Redfish.AllowableValues: ["On", ForceOff, ForceRestart, GracefulShutdown]
+  # What a virtual machine that is its host has beside the layout: a card and a drive
+  - path: /redfish/v1/Systems/1/EthernetInterfaces
+    style: bmc
+    allow: GET
+    collection: {type: EthernetInterfaceCollection, name: Interfaces, members: [/redfish/v1/Systems/1/EthernetInterfaces/1]}
+  - path: /redfish/v1/Systems/1/EthernetInterfaces/1
+    style: bmc
+    allow: GET
+    build: EthernetInterface
+    version: v1_12_4
+    body:
+      Name: Interface
+      MACAddress: "02:00:00:00:03:01"
+      LinkStatus: LinkUp
+  - path: /redfish/v1/Systems/1/Storage
+    style: bmc
+    allow: GET
+    collection: {type: StorageCollection, name: Storage, members: [/redfish/v1/Systems/1/Storage/1]}
+  - path: /redfish/v1/Systems/1/Storage/1
+    style: bmc
+    allow: GET
+    build: Storage
+    version: v1_18_0
+    body:
+      Name: Storage
+      Drives: [{"@odata.id": /redfish/v1/Systems/1/Storage/1/Drives/1}]
+  - path: /redfish/v1/Systems/1/Storage/1/Drives/1
+    style: bmc
+    allow: GET
+    build: Drive
+    version: v1_20_0
+    body:
+      Name: Drive 1
+      SerialNumber: EX-DISK-0001
+      Status: {State: Enabled}
+  - path: /redfish/v1/Managers
+    style: bmc
+    allow: GET
+    collection: {type: ManagerCollection, name: Managers, members: [/redfish/v1/Managers/1]}
+  - path: /redfish/v1/Managers/1
+    style: bmc
+    allow: GET
+    build: Manager
+    version: v1_25_0
+    body:
+      Name: Manager
+      ManagerType: BMC
+      FirmwareVersion: "1.0"

@@ -1,0 +1,36 @@
+# A server with two network cards of one port each, with the names that Linux gives them. It starts and stops in seconds
+apiVersion: roost/v1
+kind: Hardware
+sku: example-two-card-server
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  enp1s0np0: {kind: port}
+  enp2s0np0: {kind: port}
+links:
+  enp1s0np0: {width: 4}
+  enp2s0np0: {width: 4}
+power:
+  sources: {feed: {external: true}}
+  graph: {feed: []}
+wiring:
+  bmc: {power: host, flash: [bios, bmc]}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 1s}
+      - {state: OSBootStarted, for: 1s}
+    complete: OSRunning
+    noBoot: SetupEntered
+    shutdownTime: 2s
+    powerTime: 1s

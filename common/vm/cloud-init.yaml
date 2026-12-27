@@ -1,0 +1,7 @@
+#cloud-config
+# An Ubuntu with all that the labs need. For common/vm/start.sh, or for any cloud or program that makes a virtual machine from an
+# Ubuntu image and takes user data
+package_update: true
+packages: [docker.io, docker-compose-v2, docker-buildx, git, jq, ipmitool]
+runcmd:
+  - [sh, -c, "usermod -aG docker ubuntu"]

@@ -1,0 +1,13 @@
+[Unit]
+Description=The project's scout loader, /etc/rc.local
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/bin/bash /etc/rc.local
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

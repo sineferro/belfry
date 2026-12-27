@@ -1,0 +1,371 @@
+# Written by make.sh. Every value is invented
+apiVersion: roost/v1
+kind: Hardware
+sku: example-gpus
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  chassis: {kind: chassis}
+  gpu0: {kind: gpu}
+  gpu0-nvlink0: {kind: nvlink, board: gpu0}
+  gpu0-nvlink1: {kind: nvlink, board: gpu0}
+  gpu0-nvlink2: {kind: nvlink, board: gpu0}
+  gpu0-nvlink3: {kind: nvlink, board: gpu0}
+  gpu0-nvlink4: {kind: nvlink, board: gpu0}
+  gpu0-nvlink5: {kind: nvlink, board: gpu0}
+  gpu0-nvlink6: {kind: nvlink, board: gpu0}
+  gpu0-nvlink7: {kind: nvlink, board: gpu0}
+  gpu0-nvlink8: {kind: nvlink, board: gpu0}
+  gpu0-nvlink9: {kind: nvlink, board: gpu0}
+  gpu0-nvlink10: {kind: nvlink, board: gpu0}
+  gpu0-nvlink11: {kind: nvlink, board: gpu0}
+  gpu0-nvlink12: {kind: nvlink, board: gpu0}
+  gpu0-nvlink13: {kind: nvlink, board: gpu0}
+  gpu0-nvlink14: {kind: nvlink, board: gpu0}
+  gpu0-nvlink15: {kind: nvlink, board: gpu0}
+  gpu0-nvlink16: {kind: nvlink, board: gpu0}
+  gpu0-nvlink17: {kind: nvlink, board: gpu0}
+  gpu1: {kind: gpu}
+  gpu1-nvlink0: {kind: nvlink, board: gpu1}
+  gpu1-nvlink1: {kind: nvlink, board: gpu1}
+  gpu1-nvlink2: {kind: nvlink, board: gpu1}
+  gpu1-nvlink3: {kind: nvlink, board: gpu1}
+  gpu1-nvlink4: {kind: nvlink, board: gpu1}
+  gpu1-nvlink5: {kind: nvlink, board: gpu1}
+  gpu1-nvlink6: {kind: nvlink, board: gpu1}
+  gpu1-nvlink7: {kind: nvlink, board: gpu1}
+  gpu1-nvlink8: {kind: nvlink, board: gpu1}
+  gpu1-nvlink9: {kind: nvlink, board: gpu1}
+  gpu1-nvlink10: {kind: nvlink, board: gpu1}
+  gpu1-nvlink11: {kind: nvlink, board: gpu1}
+  gpu1-nvlink12: {kind: nvlink, board: gpu1}
+  gpu1-nvlink13: {kind: nvlink, board: gpu1}
+  gpu1-nvlink14: {kind: nvlink, board: gpu1}
+  gpu1-nvlink15: {kind: nvlink, board: gpu1}
+  gpu1-nvlink16: {kind: nvlink, board: gpu1}
+  gpu1-nvlink17: {kind: nvlink, board: gpu1}
+  gpu2: {kind: gpu}
+  gpu2-nvlink0: {kind: nvlink, board: gpu2}
+  gpu2-nvlink1: {kind: nvlink, board: gpu2}
+  gpu2-nvlink2: {kind: nvlink, board: gpu2}
+  gpu2-nvlink3: {kind: nvlink, board: gpu2}
+  gpu2-nvlink4: {kind: nvlink, board: gpu2}
+  gpu2-nvlink5: {kind: nvlink, board: gpu2}
+  gpu2-nvlink6: {kind: nvlink, board: gpu2}
+  gpu2-nvlink7: {kind: nvlink, board: gpu2}
+  gpu2-nvlink8: {kind: nvlink, board: gpu2}
+  gpu2-nvlink9: {kind: nvlink, board: gpu2}
+  gpu2-nvlink10: {kind: nvlink, board: gpu2}
+  gpu2-nvlink11: {kind: nvlink, board: gpu2}
+  gpu2-nvlink12: {kind: nvlink, board: gpu2}
+  gpu2-nvlink13: {kind: nvlink, board: gpu2}
+  gpu2-nvlink14: {kind: nvlink, board: gpu2}
+  gpu2-nvlink15: {kind: nvlink, board: gpu2}
+  gpu2-nvlink16: {kind: nvlink, board: gpu2}
+  gpu2-nvlink17: {kind: nvlink, board: gpu2}
+  gpu3: {kind: gpu}
+  gpu3-nvlink0: {kind: nvlink, board: gpu3}
+  gpu3-nvlink1: {kind: nvlink, board: gpu3}
+  gpu3-nvlink2: {kind: nvlink, board: gpu3}
+  gpu3-nvlink3: {kind: nvlink, board: gpu3}
+  gpu3-nvlink4: {kind: nvlink, board: gpu3}
+  gpu3-nvlink5: {kind: nvlink, board: gpu3}
+  gpu3-nvlink6: {kind: nvlink, board: gpu3}
+  gpu3-nvlink7: {kind: nvlink, board: gpu3}
+  gpu3-nvlink8: {kind: nvlink, board: gpu3}
+  gpu3-nvlink9: {kind: nvlink, board: gpu3}
+  gpu3-nvlink10: {kind: nvlink, board: gpu3}
+  gpu3-nvlink11: {kind: nvlink, board: gpu3}
+  gpu3-nvlink12: {kind: nvlink, board: gpu3}
+  gpu3-nvlink13: {kind: nvlink, board: gpu3}
+  gpu3-nvlink14: {kind: nvlink, board: gpu3}
+  gpu3-nvlink15: {kind: nvlink, board: gpu3}
+  gpu3-nvlink16: {kind: nvlink, board: gpu3}
+  gpu3-nvlink17: {kind: nvlink, board: gpu3}
+  gpu4: {kind: gpu}
+  gpu4-nvlink0: {kind: nvlink, board: gpu4}
+  gpu4-nvlink1: {kind: nvlink, board: gpu4}
+  gpu4-nvlink2: {kind: nvlink, board: gpu4}
+  gpu4-nvlink3: {kind: nvlink, board: gpu4}
+  gpu4-nvlink4: {kind: nvlink, board: gpu4}
+  gpu4-nvlink5: {kind: nvlink, board: gpu4}
+  gpu4-nvlink6: {kind: nvlink, board: gpu4}
+  gpu4-nvlink7: {kind: nvlink, board: gpu4}
+  gpu4-nvlink8: {kind: nvlink, board: gpu4}
+  gpu4-nvlink9: {kind: nvlink, board: gpu4}
+  gpu4-nvlink10: {kind: nvlink, board: gpu4}
+  gpu4-nvlink11: {kind: nvlink, board: gpu4}
+  gpu4-nvlink12: {kind: nvlink, board: gpu4}
+  gpu4-nvlink13: {kind: nvlink, board: gpu4}
+  gpu4-nvlink14: {kind: nvlink, board: gpu4}
+  gpu4-nvlink15: {kind: nvlink, board: gpu4}
+  gpu4-nvlink16: {kind: nvlink, board: gpu4}
+  gpu4-nvlink17: {kind: nvlink, board: gpu4}
+  gpu5: {kind: gpu}
+  gpu5-nvlink0: {kind: nvlink, board: gpu5}
+  gpu5-nvlink1: {kind: nvlink, board: gpu5}
+  gpu5-nvlink2: {kind: nvlink, board: gpu5}
+  gpu5-nvlink3: {kind: nvlink, board: gpu5}
+  gpu5-nvlink4: {kind: nvlink, board: gpu5}
+  gpu5-nvlink5: {kind: nvlink, board: gpu5}
+  gpu5-nvlink6: {kind: nvlink, board: gpu5}
+  gpu5-nvlink7: {kind: nvlink, board: gpu5}
+  gpu5-nvlink8: {kind: nvlink, board: gpu5}
+  gpu5-nvlink9: {kind: nvlink, board: gpu5}
+  gpu5-nvlink10: {kind: nvlink, board: gpu5}
+  gpu5-nvlink11: {kind: nvlink, board: gpu5}
+  gpu5-nvlink12: {kind: nvlink, board: gpu5}
+  gpu5-nvlink13: {kind: nvlink, board: gpu5}
+  gpu5-nvlink14: {kind: nvlink, board: gpu5}
+  gpu5-nvlink15: {kind: nvlink, board: gpu5}
+  gpu5-nvlink16: {kind: nvlink, board: gpu5}
+  gpu5-nvlink17: {kind: nvlink, board: gpu5}
+  gpu6: {kind: gpu}
+  gpu6-nvlink0: {kind: nvlink, board: gpu6}
+  gpu6-nvlink1: {kind: nvlink, board: gpu6}
+  gpu6-nvlink2: {kind: nvlink, board: gpu6}
+  gpu6-nvlink3: {kind: nvlink, board: gpu6}
+  gpu6-nvlink4: {kind: nvlink, board: gpu6}
+  gpu6-nvlink5: {kind: nvlink, board: gpu6}
+  gpu6-nvlink6: {kind: nvlink, board: gpu6}
+  gpu6-nvlink7: {kind: nvlink, board: gpu6}
+  gpu6-nvlink8: {kind: nvlink, board: gpu6}
+  gpu6-nvlink9: {kind: nvlink, board: gpu6}
+  gpu6-nvlink10: {kind: nvlink, board: gpu6}
+  gpu6-nvlink11: {kind: nvlink, board: gpu6}
+  gpu6-nvlink12: {kind: nvlink, board: gpu6}
+  gpu6-nvlink13: {kind: nvlink, board: gpu6}
+  gpu6-nvlink14: {kind: nvlink, board: gpu6}
+  gpu6-nvlink15: {kind: nvlink, board: gpu6}
+  gpu6-nvlink16: {kind: nvlink, board: gpu6}
+  gpu6-nvlink17: {kind: nvlink, board: gpu6}
+  gpu7: {kind: gpu}
+  gpu7-nvlink0: {kind: nvlink, board: gpu7}
+  gpu7-nvlink1: {kind: nvlink, board: gpu7}
+  gpu7-nvlink2: {kind: nvlink, board: gpu7}
+  gpu7-nvlink3: {kind: nvlink, board: gpu7}
+  gpu7-nvlink4: {kind: nvlink, board: gpu7}
+  gpu7-nvlink5: {kind: nvlink, board: gpu7}
+  gpu7-nvlink6: {kind: nvlink, board: gpu7}
+  gpu7-nvlink7: {kind: nvlink, board: gpu7}
+  gpu7-nvlink8: {kind: nvlink, board: gpu7}
+  gpu7-nvlink9: {kind: nvlink, board: gpu7}
+  gpu7-nvlink10: {kind: nvlink, board: gpu7}
+  gpu7-nvlink11: {kind: nvlink, board: gpu7}
+  gpu7-nvlink12: {kind: nvlink, board: gpu7}
+  gpu7-nvlink13: {kind: nvlink, board: gpu7}
+  gpu7-nvlink14: {kind: nvlink, board: gpu7}
+  gpu7-nvlink15: {kind: nvlink, board: gpu7}
+  gpu7-nvlink16: {kind: nvlink, board: gpu7}
+  gpu7-nvlink17: {kind: nvlink, board: gpu7}
+links:
+  gpu0-nvlink0: {width: 2}
+  gpu0-nvlink1: {width: 2}
+  gpu0-nvlink2: {width: 2}
+  gpu0-nvlink3: {width: 2}
+  gpu0-nvlink4: {width: 2}
+  gpu0-nvlink5: {width: 2}
+  gpu0-nvlink6: {width: 2}
+  gpu0-nvlink7: {width: 2}
+  gpu0-nvlink8: {width: 2}
+  gpu0-nvlink9: {width: 2}
+  gpu0-nvlink10: {width: 2}
+  gpu0-nvlink11: {width: 2}
+  gpu0-nvlink12: {width: 2}
+  gpu0-nvlink13: {width: 2}
+  gpu0-nvlink14: {width: 2}
+  gpu0-nvlink15: {width: 2}
+  gpu0-nvlink16: {width: 2}
+  gpu0-nvlink17: {width: 2}
+  gpu1-nvlink0: {width: 2}
+  gpu1-nvlink1: {width: 2}
+  gpu1-nvlink2: {width: 2}
+  gpu1-nvlink3: {width: 2}
+  gpu1-nvlink4: {width: 2}
+  gpu1-nvlink5: {width: 2}
+  gpu1-nvlink6: {width: 2}
+  gpu1-nvlink7: {width: 2}
+  gpu1-nvlink8: {width: 2}
+  gpu1-nvlink9: {width: 2}
+  gpu1-nvlink10: {width: 2}
+  gpu1-nvlink11: {width: 2}
+  gpu1-nvlink12: {width: 2}
+  gpu1-nvlink13: {width: 2}
+  gpu1-nvlink14: {width: 2}
+  gpu1-nvlink15: {width: 2}
+  gpu1-nvlink16: {width: 2}
+  gpu1-nvlink17: {width: 2}
+  gpu2-nvlink0: {width: 2}
+  gpu2-nvlink1: {width: 2}
+  gpu2-nvlink2: {width: 2}
+  gpu2-nvlink3: {width: 2}
+  gpu2-nvlink4: {width: 2}
+  gpu2-nvlink5: {width: 2}
+  gpu2-nvlink6: {width: 2}
+  gpu2-nvlink7: {width: 2}
+  gpu2-nvlink8: {width: 2}
+  gpu2-nvlink9: {width: 2}
+  gpu2-nvlink10: {width: 2}
+  gpu2-nvlink11: {width: 2}
+  gpu2-nvlink12: {width: 2}
+  gpu2-nvlink13: {width: 2}
+  gpu2-nvlink14: {width: 2}
+  gpu2-nvlink15: {width: 2}
+  gpu2-nvlink16: {width: 2}
+  gpu2-nvlink17: {width: 2}
+  gpu3-nvlink0: {width: 2}
+  gpu3-nvlink1: {width: 2}
+  gpu3-nvlink2: {width: 2}
+  gpu3-nvlink3: {width: 2}
+  gpu3-nvlink4: {width: 2}
+  gpu3-nvlink5: {width: 2}
+  gpu3-nvlink6: {width: 2}
+  gpu3-nvlink7: {width: 2}
+  gpu3-nvlink8: {width: 2}
+  gpu3-nvlink9: {width: 2}
+  gpu3-nvlink10: {width: 2}
+  gpu3-nvlink11: {width: 2}
+  gpu3-nvlink12: {width: 2}
+  gpu3-nvlink13: {width: 2}
+  gpu3-nvlink14: {width: 2}
+  gpu3-nvlink15: {width: 2}
+  gpu3-nvlink16: {width: 2}
+  gpu3-nvlink17: {width: 2}
+  gpu4-nvlink0: {width: 2}
+  gpu4-nvlink1: {width: 2}
+  gpu4-nvlink2: {width: 2}
+  gpu4-nvlink3: {width: 2}
+  gpu4-nvlink4: {width: 2}
+  gpu4-nvlink5: {width: 2}
+  gpu4-nvlink6: {width: 2}
+  gpu4-nvlink7: {width: 2}
+  gpu4-nvlink8: {width: 2}
+  gpu4-nvlink9: {width: 2}
+  gpu4-nvlink10: {width: 2}
+  gpu4-nvlink11: {width: 2}
+  gpu4-nvlink12: {width: 2}
+  gpu4-nvlink13: {width: 2}
+  gpu4-nvlink14: {width: 2}
+  gpu4-nvlink15: {width: 2}
+  gpu4-nvlink16: {width: 2}
+  gpu4-nvlink17: {width: 2}
+  gpu5-nvlink0: {width: 2}
+  gpu5-nvlink1: {width: 2}
+  gpu5-nvlink2: {width: 2}
+  gpu5-nvlink3: {width: 2}
+  gpu5-nvlink4: {width: 2}
+  gpu5-nvlink5: {width: 2}
+  gpu5-nvlink6: {width: 2}
+  gpu5-nvlink7: {width: 2}
+  gpu5-nvlink8: {width: 2}
+  gpu5-nvlink9: {width: 2}
+  gpu5-nvlink10: {width: 2}
+  gpu5-nvlink11: {width: 2}
+  gpu5-nvlink12: {width: 2}
+  gpu5-nvlink13: {width: 2}
+  gpu5-nvlink14: {width: 2}
+  gpu5-nvlink15: {width: 2}
+  gpu5-nvlink16: {width: 2}
+  gpu5-nvlink17: {width: 2}
+  gpu6-nvlink0: {width: 2}
+  gpu6-nvlink1: {width: 2}
+  gpu6-nvlink2: {width: 2}
+  gpu6-nvlink3: {width: 2}
+  gpu6-nvlink4: {width: 2}
+  gpu6-nvlink5: {width: 2}
+  gpu6-nvlink6: {width: 2}
+  gpu6-nvlink7: {width: 2}
+  gpu6-nvlink8: {width: 2}
+  gpu6-nvlink9: {width: 2}
+  gpu6-nvlink10: {width: 2}
+  gpu6-nvlink11: {width: 2}
+  gpu6-nvlink12: {width: 2}
+  gpu6-nvlink13: {width: 2}
+  gpu6-nvlink14: {width: 2}
+  gpu6-nvlink15: {width: 2}
+  gpu6-nvlink16: {width: 2}
+  gpu6-nvlink17: {width: 2}
+  gpu7-nvlink0: {width: 2}
+  gpu7-nvlink1: {width: 2}
+  gpu7-nvlink2: {width: 2}
+  gpu7-nvlink3: {width: 2}
+  gpu7-nvlink4: {width: 2}
+  gpu7-nvlink5: {width: 2}
+  gpu7-nvlink6: {width: 2}
+  gpu7-nvlink7: {width: 2}
+  gpu7-nvlink8: {width: 2}
+  gpu7-nvlink9: {width: 2}
+  gpu7-nvlink10: {width: 2}
+  gpu7-nvlink11: {width: 2}
+  gpu7-nvlink12: {width: 2}
+  gpu7-nvlink13: {width: 2}
+  gpu7-nvlink14: {width: 2}
+  gpu7-nvlink15: {width: 2}
+  gpu7-nvlink16: {width: 2}
+  gpu7-nvlink17: {width: 2}
+power:
+  sources: {feed: {external: true}}
+  graph: {feed: []}
+# temp0 is in degrees and power0 in watts, of a GPU that does nothing. noise(A, B) moves around A by up to B
+signals:
+  gpu0.temp0: {from: "noise(32, 1)"}
+  gpu0.power0: {from: "on(gpu0.power, noise(90, 2), 0)"}
+  gpu0.module: {from: "1"}
+  gpu1.temp0: {from: "noise(37, 1)"}
+  gpu1.power0: {from: "on(gpu1.power, noise(93, 2), 0)"}
+  gpu1.module: {from: "2"}
+  gpu2.temp0: {from: "noise(34, 1)"}
+  gpu2.power0: {from: "on(gpu2.power, noise(96, 2), 0)"}
+  gpu2.module: {from: "3"}
+  gpu3.temp0: {from: "noise(39, 1)"}
+  gpu3.power0: {from: "on(gpu3.power, noise(91, 2), 0)"}
+  gpu3.module: {from: "4"}
+  gpu4.temp0: {from: "noise(36, 1)"}
+  gpu4.power0: {from: "on(gpu4.power, noise(94, 2), 0)"}
+  gpu4.module: {from: "5"}
+  gpu5.temp0: {from: "noise(33, 1)"}
+  gpu5.power0: {from: "on(gpu5.power, noise(97, 2), 0)"}
+  gpu5.module: {from: "6"}
+  gpu6.temp0: {from: "noise(38, 1)"}
+  gpu6.power0: {from: "on(gpu6.power, noise(92, 2), 0)"}
+  gpu6.module: {from: "7"}
+  gpu7.temp0: {from: "noise(35, 1)"}
+  gpu7.power0: {from: "on(gpu7.power, noise(95, 2), 0)"}
+  gpu7.module: {from: "8"}
+wiring:
+  bmc: {power: host, flash: [bios, bmc], sensors: ["gpu*.*"]}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+  gpu0: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu1: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu2: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu3: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu4: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu5: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu6: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+  gpu7: {parent: host, regions: [power], parentEvents: {ac-loss: propagate, ac-restore: propagate,
+    standby: propagate, power-on: propagate, power-off: propagate, dc-cycle: propagate, ac-cycle: propagate}}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 1s}
+      - {state: OSBootStarted, for: 1s}
+    complete: OSRunning
+    noBoot: SetupEntered
+    shutdownTime: 2s
+    powerTime: 1s

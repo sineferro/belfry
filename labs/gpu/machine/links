@@ -1,0 +1,21 @@
+#!/opt/gpustat/bin/python
+"""links [N [serial]]: how many NVLinks of GPU N are up, or of every GPU, by NVML. With serial, the GPU's serial number"""
+import sys
+
+import pynvml as nvml
+
+
+def up(gpu):
+    return sum(nvml.nvmlDeviceGetNvLinkState(gpu, n) for n in range(18))
+
+
+nvml.nvmlInit()
+if len(sys.argv) > 1:
+    gpu = nvml.nvmlDeviceGetHandleByIndex(int(sys.argv[1]))
+    print(nvml.nvmlDeviceGetSerial(gpu) if sys.argv[2:] == ["serial"] else up(gpu))
+    sys.exit()
+for n in range(nvml.nvmlDeviceGetCount()):
+    try:
+        print(f"GPU {n}: {up(nvml.nvmlDeviceGetHandleByIndex(n))} of 18 NVLinks up")
+    except nvml.NVMLError as e:
+        print(f"GPU {n}: {e}")

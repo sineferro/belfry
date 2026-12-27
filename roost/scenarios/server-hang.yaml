@@ -1,0 +1,14 @@
+# The Redfish service of the BMC hangs for a time while IPMI goes on, and then it answers again
+apiVersion: roost/v1
+kind: Scenario
+needs: [ipmi, surface-life]
+with: {system: /redfish/v1/Systems/1}
+require:
+  - {wait: {polls: 1, request: {method: GET, path: "{system}"}, expect: {outcome: ok}}}
+steps:
+  - operator: {act: surface-set, body: {controller: bmc, surface: redfish, state: stuck, for: 20s}}
+  - wait: {operatorStatus: true, polls: 1, expect: {at: {/surfaces/0/state: stuck}}}
+  - {name: IPMI goes on, ipmi: {login: admin, level: user, netFn: 0x00, command: 0x01, expect: {code: 0}}}
+  - operator: {act: clock-advance, body: {by: 30s}}
+  - wait: {operatorStatus: true, polls: 1, expect: {at: {/surfaces/0/state: up}}}
+  - {request: {login: admin, method: GET, path: "{system}", expect: {outcome: ok}}}

@@ -1,0 +1,14 @@
+# The card as it starts: its system runs, and each entry of its firmware can be read
+apiVersion: roost/v1
+kind: Scenario
+needs: [choices]
+roles: [system, manager]
+steps:
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On", /BootProgress/LastState: OSRunning}}}
+        - {method: GET, path: "{manager}", expect: {at: {/FirmwareVersion: BF-23.10-4}}}
+        - {method: GET, path: /redfish/v1/UpdateService/SoftwareInventory, expect: {status: 500}}
+        - {method: GET, path: /redfish/v1/UpdateService/FirmwareInventory, save: [{name: inventory, at: /Members}]}
+        - {method: GET, path: "{item}", each: {in: inventory, pick: /@odata.id}, expect: {status: 200}}

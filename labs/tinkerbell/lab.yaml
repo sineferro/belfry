@@ -1,0 +1,11 @@
+# The machines of site.yaml. The tool is on their network, and answers their DHCP itself
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml
+memory: 4096
+kvm: true
+network: machines
+address: 10.79.0.10/24
+ethernet: true
+uplink: switch-r1/swp64
+provisioner: network

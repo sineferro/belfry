@@ -1,0 +1,14 @@
+# two servers with a BMC of the kind that the controller knows how to read, in a site of this lab's own
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml
+roost: roost
+memory: 4096
+disk: 8192
+kvm: true
+network: machines
+address: 10.79.0.10/24
+provisioner: network
+# scout leaves out a card that is not itself a PCI device, as virtio's are to Linux
+card: e1000e
+slots: {1: {vfio-user: /cards}}

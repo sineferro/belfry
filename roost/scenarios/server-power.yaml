@@ -1,0 +1,21 @@
+# A server is turned on over Redfish, starts its system in some seconds, and is shut down. IPMI says the same of it each time
+apiVersion: roost/v1
+kind: Scenario
+needs: [ipmi, reset]
+with: {system: /redfish/v1/Systems/1}
+checks:
+  lit: {at: {0: {mask: "01", equal: "01"}}}
+  dark: {at: {0: {mask: "01", equal: "00"}}}
+require:
+  - {wait: {polls: 1, request: {method: GET, path: "{system}"}, expect: {at: {/PowerState: "Off"}}}}
+steps:
+  - {name: off by IPMI, ipmi: {login: admin, level: user, netFn: 0x00, command: 0x01, expect: dark}}
+  - {request: {login: admin, method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: "On"},
+      expect: {outcome: ok}}}
+  - wait: {request: {method: GET, path: "{system}"}, polls: 60, every: 1s,
+      expect: {at: {/PowerState: "On", /BootProgress/LastState: OSRunning}}}
+  - {name: on by IPMI, ipmi: {login: admin, level: user, netFn: 0x00, command: 0x01, expect: lit}}
+  - {request: {login: admin, method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: GracefulShutdown},
+      expect: {outcome: ok}}}
+  - wait: {request: {method: GET, path: "{system}"}, expect: {at: {/PowerState: "Off"}}, polls: 60, every: 1s}
+  - {name: off again, ipmi: {login: admin, level: user, netFn: 0x00, command: 0x01, expect: dark}}

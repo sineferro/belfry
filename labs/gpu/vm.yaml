@@ -1,0 +1,2 @@
+# From vm.yaml of this lab, by common/generate.sh: lspci in the machine lists what the platform has on PCI
+pci-layout: true

@@ -1,0 +1,30 @@
+# A server that has the card in its slot holds it in reset, or does not. While it does not, the BMC refuses to power cycle the
+# card, and SOC.ForceReset goes through. By itself the card counts as held, so the other scenarios power cycle it freely
+apiVersion: roost/v1
+kind: Scenario
+needs: [choices, machine-acts, reset]
+roles: [system]
+checks:
+  runs: {at: {/PowerState: "On", /BootProgress/LastState: OSRunning}}
+steps:
+  - operator: {act: machine-choose, body: {component: host-slot, choice: perst, slot: active, value: released}}
+  - session:
+      login: admin
+      requests:
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: PowerCycle}, expect: {status: 500}}
+        - {method: GET, path: "{system}", expect: runs}
+        - {method: POST, path: "{system}/Oem/Nvidia/SOC.ForceReset", expect: {outcome: ok}}
+        - {method: GET, path: "{system}", expect: {at: {/BootProgress/LastState: {not: OSRunning}}}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - operator: {act: machine-choose, body: {component: host-slot, choice: perst, slot: active, value: asserted}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: runs}
+        - {method: POST, path: "{system}/Actions/ComputerSystem.Reset", body: {ResetType: PowerCycle}, expect: {outcome: ok}}
+        - {method: GET, path: "{system}", expect: {at: {/BootProgress/LastState: {not: OSRunning}}}}
+  - operator: {act: clock-advance, body: {by: 1m}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{system}", expect: runs}

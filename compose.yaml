@@ -1,0 +1,36 @@
+# One simulated machine of this roost. Its BMC answers Redfish at https://127.0.0.1:8443 and IPMI at UDP port 8623 of 127.0.0.1.
+# MACHINE is which: a directory of platforms/ in the roost. ROOST_DIR is another roost than roost/, as /PATH or ./PATH
+name: belfry
+services:
+  machine:
+    # TYTO names another image of tyto, such as one of your own
+    image: ${TYTO:-ghcr.io/sineferro/tyto:v0.14.0}
+    entrypoint: [sh, -c]
+    command:
+      - |
+        umask 077
+        echo "$$BMC_LOGIN:Administrator" > /tmp/accounts
+        exec tyto serve --roost /roost --platform "$$MACHINE" --accounts /tmp/accounts
+    environment:
+      MACHINE: ${MACHINE:-server}
+      # Examples, which everybody knows. Never use them for anything real
+      BMC_LOGIN: admin:example-password
+      TYTO_ADMIN_TOKEN: example-token-not-a-secret
+    ports:
+      - 127.0.0.1:${REDFISH_PORT:-8443}:8443
+      - 127.0.0.1:${IPMI_PORT:-8623}:8623/udp
+    volumes:
+      - ${ROOST_DIR:-./roost}:/roost:ro
+      - ./common/act:/usr/local/bin/act:ro
+    healthcheck:
+      # tyto opens the ports of the BMC before its operator API answers
+      test: [CMD, act, status]
+      start_period: 30s
+      start_interval: 500ms
+      interval: 10s
+      timeout: 3s
+    user: "1000:1000"
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

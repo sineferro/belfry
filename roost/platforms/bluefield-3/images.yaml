@@ -1,0 +1,20 @@
+# Two images that do not exist, each the one line of text that the README gives: a bundle with an operating system, and one of
+# firmware alone. A configuration may follow the line, so each digest is of the first size bytes
+apiVersion: roost/v1
+kind: Images
+images:
+  - sha256: 68e876a00470ab9c5b605ca76f1c2bdd79bea2b0d7e106d35ecfc6ca810c29d1
+    size: 17
+    sets:
+      disk.os: "example OS 1"
+      disk.atf: "example ATF 1"
+      disk.uefi: "example UEFI 1"
+      disk.bsp: "example BSP 1"
+      disk.ofed: "example OFED 1"
+      card.nic: "99.99.0001"
+  - sha256: 3b1b299d4a45333d1ea886eb3c24a059297de48b798178428718e8009068a3a8
+    size: 19
+    sets:
+      disk.atf: "example ATF 2"
+      disk.uefi: "example UEFI 2"
+      card.nic: "99.99.0002"

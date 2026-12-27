@@ -1,0 +1,18 @@
+# A disk is pulled and put back, and the BMC shows both. The other disk stays
+apiVersion: roost/v1
+kind: Scenario
+with: {pulled: /redfish/v1/Systems/1/Storage/1/Drives/2, other: /redfish/v1/Systems/1/Storage/1/Drives/1}
+checks:
+  there: {at: {/Status/State: Enabled}}
+require:
+  # the GPU server shows two disks too, but has no such parts
+  - {wait: {polls: 1, request: {method: GET, path: /redfish/v1/Systems/1}, expect: {at: {/Model: Example 2U Server}}}}
+steps:
+  - operator: {act: machine-remove, body: {component: disk2}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{pulled}", expect: {at: {/Status/State: Absent}}}
+        - {method: GET, path: "{other}", expect: there}
+  - operator: {act: machine-reseat, body: {component: disk2}}
+  - {request: {login: admin, method: GET, path: "{pulled}", expect: there}}

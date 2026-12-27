@@ -1,0 +1,16 @@
+# How the BMC of a DGX H100 answers, as far as NVIDIA's dump shows it: long lists come in pages of 75. The rest, such as its
+# errors and its sessions, is tyto's own, as the dump does not have it
+apiVersion: roost/v1
+kind: Family
+baseline: dmtf
+roles:
+  system: /redfish/v1/Systems/DGX
+defaults:
+  queries:
+    topSkip: {value: {support: served}, from: capture}
+    perPage:
+      JsonSchemaFileCollection: {value: 75, from: capture}
+      PCIeDeviceCollection: {value: 75, from: capture}
+      ProcessorCollection: {value: 75, from: capture}
+      SensorCollection: {value: 75, from: capture}
+      SignatureCollection: {value: 75, from: capture}

@@ -1,0 +1,28 @@
+# An Ethernet switch with four ports, which is on whenever it has power
+apiVersion: roost/v1
+kind: Hardware
+sku: example-ethernet-switch
+computers:
+  host: {}
+components:
+  swp1: {kind: port}
+  swp2: {kind: port}
+  swp3: {kind: port}
+  swp4: {kind: port}
+links:
+  swp1: {width: 4}
+  swp2: {width: 4}
+  swp3: {width: 4}
+  swp4: {width: 4}
+power:
+  sources: {feed: {external: true}}
+  graph: {feed: []}
+wiring:
+  bmc: {power: host, boot: 5s}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: power-on, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host: {complete: OSRunning}

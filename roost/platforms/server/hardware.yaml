@@ -1,0 +1,58 @@
+# The machine behind the BMC: its parts, what its sensors measure, and how it starts and stops
+apiVersion: roost/v1
+kind: Hardware
+sku: example-2u
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  cpu1: {kind: cpu}
+  cpu2: {kind: cpu}
+  dimm1: {kind: dimm}
+  dimm2: {kind: dimm}
+  dimm3: {kind: dimm}
+  dimm4: {kind: dimm}
+  disk1: {kind: disk}
+  disk2: {kind: disk}
+  nic1: {kind: nic}
+  fan1: {kind: fan}
+  fan2: {kind: fan}
+  fan3: {kind: fan}
+  psu1: {kind: psu}
+  psu2: {kind: psu}
+  board: {kind: board}
+power:
+  sources: {feed-a: {external: true}}
+  graph: {feed-a: [psu1, psu2]}
+  constraints:
+    one-supply: {require: "count(psu, healthy) >= 1", for: power-on}
+# on(host.power, A, B) is A while the server is on and B while it is off. noise(A, B) moves around A by up to B
+signals:
+  board.inlet: {from: "noise(22.0, 0.5)"}
+  cpu1.temp: {from: "noise(on(host.power, 54, 24), 1)"}
+  cpu2.temp: {from: "noise(on(host.power, 52, 24), 1)"}
+  fan1.speed: {from: "on(host.power, 7200, 0)"}
+  fan2.speed: {from: "on(host.power, 7200, 0)"}
+  fan3.speed: {from: "on(host.power, 7200, 0)"}
+  psu1.input: {from: "noise(on(host.power, 140, 8), 2)"}
+  psu2.input: {from: "noise(on(host.power, 136, 8), 2)"}
+wiring:
+  bmc: {power: host, flash: [bios, bmc], sensors: ["board.*", "cpu*.*", "fan*.*", "psu*.*"], boot: 10s}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 2s}
+      - {state: MemoryInitializationStarted, for: 2s}
+      - {state: OSBootStarted, for: 2s}
+    complete: OSRunning
+    shutdownTime: 3s
+    powerTime: 1s
