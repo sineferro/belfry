@@ -33,6 +33,19 @@ steps:
         {enclosure: "server-{1..2}", path: /redfish/v1/Systems/1/EthernetInterfaces/DPU1,
          expect: {at: {/LinkStatus: LinkUp}}}
 
+  # Another DPU is in the slot. Both BMCs have its serial number
+  - {name: other-dpu, operator: {enclosure: dpu-1, act: machine-replace, body: {component: card, serial: EXAMPLE-DPU-2}}}
+  - name: dpu-shows-serial
+    wait:
+      limit: 10s
+      request: {enclosure: dpu-1, path: /redfish/v1/Systems/Bluefield, expect: {at: {/SerialNumber: "EXAMPLE-DPU-2           "}}}
+  - name: server-shows-serial
+    wait:
+      limit: 10s
+      request:
+        {enclosure: server-1, path: /redfish/v1/Chassis/1/NetworkAdapters/DPU1,
+         expect: {at: {/SerialNumber: EXAMPLE-DPU-2}}}
+
   # The draw: 75 W of the DPU and 280 W of the server's own
   - {name: draw-told, wait: {limit: 10s, machine: {enclosure: "server-{1..2}", keys: {"i:board.slot": "75"}}}}
   - name: draw-shown

@@ -10,6 +10,7 @@ a server and its DPU share:
 | Power of the slot | Server | DPU | Without it the DPU and its BMC are dark |
 | Reset of the slot (PERST) | Server | DPU | The DPU takes a power cycle only while its server holds it in reset |
 | Watts | DPU | Server | The power supply of the server reads more |
+| Serial number | DPU | Server | Both BMCs show the same one |
 | Link of the network function that the server has of the DPU | Both | Server | It is up while the server is on and the system on the DPU's Arm cores runs |
 
 The slot of `server-1` has power as long as the server is plugged in. That of `server-2` has power only while the server is on.
@@ -23,8 +24,8 @@ You need Linux, git, Go 1.27, curl 7.82 or later and `jq`. In the directory that
 
 ```
 export GOBIN=$PWD/bin PATH=$PWD/bin:$PATH
-go install github.com/sineferro/tyto@v0.14.0
-go install github.com/sineferro/parliament@v0.4.0
+go install github.com/sineferro/tyto@v0.15.0
+go install github.com/sineferro/parliament@v0.5.0
 belfry/examples/server-with-dpu/test.sh
 ```
 
@@ -32,9 +33,10 @@ belfry/examples/server-with-dpu/test.sh
 
 1. Both servers are off. The DPU of `server-1` has power, and that of `server-2` is dark.
 2. Both servers are turned on. Both DPUs run, both links are up, and each server reads 355 W: 280 of its own and 75 of its DPU.
-3. The system of one DPU is shut down. Its server loses the link, and reads 300 W. The system starts again, and the link is back.
-4. While the servers are on, both DPUs refuse a power cycle, with 500.
-5. Both servers are turned off. One DPU runs on, and the other goes dark. The one that runs now takes the power cycle.
+3. Another DPU is put in the slot of `server-1`. Both BMCs show its serial number.
+4. The system of one DPU is shut down. Its server loses the link, and reads 300 W. The system starts again, and the link is back.
+5. While the servers are on, both DPUs refuse a power cycle, with 500.
+6. Both servers are turned off. One DPU runs on, and the other goes dark. The one that runs now takes the power cycle.
 
 ## Try it by hand
 
@@ -81,17 +83,18 @@ $ api status | jq -c '.facts.links[0] | [.up, .why]'
 
 ### One serial number at both BMCs
 
-A tool may find out which DPU is in which server by the serial number, which both BMCs show. parliament does not carry it from one
-to the other yet, so each machine starts with a number of its own. Give the server that of its DPU:
+A tool may find out which DPU is in which server by the serial number, which both BMCs show. [site.yaml](site.yaml) says that they
+are one thing, by `identity` and `part`, and parliament tells the server the number of its DPU. Put another DPU in the slot:
 
 ```
-$ serial=$(bmc dpu-1 Systems/Bluefield | jq .SerialNumber)
-$ api operator/machine-replace -d "{\"enclosures\": [\"server-1\"], \"body\": {\"component\": \"dpu1\", \"serial\": $serial}}"
-$ bmc server-1 Chassis/1/NetworkAdapters/DPU1 | jq -c --argjson serial "$serial" '.SerialNumber == $serial'
-true
+$ api operator/machine-replace -d '{"enclosures": ["dpu-1"], "body": {"component": "card", "serial": "EXAMPLE-DPU-2"}}'
+$ bmc dpu-1 Systems/Bluefield | jq -c .SerialNumber
+"EXAMPLE-DPU-2           "
+$ bmc server-1 Chassis/1/NetworkAdapters/DPU1 | jq -c .SerialNumber
+"EXAMPLE-DPU-2"
 ```
 
-The number ends in blanks, as in the answers that NVIDIA published.
+At the DPU the number ends in blanks, as in the answers that NVIDIA published. A tool that compares the two has to cut them off.
 
 ## What is assumed, and what is not there
 
@@ -103,6 +106,9 @@ We have not seen the hardware, and none of this says how a real server or a real
 - **When the slot is in reset** is assumed too: whenever the server is not on.
 - **A power cycle that the server does not allow is refused with 500.** By NVIDIA's manual the BMC answers that all is well,
   cancels it, and writes that to its event log. [The DPU's page](../../third-party/nvidia-infra-controller) has more.
-- **No network traffic** goes through the DPU, and no operating system runs on either machine.
+- **No network traffic** goes through the DPU, and no operating system runs on either machine. parliament can run both, as virtual
+  machines with a simulated card between them: see [its guide][card]. That needs images of your own, and is not in this example.
 
-Run on 2026-12-27 with tyto v0.14.0 and parliament v0.4.0.
+Run on 2026-12-28 with tyto v0.15.0 and parliament v0.5.0.
+
+[card]: https://github.com/sineferro/parliament/blob/main/docs/guides/operator.md#a-card-with-a-computer-of-its-own

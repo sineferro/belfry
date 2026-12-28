@@ -24,6 +24,8 @@ kinds:
     ports: [host.cable.DPU1]
   dpu:
     platform: bluefield-3
+    # Its serial number is that of the whole DPU, and its server shows it too
+    identity: card
     # The server's function has a link while the system on the Arm cores runs
     powered: {arm.boot-progress: OSRunning}
     load: q:card.draw
@@ -40,10 +42,12 @@ enclosures:
   dpu-1:
     kind: dpu
     in: server-1
+    part: dpu1
     feeds: {from: [slot-1]}
   dpu-2:
     kind: dpu
     in: server-2
+    part: dpu1
     feeds: {from: [slot-2]}
 links:
   - {a: "server-{1..2}/host.cable.DPU1", b: "dpu-{1..2}/pf0"}

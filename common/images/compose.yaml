@@ -6,8 +6,8 @@ services:
   roost:
     image: ${ROOST:-ghcr.io/sineferro/roost:v0.8.0}
   parliament:
-    image: ${PARLIAMENT:-ghcr.io/sineferro/parliament:v0.4.0}
+    image: ${PARLIAMENT:-ghcr.io/sineferro/parliament:v0.5.0}
   cuckoo:
-    image: ${CUCKOO:-ghcr.io/sineferro/cuckoo:v0.3.0}
+    image: ${CUCKOO:-ghcr.io/sineferro/cuckoo:v0.4.0}
   flightpath:
     image: ${FLIGHTPATH:-ghcr.io/sineferro/flightpath:v0.2.0}
