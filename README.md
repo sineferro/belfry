@@ -117,6 +117,9 @@ Or Tinkerbell, after it has installed a server with two GPUs, and [they break](l
 
 Each lab's page says what it needs, how it works, and what the tool did. [The page of all labs](labs) has their memory and disk.
 
+There is no lab yet for a BlueField card that gets a new system from its server. [The file that such a server pushes](bfb) is here
+already, made of open parts.
+
 ## Run a lab
 
 You need an amd64 computer with Linux, docker with compose 2.24.7 or later, `curl`, `jq` and an ssh client. [KVM](#without-kvm) is
