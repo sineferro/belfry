@@ -1,0 +1,31 @@
+# The card, for cuckoo. The product and all of its numbers are invented, but for those of the maker and the model in `pci`, by
+# which the drivers know it. Its serial number is in tool.yaml
+apiVersion: cuckoo/v0
+kind: Card
+family: bluefield-3
+name: SIM-BF3-1R
+description: Simulated BlueField-3 DPU, one Ethernet port, rshim, PCIe 5.0 x16
+partNumber: SIM-BF3-1R
+boardRevision: A1
+pci:
+  id: "15b3:a2dc"
+  vfId: "15b3:101e"
+  subsystem: "15b3:f006"
+  revision: "00"
+  maxLink: {width: 16, speed: 32GT/s}
+firmware:
+  version: 32.99.1000
+  built: 2026-01-31
+  psid: SIM0000000006
+port:
+  type: ethernet
+  speed: 400Gb/s
+  lanes: 4
+sriov:
+  enabled: false
+  defaultVfs: 0
+  maxVfs: 0
+# the card's own computer has two functions of it, and the server one more, for the driver rshim
+computer:
+  mode: dpu
+  rshim: true

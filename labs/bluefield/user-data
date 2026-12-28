@@ -1,0 +1,18 @@
+#cloud-config
+# What cloud-init does at the server's first boot. The packages are Debian's: the driver rshim with bfb-install, and the tools to
+# look at the card. common/secrets.sh puts the lab's key and the files of machine/ in
+disable_root: false
+users:
+  - name: root
+    lock_passwd: true
+    ssh_authorized_keys: ["SSH_KEY"]
+write_files:
+  - {path: /root/bf.cfg, encoding: b64, content: FILE_BASE64(machine/bf.cfg)}
+  - {path: /root/setup, encoding: b64, content: FILE_BASE64(machine/setup), permissions: "0755"}
+  - {path: /etc/motd, encoding: b64, content: FILE_BASE64(machine/motd)}
+  - {path: /root/.ssh/card, encoding: b64, content: PRIVATE_BASE64, permissions: "0600", defer: true}
+  - {path: /root/.ssh/config, encoding: b64, content: FILE_BASE64(machine/ssh-config), permissions: "0600", defer: true}
+package_update: true
+packages: [curl, jq, mstflint, pciutils, pv, rshim, screen]
+runcmd:
+  - [/root/setup]

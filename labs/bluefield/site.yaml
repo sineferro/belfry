@@ -1,0 +1,38 @@
+# One rack with one server, and a BlueField-3 in its slot. These are two machines with a BMC each, and this file says what they
+# share: the place, the power of the slot and its reset line, the watts, the serial number of the card, and the link of the
+# network function that the server has. The card runs in a container of its own, which parliament joins
+apiVersion: parliament/v0
+kind: Site
+places:
+  r1: {kind: rack}
+kinds:
+  # its slot has power as long as the server is plugged in, and is held in reset (PERST) unless the server is on
+  server:
+    platform: dpu-server
+    powered: {host.power: "on"}
+    load: q:psu1.input
+    share: board.slot
+    releasesPerst: {host.power: "on"}
+    ports: {host.cable.DPU1: 1}
+  dpu:
+    platform: bluefield-3
+    identity: card
+    powered: {arm.boot-progress: OSRunning}
+    load: q:card.draw
+    ports: {pf0: 1}
+    perst: host-slot.perst
+feeds:
+  feed-1: {at: r1}
+buses:
+  slot-1: {at: r1, from: [server-1]}
+enclosures:
+  server-1: {kind: server, at: r1/1, feeds: {from: [feed-1]}, vm: vm-server-1.yaml}
+  dpu-1:
+    kind: dpu
+    in: server-1
+    part: dpu1
+    feeds: {from: [slot-1]}
+    attach: 172.30.0.11:8080
+    bmc: {redfish: "172.30.0.11:10001"}
+links:
+  - {a: server-1/host.cable.DPU1, b: dpu-1/pf0}

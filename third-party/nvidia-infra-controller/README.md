@@ -64,22 +64,16 @@ In NIC mode the Arm cores have power and boot nothing. The same with `DpuMode` g
 
 ### Install an image
 
-An image is known by its digest, and [images.yaml](../../roost/platforms/bluefield-3/images.yaml) names two that we made up. Each
-is one line of text, `example bundle 1` or `example firmware 2`. A `bf.cfg` may follow it, and has no effect. Any web server that
-the BMC can reach will do, such as this one, which shares the network of the machine's container:
+An image is known by its digest, and [images.yaml](../../roost/platforms/bluefield-3/images.yaml) names three that we made up.
+Each is one line of text, such as `example bundle 1`. A `bf.cfg` may follow it, and has no effect. Any web server that the BMC can
+reach will do, such as this one, which shares the network of the machine's container. The `PATCH` gives the BMC the rshim, over
+which an image goes to a real card:
 
 ```
 $ docker run -d --name belfry-images --network container:belfry-machine-1 busybox:1.37.0 \
     sh -c 'echo example bundle 1 > /tmp/bundle.bfb; exec httpd -f -p 127.0.0.1:8000 -h /tmp'
 $ image='{"TransferProtocol": "HTTP", "ImageURI": "127.0.0.1:8000/bundle.bfb",
     "Targets": ["redfish/v1/UpdateService/FirmwareInventory/DPU_OS"]}'
-$ bmc $R/UpdateService/Actions/UpdateService.SimpleUpdate --json "$image" | jq -c .error.code
-"Base.1.15.0.ResourceNotFound"
-```
-
-The BMC has no rshim yet, over which the image goes to the card. Give it that, and ask again:
-
-```
 $ bmc -X PATCH $R/Managers/Bluefield_BMC/Oem/Nvidia --json '{"BmcRShim": {"BmcRShimEnabled": true}}'
 $ bmc $R/UpdateService/Actions/UpdateService.SimpleUpdate --json "$image" | jq -c .TaskState
 "Running"
@@ -134,7 +128,12 @@ write does, the card follows it. That is a later release than the one that was r
   signature.
 - **What moves:** the power, the boot progress, the mode, the switches, Secure Boot, the event log of restarts, and the versions
   of what an image installs. All other values stay as they were read. The sensors do too, unless you hold one with `act`.
-- **What is refused though a card takes it:** an image of the BMC's own firmware, SCP, and a reset of the BMC to its defaults.
+- **An image is taken without the rshim too.** By the manual the BMC refuses an image for the card, with 404, while it does not
+  have the rshim or the host has it. Here it does not look, as roost can ask that of all updates or of none, and one of the BMC's
+  own firmware does not need the rshim.
+- **The BMC's own firmware** is taken at the `HttpPushUri`: `example BMC 1` is an image of it, in use after the BMC's next start.
+  A `SimpleUpdate` that names it as the target is refused.
+- **What is refused though a card takes it:** SCP, and a reset of the BMC to its defaults.
 
 Run on 2026-12-25 with tyto v0.9.0 and v0.10.0. The install of an image was run again on 2026-12-26 with tyto v0.12.0, by nerdctl
 in the place of docker. NVIDIA has no part in belfry.

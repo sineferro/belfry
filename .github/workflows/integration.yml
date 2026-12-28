@@ -52,6 +52,7 @@ jobs:
       "labs/hardware": "parliament, tyto",
       "labs/gpu": "parliament, tyto, owlet",
       "labs/ethernet": "parliament, tyto, cuckoo",
+      "labs/bluefield": "parliament, tyto, cuckoo",
       "labs/mpi": "parliament, tyto, cuckoo, flightpath",
       "labs/tinkerbell": "parliament, tyto, owlet",
       "labs/warewulf": "parliament, tyto by IPMI",

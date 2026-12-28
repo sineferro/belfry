@@ -84,6 +84,7 @@ Pick how much of the machine you want to be real. The further down, the more rea
 | **A modeled rack** of 72 GPUs with its NVLink and power | [nvl72](labs/nvl72): pull a cable cartridge, cut a feed | Seconds |
 | **Linux boots, and has GPUs** to look at | [gpu](labs/gpu): log in to a server with eight of them, and overheat one | 1 minute |
 | **Linux boots**, with a real driver on simulated network cards | [ethernet](labs/ethernet): break the network under a bond. [mpi](labs/mpi): pull InfiniBand cables under an Open MPI job | 2 minutes |
+| **Linux boots, and a card in the server has a computer of its own** | [bluefield](labs/bluefield): log in to a server, from there to its BlueField card, and push a new system to it | 2 minutes |
 | **A real tool installs the machines** over their BMCs and the network | [warewulf](labs/warewulf), [tinkerbell](labs/tinkerbell), [ironic](labs/ironic), [maas](labs/maas), [infra-controller](labs/infra-controller) | 3 to 26 minutes |
 
 The times are without the first download. For example the rack, with one of its four NVLink cartridges pulled:
@@ -108,6 +109,7 @@ Or Tinkerbell, after it has installed a server with two GPUs, and [they break](l
 | [hardware](labs/hardware) | A server gets another MAC address, another BMC and another network card, and you ask what is not as it was at first | 20 seconds |
 | [gpu](labs/gpu) | You log in to a server and see eight GPUs. One gets hot, one loses an NVLink, one is pulled out | 1 to 2 minutes |
 | [ethernet](labs/ethernet) | Bonded traffic goes on while a cable is out or a switch has no power, and LLDP finds swapped cables | 3 minutes |
+| [bluefield](labs/bluefield) | You push a new system to a simulated BlueField-3 with `bfb-install`, from the server that it is in, and cut a push off | 19 minutes |
 | [mpi](labs/mpi) | An Open MPI job runs over simulated InfiniBand while cables are pulled | 2 to 4 minutes |
 | [warewulf](labs/warewulf) | Warewulf starts two machines that run from memory, and gives them a new system by a restart | 2 to 4 minutes |
 | [tinkerbell](labs/tinkerbell) | Tinkerbell installs two GPU servers from Kubernetes, and a program inside sees their GPUs break | 3 minutes |
@@ -117,8 +119,7 @@ Or Tinkerbell, after it has installed a server with two GPUs, and [they break](l
 
 Each lab's page says what it needs, how it works, and what the tool did. [The page of all labs](labs) has their memory and disk.
 
-There is no lab yet for a BlueField card that gets a new system from its server. [The file that such a server pushes](bfb) is here
-already, made of open parts.
+[The file that the server pushes](bfb) to the card in `bluefield` is made here, of open parts.
 
 ## Run a lab
 

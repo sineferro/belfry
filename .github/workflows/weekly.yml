@@ -1,6 +1,7 @@
 name: weekly
-# What is too long for each pull request: the labs with what each tool does when hardware fails, and maas. Also for what has no
-# version to follow, as the packages that the machines install. GitHub starts it on the main branch only
+# What is too long for each pull request: the labs with what each tool does when hardware fails, maas, and our BFB. Also for what
+# has no version to follow, as the packages that the machines install, and for what may go away where it is fetched from. GitHub
+# starts it on the main branch only
 on:
   schedule:
     - cron: '17 3 * * 1'
@@ -13,3 +14,17 @@ jobs:
     with:
       run: '["labs/mpi", "labs/tinkerbell", "labs/warewulf", "labs/ironic", "labs/maas"]'
       faults: true
+  bfb:
+    name: the BFB is built, and a machine for arm64 installs itself from it
+    runs-on: ubuntu-26.04
+    # the machine runs in software
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-efi-aarch64
+      - run: bfb/build.sh
+      - run: bfb/test-machine.sh
+        env:
+          FIRMWARE: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
+      - if: failure()
+        run: tail -n 100 local/bfb-machine.*/*.console local/bfb-machine.*/*.log local/bfb-machine.*/*.qemu

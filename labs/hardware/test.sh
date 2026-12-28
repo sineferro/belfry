@@ -136,12 +136,14 @@ look() { # look PATH [CURL OPTION...]: parliament's API by the token that may on
   curl -sSk -m 30 -w '\n%{http_code}\n' -H "Authorization: Bearer $(secret read-tokens)" "https://$ADDRESS:7443/v0/$1" "${@:2}"
 }
 reader() {
-  local numbers to='"enclosures": ["server-1"], "body"'
+  local numbers asked to='"enclosures": ["server-1"], "body"'
   [[ $(look status) == *'"server-1"'*200 ]]
   numbers=$(look 'operator/machine-identity-read?enclosure=server-1')
   [[ $numbers == *"$(bmc 1 Chassis/1/NetworkAdapters/NIC1 | jq -r .SerialNumber)"*200 ]]
   [[ $(look operator/machine-identity -d "{$to: {\"parts\": {\"nic1\": {\"serial\": \"EXAMPLE-NIC-0002\"}}}}") == \
     *'"read-only"'*403 ]]
+  asked=$(API_TOKEN=read-tokens "$LAB_DIR/numbers" --json)
+  [[ $asked == "$("$LAB_DIR/numbers" --json)" ]]
   [[ $(look operator/machine-replace -d "{$to: {\"component\": \"bmc\"}}") == *'"read-only"'*403 ]]
   [[ $(look 'operator/machine-identity-read?enclosure=server-1') == "$numbers" ]] # the serial of the BMC is there too
 }

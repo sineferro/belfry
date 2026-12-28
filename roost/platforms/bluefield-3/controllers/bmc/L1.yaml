@@ -65,9 +65,6 @@ capabilities:
         Update.1.0.TransferFailed:
           {message: "Transfer of image '%1' to '%2' failed.", messageArgs: [image, /dev/rshim0/boot]}
     phases: {transfer: {messages: [Update.1.0.TransferringToComponent]}}
-    requires:
-      - {that: "mirror(card.bmc-rshim.active) == true", refusal: no-rshim}
-      - {that: "mirror(card.host-rshim.active) != Enabled", refusal: no-rshim}
     # DPU_OS, the one target that the manual names for a BFB, stands for all that a BFB installs
     targets: not-a-target
     targetFirmware:
@@ -77,7 +74,6 @@ capabilities:
     tooLarge: too-large
     mismatch: no-image
     refusals:
-      no-rshim: {now: {status: 404, form: redfish, messageId: ResourceNotFound, messageArgs: [Target, /dev/rshim0/boot]}}
       not-a-target:
         now: {status: 400, form: redfish, messageId: ActionParameterNotSupported,
           messageArgs: [Targets, UpdateService.SimpleUpdate]}
@@ -88,6 +84,12 @@ stated:
   - {at: "/redfish/v1/Systems/Bluefield#/SerialNumber", source: "q:card.serial"}
   - {at: "/redfish/v1/Chassis/Card1#/SerialNumber", source: "q:card.serial"}
   - {at: "/redfish/v1/Chassis/Bluefield_BMC#/SerialNumber", source: "q:card.serial"}
+  - source: "q:card.mac.P1"
+    at:
+      "/redfish/v1/Chassis/Bluefield_BMC/NetworkAdapters/NvidiaNetworkAdapter/NetworkDeviceFunctions/eth0f0#/Ethernet/MACAddress"
+  - source: "q:card.mac.P1"
+    at:
+      "/redfish/v1/Chassis/Card1/NetworkAdapters/NvidiaNetworkAdapter/NetworkDeviceFunctions/eth0f0#/Ethernet/MACAddress"
   - {at: "/redfish/v1/Managers/Bluefield_BMC#/FirmwareVersion", source: bmc.image.active}
   - {at: "/redfish/v1/Systems/Bluefield#/PowerState", source: arm.power, words: {"off": Paused}}
   - {at: "/redfish/v1/Systems/Bluefield#/Status/State", source: arm.power, words: {"on": Enabled, "off": StandbyOffline},

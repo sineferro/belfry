@@ -1,0 +1,19 @@
+# The card's own computer, for tyto: an Arm machine in software, on any computer. Its port, its console, its log and its network
+# with the server are sockets of cuckoo's, from which it also takes the orders to wait, or to start what the server pushed
+qemu: /opt/qemu/bin/qemu-system-aarch64
+architecture: aarch64
+directory: /data/vm
+memory: 2048
+processors: 4
+disk: 5120
+# the network of the container, as a management port has it
+network: {}
+slots:
+  1: {vfio-user: /cards/bf3.port}
+  2: {vfio-user: /cards/bf3.server}
+virtio-console: /cards/bf3.console
+virtio-ports:
+  - {name: log, socket: /cards/bf3.log}
+orders: /cards/control
+unlisted-cards:
+  - {mac: "02:00:00:00:a2:f0", socket: /cards/bf3.net-peer, peer: /cards/bf3.net}

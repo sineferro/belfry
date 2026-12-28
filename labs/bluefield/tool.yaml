@@ -1,0 +1,90 @@
+# Of 172.30.0.0/24: .5 has the files for the server and the card, .6 answers their DNS, .10 is the lab, with the server and its
+# BMC, and .11 the card's BMC with the card's own computer. The card itself, cuckoo, is on no network: both computers have it by
+# the sockets in the volume `cards`
+x-serial: &serial EXAMPLE-DPU-0001 # of the card, for its firmware and for both BMCs
+# Of its port. It is the one that the server is given for it, drawn from the names of the site and from the address that the roost
+# has there. With any other the server would find another card at its first start, and the card's computer would start again
+x-mac: &mac "02:00:00:0c:f9:60"
+
+services:
+  # not on the network `machines`, as its machine has one inside the container
+  lab:
+    networks: !override {lab: {ipv4_address: 172.30.0.10}}
+    environment: {NAMESERVER: "${NAMESERVER:-172.30.0.6}"}
+    volumes: ["../../../roost:/opt/roost:ro", "cards:/cards", "guest:/guest:ro"]
+    depends_on: {disk: {condition: service_completed_successfully}, dpu: {condition: service_healthy},
+      files: {condition: service_started}}
+
+  # the BlueField's BMC, simulated, and its computer
+  dpu:
+    image: ${PARLIAMENT}
+    command: [/card/start.sh]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    read_only: true
+    tmpfs: [/tmp]
+    environment: {SERIAL: *serial, MAC: *mac}
+    # each frame is a datagram, of which Linux lets 10 wait in a new container
+    sysctls: &queue {net.unix.max_dgram_qlen: "512"}
+    volumes: ["../card:/card:ro", "../../../roost:/opt/roost:ro", "secrets:/run/secrets:ro", "cards:/cards", "files:/files:ro",
+      "dpu:/data"]
+    networks: {lab: {ipv4_address: 172.30.0.11}}
+    depends_on: {secrets: {condition: service_completed_successfully}, make: {condition: service_completed_successfully},
+      cards: {condition: service_completed_successfully}}
+    healthcheck:
+      test: [CMD, curl, -sSfk, -o, /dev/null, "https://172.30.0.11:10001/redfish/v1/"]
+      interval: 2s
+      retries: 60
+    stop_grace_period: 30s
+
+  # the BlueField itself. Nothing is at the other end of its cable
+  card:
+    image: ${CUCKOO}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    network_mode: none
+    sysctls: *queue
+    volumes: ["cards:/cards", "../card/card.yaml:/card.yaml:ro"]
+    command: [serve, --card, /card.yaml, --flash, /cards/flash, --socket, /cards/bf3, --listen, "unix:/cards/control",
+      --serial-number, *serial, --mac, *mac, --guid, "02:00:00:03:00:0c:f9:60"]
+
+  # a computer looks for its card when it is switched on. cuckoo's image has no program that could tell whether that is there
+  cards:
+    image: ${PARLIAMENT}
+    command: [timeout, "60", sh, -c,
+      "until [ -S /cards/bf3 ] && [ -S /cards/bf3.rshim ] && [ -S /cards/control ]; do sleep 0.1; done"]
+    network_mode: none
+    volumes: ["cards:/cards"]
+    depends_on: [card]
+
+  # makes the BFB. The image is that of bfb/versions.env
+  make:
+    image: debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+    command: [/card/fetch.sh]
+    volumes: ["files:/out", "../card:/card:ro", "../../../bfb:/recipe:ro"]
+    networks: [lab]
+
+  files:
+    image: nginx:1.29.5@sha256:0236ee02dcbce00b9bd83e0f5fbc51069e7e1161bd59d99885b3ae1734f3392e
+    volumes: ["files:/usr/share/nginx/html:ro"]
+    networks: {lab: {ipv4_address: 172.30.0.5}}
+    depends_on: {make: {condition: service_completed_successfully}}
+
+  # what the server asks this for goes to the DNS server that your computer asks. NAMESERVER names another
+  dns:
+    extends: {file: ../../../common/dns.yaml, service: dns}
+    networks: {lab: {ipv4_address: 172.30.0.6}}
+
+  # the disk that parliament makes the server's from: Debian's cloud image `generic`
+  disk:
+    extends: {file: ../../../common/debian.yaml, service: disk}
+    volumes: ["guest:/guest"]
+    networks: [lab]
+
+volumes:
+  cards: {}
+  dpu: {}
+  files: {}
+  guest: {}

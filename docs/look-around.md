@@ -14,7 +14,9 @@ ipmitool -I lanplus -H 172.30.0.10 -p 10001 -U admin -P example-password-1 chass
 ipmitool -I lanplus -H 172.30.0.10 -p 10001 -U admin -P example-password-1 sol activate    # the console. ~. ends it
 ```
 
-They are modeled, so there is no system on them to log in to by ssh. The same is so for a simulated DPU.
+They are modeled, so there is no system on them to log in to by ssh. The same is so for a simulated DPU, but for the one of
+[the lab bluefield](../labs/bluefield). That runs Linux, which one reaches from the server: `./ssh 1 -t ssh card`. Its BMC is at
+port 10001 of `172.30.0.11`.
 
 ## The machines
 

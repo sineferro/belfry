@@ -185,8 +185,13 @@ $ look operator/machine-replace -d '{"enclosures": ["server-1"], "body": {"compo
 {"reason":"read-only"}
 ```
 
-The same call with `./api`, which has the token that may do everything, puts another BMC in. `./numbers` needs that
-token too: for one that may only read, parliament hands no GraphQL on to a server.
+The same call with `./api`, which has the token that may do everything, puts another BMC in. A question in GraphQL changes
+nothing, so the token that may only read is enough for `./numbers`:
+
+```
+$ API_TOKEN=read-tokens ./numbers
+all is as it was at first
+```
 
 `./test.sh` does all six and checks them. `docker compose down -v` ends the lab.
 
@@ -220,9 +225,9 @@ and says nothing about a product.
 
 ## Versions and licences
 
-Run on 2026-12-28 on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual machine with 4 processors and 4 GB, with
-builds of parliament (b0da82e) and tyto (6bb08bd) from before their next releases. **parliament v0.5.0 and its tyto v0.15.0 are
-too old for this lab**: they have neither `act baseline` nor tokens that may only read, and do not say that a BMC is out.
+Run on 2026-12-28 on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual machine with 12 processors and 14 GB,
+with builds of parliament (0aeadcb) and tyto (87f04db) from before their next releases. **parliament v0.5.0 and its tyto v0.15.0
+are too old for this lab**: they have neither `act baseline` nor tokens that may only read, and do not say that a BMC is out.
 
 | What | Version | Licence |
 |---|---|---|

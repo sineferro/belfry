@@ -11,6 +11,7 @@
 | [warewulf](warewulf) | Warewulf, from its project's package | Starts two machines from the network, which run Debian from memory, and gives both a new system by a restart | 6 GB | 5 GB |
 | [infra-controller](infra-controller) | NVIDIA Infra Controller, built from its source | Finds two servers by their BMCs, changes their login, starts its agent in them from the network, and has both ready, with a simulated ConnectX-7 in each. Gives one to a tenant with Debian on it, takes it back and wipes it. Says so when their rack loses its power | 10 GB | 21 GB |
 | [mpi](mpi) | Open MPI with UCX, and OpenSM | Runs a job between two machines over simulated InfiniBand cards, and pulls cables under it: it goes on by another switch, or ends when a card has no cable | 5 GB | 8 GB |
+| [bluefield](bluefield) | bfb-install, with the driver rshim | Logs in to a server with a simulated BlueField-3 in it, and from there to the card. Pushes a new system to the card with new firmware, cuts a push off, and pushes again | 6 GB | 8 GB |
 | [ethernet](ethernet) | lldpd, iperf3 and the bonding of Linux | Runs traffic between two machines with two simulated network cards each, at two switches. It goes on while a cable is out or a switch has no power, and LLDP finds two cables that were swapped | 3 GB | 4 GB |
 
 All of them need [an amd64 computer with Linux](../README.md#what-you-need), and all but `nvl72` and `hardware` are
@@ -33,7 +34,8 @@ cluster](https://github.com/sineferro/parliament/blob/main/docs/guides/lab.md#in
 | `networks.yaml` | Only where parliament runs a network other than the machines' Ethernet, as InfiniBand. `lab.yaml` names it. In `ethernet` it is `ethernet.yaml` |
 | `test.sh` | Has the tool do its work, and ends with 0 only when the machines are as they should be |
 | `numbers` | Only in `hardware`: what is not as it was at first |
-| `vm.yaml` | Only in `gpu`: what `common/generate.sh` adds to the settings of its virtual machine |
+| `site.yaml` | Only in `bluefield`: two machines, of which one is in a slot of the other. `lab.yaml` names it |
+| `vm.yaml` | Only in `bluefield` and `gpu`: what `common/generate.sh` adds to the settings of the virtual machine |
 | `README.md` | What it shows, how to look around in it, what it needs, and what we saw |
 | `notes.md` | What runs in it, and each trick with its reason |
 | `ssh`, `api`, `logs` | Log in to a machine, ask parliament, and save the logs |
@@ -44,8 +46,8 @@ your own, set `PARLIAMENT` to its image for `common/generate.sh` and for `docker
 
 `docker compose down -v` leaves the images. With `--rmi local` it deletes those that a lab built, too.
 
-The machines of `ethernet`, `gpu` and `mpi` install packages. What they ask of DNS goes to the server that your computer asks.
-To have them ask another: `NAMESERVER=192.0.2.53 docker compose up -d --wait`.
+The machines of `bluefield`, `ethernet`, `gpu` and `mpi` install packages. What they ask of DNS goes to the server that your
+computer asks. To have them ask another: `NAMESERVER=192.0.2.53 docker compose up -d --wait`.
 
 The machines of the labs are invented, and a lab says nothing about how a product behaves.
 
@@ -54,7 +56,7 @@ The machines of the labs are invented, and a lab says nothing about how a produc
 | Program | Labs | What a lab takes | To have it take another |
 |---|---|---|---|
 | [parliament](https://github.com/sineferro/parliament) | All | The image `ghcr.io/sineferro/parliament:v0.5.0` | `export PARLIAMENT=NAME` |
-| [cuckoo](https://github.com/sineferro/cuckoo) | `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.4.0` | `export CUCKOO=NAME` |
+| [cuckoo](https://github.com/sineferro/cuckoo) | `bluefield`, `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.4.0` | `export CUCKOO=NAME` |
 | [flightpath](https://github.com/sineferro/flightpath) | `mpi` | The image `ghcr.io/sineferro/flightpath:v0.2.0` | `export FLIGHTPATH=NAME` |
 | [owlet](https://github.com/sineferro/owlet) | `gpu`, `tinkerbell` | Its packages of v0.3.0, from its release | `export OWLET_DIR=DIRECTORY`, with `owlet_*_amd64.deb` and `owlet-nvml_*_amd64.deb` |
 | [tyto](https://github.com/sineferro/tyto) | All | The one in parliament's image | `common/own-tyto.sh NAME-OF-ITS-IMAGE && export PARLIAMENT=belfry-parliament` |

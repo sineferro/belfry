@@ -1,0 +1,9 @@
+# the card's own computer, by the network that the driver rshim makes. A new system has a new host key
+Host card
+  HostName 192.168.100.2
+  User debian
+  IdentityFile /root/.ssh/card
+  StrictHostKeyChecking no
+  UserKnownHostsFile /dev/null
+  LogLevel ERROR
+  ConnectTimeout 5

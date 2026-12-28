@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 listed=$(git ls-files --cached --others --exclude-standard)
 mapfile -t files < <(grep -v -e '\.svg$' -e '^LICENSE$' -e '^labs/[^/]*/parliament/' <<< "$listed")
 mapfile -t scripts < <(printf '%s\n' "${files[@]}" | grep -e '\.sh$' -e '^common/act$' -e '^labs/nvl72/rack$' \
-  -e '^labs/hardware/numbers$' -e '^labs/gpu/machine/nvidia-smi$')
+  -e '^labs/hardware/numbers$' -e '^labs/gpu/machine/nvidia-smi$' -e '^labs/bluefield/machine/setup$')
 shellcheck -x -P SCRIPTDIR "${scripts[@]}"
 bad=0
 if LC_ALL=C grep -nP '[^\x00-\x7F]' "${files[@]}"; then echo "not plain ASCII" >&2; bad=1; fi

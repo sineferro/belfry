@@ -30,10 +30,11 @@ bmc() { # bmc N PATH [CURL OPTION...]: Redfish of machine N's BMC
   local n=$1 at=$2; shift 2
   curl -sSfk -m 30 -u "$BMC_USER:$BMC_PASSWORD" "https://$ADDRESS:$((10000 + n))/redfish/v1/$at" "$@"
 }
-api() { # api PATH [CURL OPTION...]: parliament's API, by which a test makes faults
+api() { # api PATH [CURL OPTION...]: parliament's API, by which a test makes faults. API_TOKEN names another secret with a token
   # shellcheck disable=SC2016 # it is the container that expands it
-  compose exec -T -u 1000 lab sh -c 'at=$1; shift
-    exec curl -sSfk -H "Authorization: Bearer $(cat /run/secrets/token)" "https://127.0.0.1:7443/v0/$at" "$@"' sh "$@"
+  compose exec -T -u 1000 lab sh -c 'as=$1 at=$2; shift 2
+    exec curl -sSfk -H "Authorization: Bearer $(cat "/run/secrets/$as")" "https://127.0.0.1:7443/v0/$at" "$@"' \
+    sh "${API_TOKEN:-token}" "$@"
 }
 inventory() { compose exec -T -u 1000 lab cat /data/run/inventory; } # names, logins and MACs, as JSON
 guest() { # guest N COMMAND: in machine N as root, tried until it has started, and all of it ends after GUEST_TIMEOUT seconds

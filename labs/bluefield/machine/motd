@@ -1,0 +1,10 @@
+
+A server with a simulated BlueField-3 in its slot.
+
+  lspci -d 15b3:                        the card, as the server has it
+  cat /dev/rshim0/misc                  the card by the driver rshim
+  ssh card                              the card's own computer
+  screen /dev/rshim0/console            its console: debian, example-password-1. Ctrl-A, k and y end it
+
+  bfb-install --bfb belfry.bfb --config bf.cfg --rshim rshim0      a new system for it, in 5 to 8 minutes
+

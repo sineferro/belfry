@@ -1,6 +1,6 @@
-# An update is refused while the BMC does not have the rshim, and one to the BMC's own firmware always. An image that has
-# arrived, here by an act at the machine since a run serves no file, installs the card's OS and firmware; the NIC's waits for a
-# power cycle. One cut by a power cycle leaves no OS to boot until the next image. The versions are made up.
+# A SimpleUpdate of the BMC's own firmware is refused. An image that has arrived, here by an act at the machine since a run serves
+# no file, installs the card's OS and firmware; the NIC's waits for a power cycle. One cut by a power cycle leaves no OS to boot
+# until the next image. The versions are made up.
 apiVersion: roost/v1
 kind: Scenario
 needs: [choices, firmware-update, reset]
@@ -10,12 +10,6 @@ steps:
   - session:
       login: admin
       requests:
-        - method: POST
-          path: /redfish/v1/UpdateService/Actions/UpdateService.SimpleUpdate
-          body: {TransferProtocol: HTTP, ImageURI: 192.0.2.1//images/new.bfb,
-            Targets: [redfish/v1/UpdateService/FirmwareInventory/DPU_OS]}
-          expect: {status: 404, at: {/error/code: Base.1.15.0.ResourceNotFound,
-            /error/@Message.ExtendedInfo/0/MessageArgs/1: /dev/rshim0/boot}}
         - {method: PATCH, path: "{manager}/Oem/Nvidia", body: {BmcRShim: {BmcRShimEnabled: true}}, expect: {outcome: ok}}
         - {method: GET, path: "{manager}/Oem/Nvidia", expect: {at: {/BmcRShim/BmcRShimEnabled: true}}}
         - method: POST

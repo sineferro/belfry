@@ -7,6 +7,11 @@ cd /secrets
 echo admin:example-password-1:Administrator > accounts
 openssl rand -hex 24 > token
 openssl rand -hex 24 > read-tokens
+# where a machine of the site runs in a container of its own: the token by which parliament asks it, and its BMC's login
+if grep -qs '^ *attach:' /lab/site.yaml; then
+  openssl rand -hex 24 > node-token
+  printf '"*": {token: %s, user: admin, password: example-password-1}\n' "$(< node-token)" > attach-tokens
+fi
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 365 -subj /CN=lab -addext subjectAltName=DNS:lab \
   -keyout tls.key -out tls.crt 2> /dev/null
 # parliament's image has no ssh-keygen. This form of a key is one that every ssh reads, and the public half is, by RFC 5656, the
