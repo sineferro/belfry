@@ -8,6 +8,6 @@ services:
   parliament:
     image: ${PARLIAMENT:-ghcr.io/sineferro/parliament:v0.4.0}
   cuckoo:
-    image: ${CUCKOO:-ghcr.io/sineferro/cuckoo:v0.3.0}
+    image: ${CUCKOO:-ghcr.io/sineferro/cuckoo:v0.4.0}
   flightpath:
     image: ${FLIGHTPATH:-ghcr.io/sineferro/flightpath:v0.2.0}
