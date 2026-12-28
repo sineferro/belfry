@@ -51,8 +51,8 @@ The machines of the labs are invented, and a lab says nothing about how a produc
 
 | Program | Labs | What a lab takes | To have it take another |
 |---|---|---|---|
-| [parliament](https://github.com/sineferro/parliament) | All | The image `ghcr.io/sineferro/parliament:v0.4.0` | `export PARLIAMENT=NAME` |
-| [cuckoo](https://github.com/sineferro/cuckoo) | `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.3.0` | `export CUCKOO=NAME` |
+| [parliament](https://github.com/sineferro/parliament) | All | The image `ghcr.io/sineferro/parliament:v0.5.0` | `export PARLIAMENT=NAME` |
+| [cuckoo](https://github.com/sineferro/cuckoo) | `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.4.0` | `export CUCKOO=NAME` |
 | [flightpath](https://github.com/sineferro/flightpath) | `mpi` | The image `ghcr.io/sineferro/flightpath:v0.2.0` | `export FLIGHTPATH=NAME` |
 | [owlet](https://github.com/sineferro/owlet) | `gpu`, `tinkerbell` | Its packages of v0.3.0, from its release | `export OWLET_DIR=DIRECTORY`, with `owlet_*_amd64.deb` and `owlet-nvml_*_amd64.deb` |
 | [tyto](https://github.com/sineferro/tyto) | All | The one in parliament's image | `common/own-tyto.sh NAME-OF-ITS-IMAGE && export PARLIAMENT=belfry-parliament` |
@@ -66,12 +66,13 @@ A lab reuses these images, and those that a tool's own project publishes. It bui
 
 | Project | Version |
 |---|---|
-| tyto | v0.14.0 |
+| tyto | v0.15.0 |
 | roost | v0.8.0 |
-| parliament | v0.4.0 |
+| parliament | v0.5.0 |
 | qemu-build, in parliament's image | 11.2.0-sineferro-3 |
 | flightpath | v0.2.0 |
-| cuckoo, owlet | v0.3.0 |
+| cuckoo | v0.4.0 |
+| owlet | v0.3.0 |
 
 Each lab's page has the day of its last run, and says where a part of it was last run with an older tyto.
 
