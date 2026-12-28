@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# ./numbers in this directory: the serial numbers and addresses of the server that are not as they were at first, asked in
+# GraphQL. --json gives the answer as it is
+set -euo pipefail
+LAB_DIR=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=../../common/lib.sh
+. "$LAB_DIR/../../common/lib.sh"
+query='{ machine { baselineFrozen numbers(changed: true) { name baseline value replaced
+  owner { ... on Component { part: component } ... on Controller { part: controller } ... on Computer { part: computer } } } } }'
+answer=$(api operator/graphql -d "$(jq -n --arg query "$query" '{enclosures: ["server-1"], body: {query: $query}}')" |
+  jq -e '.enclosures["server-1"].answer.data.machine')
+if [[ ${1:-} == --json ]]; then jq . <<< "$answer"; exit; fi
+jq -r 'def pad($n): . + " " * ([$n - length, 0] | max);
+  if .numbers == [] then "all is as it was at first" else
+    (["part", "number", "at first", "now", ""], (.numbers[] | [.owner.part // "server", .name, .baseline, .value,
+      if .replaced then "another part" else "changed" end])
+    | "\(.[0] | pad(8))\(.[1] | pad(13))\(.[2] | pad(20))\(.[3] | pad(20))\(.[4])" | sub(" +$"; "")) end' <<< "$answer"

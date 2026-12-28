@@ -1,0 +1,32 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+# The lab lab: the 1 enclosures of site.yaml, 0 of them with a virtual machine.
+# secrets/ beside this directory is the user's to fill. The n-th BMC by name is at port 10000 + n of `lab`
+# 10001 server-1
+name: lab
+
+services:
+  lab:
+    image: ghcr.io/sineferro/parliament:v0.5.0
+    command: [lab-serve]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes: ["./config:/etc/lab:ro", "data:/data"]
+    secrets: [accounts, token, tls.crt, tls.key]
+    networks: [lab]
+    stop_grace_period: 30s
+
+networks:
+  # nerdctl leaves `internal` out with a warning. The machines are held by the lab all the same, and other containers are not
+  lab: {internal: true}
+
+secrets:
+  accounts: {file: ../secrets/accounts}
+  token: {file: ../secrets/token}
+  tls.crt: {file: ../secrets/tls.crt}
+  tls.key: {file: ../secrets/tls.key}
+
+volumes:
+  data: {}

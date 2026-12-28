@@ -1,0 +1,11 @@
+# One rack with one server, which is on from the start, as its roost has it
+apiVersion: parliament/v0
+kind: Site
+places:
+  r1: {kind: rack}
+kinds:
+  server: {platform: bench-server, powered: {host.power: "on"}}
+feeds:
+  feed-1: {at: r1}
+enclosures:
+  server-1: {kind: server, at: r1/1, feeds: {from: [feed-1]}}

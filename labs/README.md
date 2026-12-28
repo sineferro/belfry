@@ -3,6 +3,7 @@
 | Lab | Tool | What it does | Free memory | Free disk |
 |---|---|---|---|---|
 | [nvl72](nvl72) | None: bring your own | Runs a modeled rack in the shape of an NVL72, with 72 GPUs, 1296 NVLinks and two power feeds, and takes parts of it away | 2 GB | 1 GB |
+| [hardware](hardware) | ipmitool and curl | Changes the hardware of one modeled server: a MAC address, the BMC, a network card. Shows what Redfish, IPMI and GraphQL say of it | 1 GB | 2 GB |
 | [gpu](gpu) | gpustat and nvtop | Boots Linux on a server in the shape of an HGX H100, with eight simulated GPUs to look at from inside, and breaks them | 3 GB | 4 GB |
 | [ironic](ironic) | OpenStack Ironic, from Metal3's image | Enrols, inspects, cleans and installs two machines, one by virtual media and one by the network, raises a BIOS, and takes one machine back | 12 GB | 12 GB |
 | [tinkerbell](tinkerbell) | Tinkerbell, by its Helm chart on k3s | Installs two machines with simulated GPUs by the network, breaks GPUs that a program inside sees, and finishes a machine after its rack lost its power and after its cable was out | 10 GB | 10 GB |
@@ -12,8 +13,8 @@
 | [mpi](mpi) | Open MPI with UCX, and OpenSM | Runs a job between two machines over simulated InfiniBand cards, and pulls cables under it: it goes on by another switch, or ends when a card has no cable | 5 GB | 8 GB |
 | [ethernet](ethernet) | lldpd, iperf3 and the bonding of Linux | Runs traffic between two machines with two simulated network cards each, at two switches. It goes on while a cable is out or a switch has no power, and LLDP finds two cables that were swapped | 3 GB | 4 GB |
 
-All of them need [an amd64 computer with Linux](../README.md#what-you-need), and all but `nvl72` are [slower without
-KVM](../README.md#without-kvm). The figures are from each lab's page, and
+All of them need [an amd64 computer with Linux](../README.md#what-you-need), and all but `nvl72` and `hardware` are
+[slower without KVM](../README.md#without-kvm). The figures are from each lab's page, and
 many of the pages say how much was in use in our run. Run one lab at a time.
 
 A lab runs by compose on one computer. parliament can also write a lab [for a
@@ -31,6 +32,7 @@ cluster](https://github.com/sineferro/parliament/blob/main/docs/guides/lab.md#in
 | `lab.yaml` | The simulated machines, stated once |
 | `networks.yaml` | Only where parliament runs a network other than the machines' Ethernet, as InfiniBand. `lab.yaml` names it. In `ethernet` it is `ethernet.yaml` |
 | `test.sh` | Has the tool do its work, and ends with 0 only when the machines are as they should be |
+| `numbers` | Only in `hardware`: what is not as it was at first |
 | `vm.yaml` | Only in `gpu`: what `common/generate.sh` adds to the settings of its virtual machine |
 | `README.md` | What it shows, how to look around in it, what it needs, and what we saw |
 | `notes.md` | What runs in it, and each trick with its reason |

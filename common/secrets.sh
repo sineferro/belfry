@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# In the container `secrets` of each lab, once for each new volume: the logins, the token of parliament's API, its certificate,
-# and the key by which you and the tests log in to the machines
+# In the container `secrets` of each lab, once for each new volume: the logins, the token of parliament's API and one that may
+# only read there, its certificate, and the key by which you and the tests log in to the machines
 set -euo pipefail
 cd /secrets
 [[ ! -e made ]] || exit 0
 echo admin:example-password-1:Administrator > accounts
 openssl rand -hex 24 > token
+openssl rand -hex 24 > read-tokens
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 365 -subj /CN=lab -addext subjectAltName=DNS:lab \
   -keyout tls.key -out tls.crt 2> /dev/null
 # parliament's image has no ssh-keygen. This form of a key is one that every ssh reads, and the public half is, by RFC 5656, the

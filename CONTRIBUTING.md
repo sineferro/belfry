@@ -57,9 +57,9 @@ examples/server-with-dpu/test.sh  # a server and its DPU, if you have parliament
 cd labs/NAME && docker compose up -d --wait && ./test.sh && docker compose down -v  # the lab that you changed
 ```
 
-CI runs the first three and the labs `nvl72`, `ethernet`, `mpi`, `tinkerbell`, `warewulf` and `ironic`, and once a week `maas`
-and what the tools do when hardware fails. Nothing runs `infra-controller` by itself. So say in the pull request which you ran,
-and with which versions.
+CI runs the first three and the labs `nvl72`, `hardware`, `gpu`, `ethernet`, `mpi`, `tinkerbell`, `warewulf` and `ironic`, and
+once a week `maas` and what the tools do when hardware fails. Nothing runs `infra-controller` by itself. So say in the pull
+request which you ran, and with which versions.
 
 Scripts pass `shellcheck` and wait for something to happen, never for a fixed time. Text is plain ASCII, with lines of at most 130
 columns.
