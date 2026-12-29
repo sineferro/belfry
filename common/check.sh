@@ -22,6 +22,11 @@ if command -v docker > /dev/null; then
 else echo "the compose files are not checked: no docker"; fi
 bfb/test.sh
 common/versions.sh
+# the lab bluefield builds the BFB in the image of bfb/build.sh. compose cannot read the name of it there
+image=$(sed -n 's/^DEBIAN=.*@//p' bfb/versions.env)
+if ! grep -q "image: debian:.*@$image\$" labs/bluefield/tool.yaml; then
+  echo "labs/bluefield/tool.yaml: make has another image than bfb/versions.env" >&2; bad=1
+fi
 # parliament's half is what parliament writes today. Its image is large, so only where it is already, or in CI
 . common/versions-or-own.sh
 if [[ -n ${CI:-} ]] || docker image inspect "$PARLIAMENT" > /dev/null 2>&1; then

@@ -54,13 +54,14 @@ make check                  # the scripts, the compose files, the text, and the 
 examples/server/test.sh     # one machine, by its page
 examples/capture/test.sh    # a machine made from a capture of that one
 examples/server-with-dpu/test.sh  # a server and its DPU, if you have parliament and tyto. make check runs it too
-bfb/test-machine.sh         # the BFB that bfb/build.sh made, with QEMU for arm64. make check tests its installer alone
+bfb/build.sh && bfb/test-machine.sh  # our BFB, with QEMU for arm64. make check tests its installer alone, and by bash
 cd labs/NAME && docker compose up -d --wait && ./test.sh && docker compose down -v  # the lab that you changed
 ```
 
 CI runs the first three and the labs `nvl72`, `hardware`, `gpu`, `ethernet`, `mpi`, `tinkerbell`, `warewulf` and `ironic`, and
-once a week `maas` and what the tools do when hardware fails. Nothing runs `infra-controller` or `bfb/test-machine.sh` by itself.
-So say in the pull request which you ran, and with which versions.
+once a week `maas`, what the tools do when hardware fails, and `bfb/build.sh` with `bfb/test-machine.sh`. Nothing runs
+`bluefield` or `infra-controller` by itself: run them by hand. That is also so for `bluefield` after a change in `bfb/`, as
+nothing else pushes the file to a card. So say in the pull request which you ran, and with which versions.
 
 Scripts pass `shellcheck` and wait for something to happen, never for a fixed time. Text is plain ASCII, with lines of at most 130
 columns.
