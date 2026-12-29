@@ -1,5 +1,6 @@
-# Two images that do not exist, each the one line of text that the README gives: a bundle with an operating system, and one of
-# firmware alone. A configuration may follow the line, so each digest is of the first size bytes
+# Three images that do not exist, each one line of text: a bundle with an operating system, `example bundle 1`, one of firmware
+# alone, `example firmware 2`, and firmware of the BMC's own, `example BMC 1`. A configuration may follow the line, so each digest
+# is of the first size bytes
 apiVersion: roost/v1
 kind: Images
 images:
@@ -18,3 +19,7 @@ images:
       disk.atf: "example ATF 2"
       disk.uefi: "example UEFI 2"
       card.nic: "99.99.0002"
+  - sha256: 299021ee0ec583b778c1ece828de7a1df8fea7118d819e27eb855ded28b6e1f1
+    size: 14
+    sets:
+      bmc.image: "BF-99.99-1"

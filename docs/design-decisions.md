@@ -84,6 +84,20 @@ parliament and starts by the same commands.
 **KVM is recommended and not required.** The committed half of parliament asks for it, as most people have it and a lab that is
 slow for no visible reason is worse than one that says what is missing. `KVM=no common/generate.sh LAB` writes the other.
 
+## The BFB
+
+**It is made of Debian and a script of ours.** An image of NVIDIA's is not ours to pass on, and expects the devices of a real
+card. What a server does with a BFB is the same with ours: Debian's `bfb-install` pushes it as it is, with a `bf.cfg` whose names
+people know.
+
+**It is a recipe, and no file of ours to download.** So nobody has to trust a file, and Debian's packages are not passed on by
+us.
+
+**The installer is a shell script in one file.** `bf.cfg` is a shell script too, and whoever wants another step can add it.
+
+**The system is fetched, and not pushed.** The push goes at 0.6 MB/s, as each word of it is an access that leaves the virtual
+machine. The network of the card's computer is far faster.
+
 ## The container
 
 **It is the image of a released tyto, by its tag.** Nobody has to install Go for a first look, and a later release changes

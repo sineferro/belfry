@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# ./ssh N [COMMAND...] in the directory of a lab: logs in to machine N of it as root, with the key of the lab
+# ./ssh N [COMMAND...] in the directory of a lab: logs in to machine N of it as root, with the key of the lab. A COMMAND
+# that is to read the terminal has -t before it
 set -euo pipefail
 LAB_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=lib.sh
@@ -17,7 +18,9 @@ ready() {
     '! command -v cloud-init || cloud-init status --wait || true' < /dev/null > /dev/null 2>&1
 }
 wait=60 hint='If the test of this lab installs the machines, run ./test.sh first'
-if grep -q '^powered: true' "$LAB_DIR/lab.yaml"; then wait=900 hint='At its first boot it installs what the lab needs'; fi
+if grep -q '^powered: true' "$LAB_DIR/lab.yaml"; then
+  wait=900 hint='It starts, and at its first boot it also installs what the lab needs'
+fi
 told='' end=$((SECONDS + wait))
 until ready; do
   [[ -n $told ]] || echo "the machine does not answer yet. Waiting for up to $((wait / 60)) min. $hint" >&2
@@ -25,4 +28,6 @@ until ready; do
   ((SECONDS < end)) || { echo "it still does not answer" >&2; exit 1; }
   sleep 1
 done
+# ssh reads the terminal, and with it the lines that were pasted behind this one
+if [[ -t 0 && -n ${1:-} && $1 != -* ]]; then exec < /dev/null; fi
 "${to[@]}" -o LogLevel=ERROR "$@"

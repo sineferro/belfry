@@ -1,0 +1,39 @@
+# What a client writes to the BMC of the bench server holds: an account that can log in, and a tag. A network card that is taken
+# out and replaced by another has another serial number and other addresses, and the log tells of both
+apiVersion: roost/v1
+kind: Scenario
+with:
+  system: /redfish/v1/Systems/1
+  card: /redfish/v1/Chassis/1/NetworkAdapters/NIC1
+  port: /redfish/v1/Systems/1/EthernetInterfaces/P1
+  log: /redfish/v1/Managers/1/LogServices/Events/Entries
+  accounts: /redfish/v1/AccountService/Accounts
+  user: guest
+  password: example-pw-2
+require:
+  - {wait: {polls: 1, request: {method: GET, path: "{system}"}, expect: {at: {/Model: Example Bench Server}}}}
+steps:
+  - session:
+      login: admin
+      requests:
+        - {method: POST, path: "{accounts}", body: {UserName: "{user}", Password: "{password}", RoleId: Operator},
+           expect: {status: 201}}
+        - {method: PATCH, path: "{system}", body: {AssetTag: shelf 7}, expect: {outcome: ok}}
+        - {method: GET, path: "{log}", expect: {at: {/Members@odata.count: 2}}}
+        - {method: GET, path: "{port}", expect: {at: {/MACAddress: "02:00:5E:00:53:11"}}}
+  - session:
+      login: {user: "{user}", password: "{password}"}
+      requests:
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On", /AssetTag: shelf 7}}}
+        - {method: POST, path: "{accounts}", body: {UserName: other, Password: "{password}", RoleId: Operator},
+           expect: {status: 403}}
+  - operator: {act: machine-remove, body: {component: nic1}}
+  - {request: {login: admin, method: GET, path: "{card}", expect: {at: {/Status/State: Absent}}}}
+  - operator: {act: machine-replace, body: {component: nic1, serial: EXAMPLE-NIC-0002, identity: {mac.P1: "02:00:5E:00:53:21"}}}
+  - session:
+      login: admin
+      requests:
+        - {method: GET, path: "{card}", expect: {at: {/Status/State: Enabled, /SerialNumber: EXAMPLE-NIC-0002}}}
+        - {method: GET, path: "{port}", expect: {at: {/MACAddress: "02:00:5E:00:53:21"}}}
+        - {method: GET, path: "{log}", expect: {at: {/Members@odata.count: 4}}}
+        - {method: GET, path: "{system}", expect: {at: {/PowerState: "On"}}}

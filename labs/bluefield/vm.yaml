@@ -1,0 +1,5 @@
+# From vm.yaml of this lab, by common/generate.sh: the two functions that the server has of the card, the network port and rshim.
+# By `control` the card is told which one it is. It is one card, so that is at one slot
+slots:
+  1: {part: dpu1, vfio-user: /cards/bf3, control: /cards/control}
+  2: {part: dpu1, vfio-user: /cards/bf3.rshim}

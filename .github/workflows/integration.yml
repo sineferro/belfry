@@ -15,8 +15,8 @@ on:
         description: What to run, as a list in JSON
         type: string
         default: >-
-          ["examples/server", "examples/capture", "labs/nvl72", "labs/gpu", "labs/ethernet",
-          "labs/mpi", "labs/tinkerbell", "labs/warewulf", "labs/ironic"]
+          ["examples/server", "examples/capture", "labs/nvl72", "labs/hardware", "labs/gpu",
+          "labs/ethernet", "labs/mpi", "labs/tinkerbell", "labs/warewulf", "labs/ironic"]
       faults:
         description: Run the faults.sh of each lab too
         type: boolean
@@ -49,8 +49,10 @@ jobs:
       "examples/server": "tyto",
       "examples/capture": "roost, tyto",
       "labs/nvl72": "parliament, tyto, flightpath",
+      "labs/hardware": "parliament, tyto",
       "labs/gpu": "parliament, tyto, owlet",
       "labs/ethernet": "parliament, tyto, cuckoo",
+      "labs/bluefield": "parliament, tyto, cuckoo",
       "labs/mpi": "parliament, tyto, cuckoo, flightpath",
       "labs/tinkerbell": "parliament, tyto, owlet",
       "labs/warewulf": "parliament, tyto by IPMI",

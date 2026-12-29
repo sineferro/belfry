@@ -99,10 +99,13 @@ Pull `leaf-1-spine-1` or `leaf-1-spine-2` before the job, to choose its way:
 | `spine-2`, with `leaf-1-spine-1` out | 66 |
 | `spine-1`, with `leaf-1-spine-2` out | 157 |
 
-**Whether your computer kept to the limits** is what `./api networks/period '{"network": "ib"}'` says. Ask once when the job runs,
-and again some seconds later. The second answer is of the time between. With the `verdict` `kept` you can compare two runs, and
-`cables` has how full each one was. All of ours were `kept`. Only the ratio of two runs says something, and nothing of it is
-about real hardware. `git checkout -- labs/mpi` takes the limits, and every other change of yours in this lab, away again.
+**Whether your computer kept to the limits** is what `./api networks/period '{"network": "ib"}'` says. Ask once when the job
+runs, and again some seconds later. The second answer is of the time between. With the `verdict` `kept` you can compare two
+runs, and `cables` has how full each one was. All of these were `kept`. It takes processors: on 2026-12-29, with 8, two of three
+runs were `kept`, and the third missed it by little. With 6 those at 30 MB/s were `not-kept`, and `because` said for which
+processor programs had waited. The rates were nearly the same each time. Only the ratio of two runs says something, and nothing
+of it is about real hardware. `git checkout -- labs/mpi` takes the limits, and every other change of yours in this lab, away
+again.
 
 ## Look around
 
@@ -111,7 +114,7 @@ about real hardware. `git checkout -- labs/mpi` takes the limits, and every othe
 | What | Where |
 |---|---|
 | The servers | `./ssh 1` and `./ssh 2`, as root |
-| Their BMCs | `https://172.30.0.10:10001` for `server-1`, and `:10002` for `server-2`, user `admin`, password `example-password-1` |
+| Their BMCs | `https://172.30.0.10:10004` for `server-1`, and `:10005` for `server-2`, user `admin`, password `example-password-1` |
 | The InfiniBand network | `./ssh 1 ibnetdiscover -p` |
 
 ## What it needs
@@ -131,8 +134,8 @@ about real hardware. `git checkout -- labs/mpi` takes the limits, and every othe
 
 ## Versions and licences
 
-Run on 2026-12-27 with the released images, parliament v0.4.0 and its tyto v0.14.0 among them, on Ubuntu 24.04 with docker
-29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 18 GB. What is under
+Run on 2026-12-29 with the released images, parliament v0.6.0 and its tyto v0.16.0 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. What is under
 [Give the cables a speed](#give-the-cables-a-speed) was run too. With parliament v0.2.1 we ran by hand what is under
 [Pull a cable](#pull-a-cable), the test with 4 processors and 16 GB, and the job without KVM.
 

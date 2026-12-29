@@ -39,7 +39,7 @@ Some ten seconds later it is on. Now overheat a processor, and read its sensor a
 ```
 $ bmc Systems/1 | jq -c '[.PowerState, .BootProgress.LastState]'
 ["On","OSRunning"]
-$ docker compose exec machine act machine/hold '{"signal": "cpu1.temp", "value": "97"}'
+$ docker compose exec -T machine act machine/hold '{"signal": "cpu1.temp", "value": "97"}' < /dev/null
 $ bmc Chassis/1/Sensors/CPU1Temp | jq -c '[.Reading, .Thresholds.UpperCritical.Reading]'
 [97,95]
 ```
@@ -58,6 +58,7 @@ machine. To try a tool of your own, point it at `https://127.0.0.1:8443`, or for
 |---|---|---|
 | `server` | A 2U server with two processors and two disks. The one above | Invented |
 | `gpu-server` | A server with two GPUs | Invented |
+| `bench-server` | A small server to change the hardware of. It is on from the start, and its BMC has accounts, a network port and a log. [The lab hardware](labs/hardware) swaps its parts | Invented |
 | `dpu-server` | A server that shows a DPU, a network card with a computer of its own, in its slot | Invented |
 | `dgx-h100` | An NVIDIA DGX H100 with 8 GPUs | [Published by NVIDIA](third-party/nvidia-libredfish) |
 | `hgx-h100` | A Supermicro server with an HGX H100 baseboard | [Published by NVIDIA](third-party/nvidia-libredfish) |
@@ -79,9 +80,11 @@ Pick how much of the machine you want to be real. The further down, the more rea
 | What runs | Start with | You see something after |
 |---|---|---|
 | **One modeled server.** Its BMC answers, and no system runs | [The commands above](#start-a-machine) | Seconds |
+| **A modeled server whose parts change** | [hardware](labs/hardware): swap its BMC and its network card, and see what a tool sees | Seconds |
 | **A modeled rack** of 72 GPUs with its NVLink and power | [nvl72](labs/nvl72): pull a cable cartridge, cut a feed | Seconds |
 | **Linux boots, and has GPUs** to look at | [gpu](labs/gpu): log in to a server with eight of them, and overheat one | 1 minute |
 | **Linux boots**, with a real driver on simulated network cards | [ethernet](labs/ethernet): break the network under a bond. [mpi](labs/mpi): pull InfiniBand cables under an Open MPI job | 2 minutes |
+| **Linux boots, and a card in the server has a computer of its own** | [bluefield](labs/bluefield): log in to a server, from there to its BlueField card, and push a new system to it | 2 minutes |
 | **A real tool installs the machines** over their BMCs and the network | [warewulf](labs/warewulf), [tinkerbell](labs/tinkerbell), [ironic](labs/ironic), [maas](labs/maas), [infra-controller](labs/infra-controller) | 3 to 26 minutes |
 
 The times are without the first download. For example the rack, with one of its four NVLink cartridges pulled:
@@ -103,8 +106,10 @@ Or Tinkerbell, after it has installed a server with two GPUs, and [they break](l
 | Lab | What you see | Test |
 |---|---|---|
 | [nvl72](labs/nvl72) | A rack in the shape of an NVL72: 72 GPUs lose NVLinks when a cartridge, a switch or the power goes | 1 minute |
+| [hardware](labs/hardware) | A server gets another MAC address, another BMC and another network card, and you ask what is not as it was at first | 20 seconds |
 | [gpu](labs/gpu) | You log in to a server and see eight GPUs. One gets hot, one loses an NVLink, one is pulled out | 1 to 2 minutes |
 | [ethernet](labs/ethernet) | Bonded traffic goes on while a cable is out or a switch has no power, and LLDP finds swapped cables | 3 minutes |
+| [bluefield](labs/bluefield) | You push a new system to a simulated BlueField-3 with `bfb-install`, from the server that it is in, and cut a push off | 19 minutes |
 | [mpi](labs/mpi) | An Open MPI job runs over simulated InfiniBand while cables are pulled | 2 to 4 minutes |
 | [warewulf](labs/warewulf) | Warewulf starts two machines that run from memory, and gives them a new system by a restart | 2 to 4 minutes |
 | [tinkerbell](labs/tinkerbell) | Tinkerbell installs two GPU servers from Kubernetes, and a program inside sees their GPUs break | 3 minutes |
@@ -113,6 +118,8 @@ Or Tinkerbell, after it has installed a server with two GPUs, and [they break](l
 | [infra-controller](labs/infra-controller) | NVIDIA Infra Controller takes in two servers, gives one to a tenant, and takes it back | 22 to 26 minutes |
 
 Each lab's page says what it needs, how it works, and what the tool did. [The page of all labs](labs) has their memory and disk.
+
+[The file that the server pushes](bfb) to the card in `bluefield` is made here, of open parts.
 
 ## Run a lab
 
@@ -128,7 +135,7 @@ docker compose down -v        # stop all of it and delete what it made
 ```
 
 In the labs where a tool installs the machines, `./test.sh` is what has it do so. Run it first, and then `./ssh 1`. The test of
-`infra-controller` ends with empty disks, and `nvl72` has no machine to log in to.
+`infra-controller` ends with empty disks, and `nvl72` and `hardware` have no machine to log in to.
 
 Everything in a lab is there to be looked at while it runs: the machines, their BMCs, the web pages of the tools, and the APIs of
 the simulation. [Look around in a lab](docs/look-around.md) says how, and each lab's page has its own addresses and logins.
@@ -138,8 +145,8 @@ consoles of the machines. All labs have the same networks, `172.30.0.0/24` and `
 
 ### Without KVM
 
-`docker compose up` stops at `/dev/kvm: no such file or directory` where there is none. `nvl72` and a single server do not need
-it. For another lab, have its machines run in software, which works anywhere and is slower:
+`docker compose up` stops at `/dev/kvm: no such file or directory` where there is none. `nvl72`, `hardware` and a single server do
+not need it. For another lab, have its machines run in software, which works anywhere and is slower:
 
 ```
 KVM=no common/generate.sh mpi          # git checkout -- labs/mpi/parliament takes it back
@@ -170,9 +177,9 @@ inside it, the computer below has to allow nested virtualization.
 |---|---|---|
 | System | Any that runs docker with compose 2.24 or later | Linux, and compose 2.24.7 or later |
 | Processor | amd64 or arm64 | amd64 only, as the images of parliament and flightpath are |
-| KVM | No | Not for `nvl72`. Highly recommended for the others, [and not required](#without-kvm) |
+| KVM | No | Not for `nvl72` and `hardware`. Highly recommended for the others, [and not required](#without-kvm) |
 | Root | Only what docker itself needs | The same. Some containers get more rights: `NET_ADMIN`, or in `tinkerbell` `privileged` |
-| Memory | About 40 MB, and 170 MB for `dgx-h100` | 2 to 14 GB, [by lab](labs) |
+| Memory | About 40 MB, and 170 MB for `dgx-h100` | 1 to 14 GB, [by lab](labs) |
 | Disk | About 1 GB, of which 200 MB are downloaded | 1 to 21 GB, [by lab](labs) |
 | Network | The internet at the first start | The internet, in most labs at each start |
 

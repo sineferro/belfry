@@ -1,0 +1,13 @@
+# How the BMC of the bench server answers, where that is not as DMTF's own documents have it: an account that may only read has
+# no login over IPMI. That is invented
+apiVersion: roost/v1
+kind: Family
+baseline: dmtf
+roles:
+  system: /redfish/v1/Systems/1
+  chassis: /redfish/v1/Chassis/1
+  manager: /redfish/v1/Managers/1
+defaults:
+  ipmi:
+    roles:
+      ReadOnly: {value: none, from: manual}

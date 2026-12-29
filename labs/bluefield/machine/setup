@@ -1,0 +1,32 @@
+#!/bin/sh
+# Once, at the server's first boot: the driver rshim, the server's address in the network with the card, and our BFB
+set -eux
+printf 'cuse\ntun\n' > /etc/modules-load.d/rshim.conf
+modprobe -a cuse tun
+cat > /etc/systemd/network/05-tmfifo.network <<END
+[Match]
+Name=tmfifo_net0
+[Link]
+RequiredForOnline=no
+[Network]
+Address=192.168.100.1/30
+LinkLocalAddressing=no
+END
+# the port of the card, for its link alone
+cat > /etc/systemd/network/05-card.network <<END
+[Match]
+Driver=mlx5_core
+[Link]
+RequiredForOnline=no
+[Network]
+LinkLocalAddressing=no
+IPv6AcceptRA=no
+END
+networkctl reload
+systemctl enable rshim
+systemctl restart rshim
+until [ -e /dev/rshim0/misc ]; do sleep 1; done
+cd /root
+curl -fsSO http://172.30.0.5/belfry.bfb
+# whoever may log in here may log in to the new system too
+echo "SSH_KEY='$(head -n 1 .ssh/authorized_keys)'" >> bf.cfg

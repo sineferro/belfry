@@ -1,0 +1,495 @@
+# What the BMC of the bench server shows over Redfish: one resource after another, each with the values that it starts with. It is
+# a server to change the hardware of: it is on from the start, its BMC has accounts, a network port and a log, and its network
+# card has numbers of its own. Every value is invented. The MAC addresses are locally administered ones, so they are no maker's,
+# and the IP address is from a range for documents. Those that move with the machine are named in
+# platforms/bench-server/controllers/bmc/L1.yaml
+apiVersion: roost/v1
+kind: Machine
+family: bench-server
+platform: bench-server
+# How the BMC writes its answers
+styles:
+  bmc:
+    etag: {digits: 16, quoted: true}
+    contentType: application/json
+    headers:
+      - [Content-Type, "${type}"]
+      - [Content-Length, "${length}"]
+      - [ETag, "${etag}"]
+      - [Allow, "${allow}"]
+      - [OData-Version, "4.0"]
+      - [Date, "${date}"]
+resources:
+  # The start of the service, and logging in
+  - path: /redfish/v1
+    style: bmc
+    allow: GET
+    build: ServiceRoot
+    version: v1_22_0
+    body:
+      Id: RootService
+      Name: Root Service
+      Systems: {"@odata.id": /redfish/v1/Systems}
+      Chassis: {"@odata.id": /redfish/v1/Chassis}
+      Managers: {"@odata.id": /redfish/v1/Managers}
+      AccountService: {"@odata.id": /redfish/v1/AccountService}
+      SessionService: {"@odata.id": /redfish/v1/SessionService}
+      Links: {Sessions: {"@odata.id": /redfish/v1/SessionService/Sessions}}
+  - path: /redfish/v1/SessionService
+    style: bmc
+    allow: GET
+    build: SessionService
+    version: v1_2_0
+    body:
+      Name: Sessions
+      ServiceEnabled: true
+      Sessions: {"@odata.id": /redfish/v1/SessionService/Sessions}
+  - path: /redfish/v1/SessionService/Sessions
+    style: bmc
+    allow: GET, POST
+    collection:
+      type: SessionCollection
+      name: Sessions
+  # Accounts can be added, changed and deleted. The first ones are those that the machine is started with
+  - path: /redfish/v1/AccountService
+    style: bmc
+    allow: GET
+    build: AccountService
+    version: v1_19_0
+    body:
+      Name: Accounts
+      ServiceEnabled: true
+      MinPasswordLength: 8
+      MaxPasswordLength: 20
+      Accounts: {"@odata.id": /redfish/v1/AccountService/Accounts}
+      Roles: {"@odata.id": /redfish/v1/AccountService/Roles}
+  - path: /redfish/v1/AccountService/Accounts
+    style: bmc
+    allow: GET, POST
+    collection:
+      type: ManagerAccountCollection
+      name: Accounts
+      members:
+        - /redfish/v1/AccountService/Accounts/1
+  - path: /redfish/v1/AccountService/Accounts/1
+    style: bmc
+    allow: GET, PATCH, DELETE
+    build: ManagerAccount
+    version: v1_14_2
+    body:
+      Name: Account
+      UserName: example
+      RoleId: Administrator
+      Enabled: true
+      Locked: false
+  - path: /redfish/v1/AccountService/Roles
+    style: bmc
+    allow: GET
+    collection:
+      type: RoleCollection
+      name: Roles
+      members:
+        - /redfish/v1/AccountService/Roles/Administrator
+        - /redfish/v1/AccountService/Roles/Operator
+        - /redfish/v1/AccountService/Roles/ReadOnly
+  - path: /redfish/v1/AccountService/Roles/Administrator
+    style: bmc
+    allow: GET
+    build: Role
+    version: v1_3_3
+    body:
+      Name: Administrator
+      RoleId: Administrator
+      AssignedPrivileges: [Login, ConfigureManager, ConfigureUsers, ConfigureSelf, ConfigureComponents]
+  - path: /redfish/v1/AccountService/Roles/Operator
+    style: bmc
+    allow: GET
+    build: Role
+    version: v1_3_3
+    body:
+      Name: Operator
+      RoleId: Operator
+      AssignedPrivileges: [Login, ConfigureSelf, ConfigureComponents]
+  - path: /redfish/v1/AccountService/Roles/ReadOnly
+    style: bmc
+    allow: GET
+    build: Role
+    version: v1_3_3
+    body:
+      Name: ReadOnly
+      RoleId: ReadOnly
+      AssignedPrivileges: [Login, ConfigureSelf]
+  # The server. A client can write its AssetTag, which the BMC keeps
+  - path: /redfish/v1/Systems
+    style: bmc
+    allow: GET
+    collection:
+      type: ComputerSystemCollection
+      name: Systems
+      members:
+        - /redfish/v1/Systems/1
+  - path: /redfish/v1/Systems/1
+    style: bmc
+    allow: GET, PATCH
+    build: ComputerSystem
+    version: v1_29_0
+    body:
+      Name: Server
+      Manufacturer: Example Maker
+      Model: Example Bench Server
+      SerialNumber: EXAMPLE-SYS-0101
+      UUID: 00000000-0000-4000-8000-000000000101
+      AssetTag: ""
+      BiosVersion: "1.0"
+      PowerState: "On"
+      BootProgress: {LastState: OSRunning}
+      ProcessorSummary: {Count: 1, Model: Example Processor}
+      MemorySummary: {TotalSystemMemoryGiB: 64}
+      Processors: {"@odata.id": /redfish/v1/Systems/1/Processors}
+      Memory: {"@odata.id": /redfish/v1/Systems/1/Memory}
+      Storage: {"@odata.id": /redfish/v1/Systems/1/Storage}
+      EthernetInterfaces: {"@odata.id": /redfish/v1/Systems/1/EthernetInterfaces}
+      Links:
+        Chassis: [{"@odata.id": /redfish/v1/Chassis/1}]
+        ManagedBy: [{"@odata.id": /redfish/v1/Managers/1}]
+      Actions:
+        "#ComputerSystem.Reset":
+          target: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
+          ResetType@Redfish.AllowableValues: ["On", ForceOff, ForceRestart, GracefulShutdown, GracefulRestart, PowerCycle]
+  - path: /redfish/v1/Systems/1/Processors
+    style: bmc
+    allow: GET
+    collection:
+      type: ProcessorCollection
+      name: Processors
+      members:
+        - /redfish/v1/Systems/1/Processors/CPU1
+  - path: /redfish/v1/Systems/1/Processors/CPU1
+    style: bmc
+    allow: GET
+    build: Processor
+    version: v1_20_0
+    body:
+      Name: Processor 1
+      Manufacturer: Example Maker
+      Model: Example Processor
+      ProcessorType: CPU
+      TotalCores: 16
+      TotalThreads: 32
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Memory
+    style: bmc
+    allow: GET
+    collection:
+      type: MemoryCollection
+      name: Memory
+      members:
+        - /redfish/v1/Systems/1/Memory/DIMM1
+        - /redfish/v1/Systems/1/Memory/DIMM2
+  - path: /redfish/v1/Systems/1/Memory/DIMM1
+    style: bmc
+    allow: GET
+    build: Memory
+    version: v1_20_0
+    body:
+      Name: Memory Module 1
+      MemoryDeviceType: DDR5
+      CapacityMiB: 32768
+      SerialNumber: EXAMPLE-DIMM-0101
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Memory/DIMM2
+    style: bmc
+    allow: GET
+    build: Memory
+    version: v1_20_0
+    body:
+      Name: Memory Module 2
+      MemoryDeviceType: DDR5
+      CapacityMiB: 32768
+      SerialNumber: EXAMPLE-DIMM-0102
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Systems/1/Storage
+    style: bmc
+    allow: GET
+    collection:
+      type: StorageCollection
+      name: Storage
+      members:
+        - /redfish/v1/Systems/1/Storage/1
+  - path: /redfish/v1/Systems/1/Storage/1
+    style: bmc
+    allow: GET
+    build: Storage
+    version: v1_18_0
+    body:
+      Name: Storage
+      Drives:
+        - {"@odata.id": /redfish/v1/Systems/1/Storage/1/Drives/1}
+  - path: /redfish/v1/Systems/1/Storage/1/Drives/1
+    style: bmc
+    allow: GET
+    build: Drive
+    version: v1_20_0
+    body:
+      Name: Disk 1
+      Model: Example Disk
+      MediaType: SSD
+      Protocol: NVMe
+      CapacityBytes: 960000000000
+      SerialNumber: EXAMPLE-DISK-0101
+      Status: {State: Enabled, Health: OK}
+  # The two ports of the network card
+  - path: /redfish/v1/Systems/1/EthernetInterfaces
+    style: bmc
+    allow: GET
+    collection:
+      type: EthernetInterfaceCollection
+      name: Network Ports
+      members:
+        - /redfish/v1/Systems/1/EthernetInterfaces/P1
+        - /redfish/v1/Systems/1/EthernetInterfaces/P2
+  - path: /redfish/v1/Systems/1/EthernetInterfaces/P1
+    style: bmc
+    allow: GET
+    build: EthernetInterface
+    version: v1_12_4
+    body:
+      Name: Port 1
+      MACAddress: "02:00:5E:00:53:11"
+      SpeedMbps: 25000
+      LinkStatus: LinkUp
+  - path: /redfish/v1/Systems/1/EthernetInterfaces/P2
+    style: bmc
+    allow: GET
+    build: EthernetInterface
+    version: v1_12_4
+    body:
+      Name: Port 2
+      MACAddress: "02:00:5E:00:53:12"
+      SpeedMbps: 25000
+      LinkStatus: LinkUp
+  # The box: the network card, the power supply and the sensors
+  - path: /redfish/v1/Chassis
+    style: bmc
+    allow: GET
+    collection:
+      type: ChassisCollection
+      name: Chassis
+      members:
+        - /redfish/v1/Chassis/1
+  - path: /redfish/v1/Chassis/1
+    style: bmc
+    allow: GET
+    build: Chassis
+    version: v1_29_0
+    body:
+      Name: Chassis
+      ChassisType: RackMount
+      Manufacturer: Example Maker
+      Model: Example Bench Server
+      SerialNumber: EXAMPLE-CHS-0101
+      NetworkAdapters: {"@odata.id": /redfish/v1/Chassis/1/NetworkAdapters}
+      PowerSubsystem: {"@odata.id": /redfish/v1/Chassis/1/PowerSubsystem}
+      Sensors: {"@odata.id": /redfish/v1/Chassis/1/Sensors}
+      Links:
+        ComputerSystems: [{"@odata.id": /redfish/v1/Systems/1}]
+        ManagedBy: [{"@odata.id": /redfish/v1/Managers/1}]
+  - path: /redfish/v1/Chassis/1/NetworkAdapters
+    style: bmc
+    allow: GET
+    collection:
+      type: NetworkAdapterCollection
+      name: Network Adapters
+      members:
+        - /redfish/v1/Chassis/1/NetworkAdapters/NIC1
+  - path: /redfish/v1/Chassis/1/NetworkAdapters/NIC1
+    style: bmc
+    allow: GET
+    build: NetworkAdapter
+    version: v1_12_0
+    body:
+      Name: Network Card
+      Manufacturer: Example Maker
+      Model: Example Card With Two Ports
+      PartNumber: EXAMPLE-CARD-2P
+      SerialNumber: EXAMPLE-NIC-0101
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/PowerSubsystem
+    style: bmc
+    allow: GET
+    build: PowerSubsystem
+    version: v1_1_3
+    body:
+      Name: Power
+      PowerSupplies: {"@odata.id": /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies}
+  - path: /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies
+    style: bmc
+    allow: GET
+    collection:
+      type: PowerSupplyCollection
+      name: Power Supplies
+      members:
+        - /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1
+  - path: /redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1
+    style: bmc
+    allow: GET
+    build: PowerSupply
+    version: v1_6_0
+    body:
+      Name: Power Supply 1
+      Model: Example Supply
+      SerialNumber: EXAMPLE-PSU-0101
+      PowerCapacityWatts: 800
+      Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/Sensors
+    style: bmc
+    allow: GET
+    collection:
+      type: SensorCollection
+      name: Sensors
+      members:
+        - /redfish/v1/Chassis/1/Sensors/Inlet
+        - /redfish/v1/Chassis/1/Sensors/CPU1Temp
+        - /redfish/v1/Chassis/1/Sensors/Fan1
+  - path: /redfish/v1/Chassis/1/Sensors/Inlet
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Air Inlet
+      ReadingType: Temperature
+      ReadingUnits: Cel
+      Reading: 22.0
+      Thresholds: {UpperCaution: {Reading: 35}, UpperCritical: {Reading: 40}}
+  - path: /redfish/v1/Chassis/1/Sensors/CPU1Temp
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Processor 1
+      ReadingType: Temperature
+      ReadingUnits: Cel
+      Reading: 54
+      Thresholds: {UpperCaution: {Reading: 85}, UpperCritical: {Reading: 95}}
+  - path: /redfish/v1/Chassis/1/Sensors/Fan1
+    style: bmc
+    allow: GET
+    build: Sensor
+    version: v1_11_1
+    body:
+      Name: Fan 1
+      ReadingType: Rotational
+      ReadingUnits: RPM
+      Reading: 7200
+  # The BMC, with its network port and its log. The two entries are of a time before the machine is started
+  - path: /redfish/v1/Managers
+    style: bmc
+    allow: GET
+    collection:
+      type: ManagerCollection
+      name: Managers
+      members:
+        - /redfish/v1/Managers/1
+  - path: /redfish/v1/Managers/1
+    style: bmc
+    allow: GET
+    build: Manager
+    version: v1_25_0
+    body:
+      Name: BMC
+      ManagerType: BMC
+      Manufacturer: Example Maker
+      Model: Example BMC
+      SerialNumber: EXAMPLE-BMC-0101
+      FirmwareVersion: "1.0"
+      EthernetInterfaces: {"@odata.id": /redfish/v1/Managers/1/EthernetInterfaces}
+      LogServices: {"@odata.id": /redfish/v1/Managers/1/LogServices}
+      Links:
+        ManagerForServers: [{"@odata.id": /redfish/v1/Systems/1}]
+        ManagerForChassis: [{"@odata.id": /redfish/v1/Chassis/1}]
+      Actions:
+        "#Manager.Reset":
+          target: /redfish/v1/Managers/1/Actions/Manager.Reset
+          ResetType@Redfish.AllowableValues: [ForceRestart, GracefulRestart]
+  - path: /redfish/v1/Managers/1/EthernetInterfaces
+    style: bmc
+    allow: GET
+    collection:
+      type: EthernetInterfaceCollection
+      name: Network Ports of the BMC
+      members:
+        - /redfish/v1/Managers/1/EthernetInterfaces/1
+  - path: /redfish/v1/Managers/1/EthernetInterfaces/1
+    style: bmc
+    allow: GET
+    build: EthernetInterface
+    version: v1_12_4
+    body:
+      Name: Port of the BMC
+      MACAddress: "02:00:5E:00:53:01"
+      PermanentMACAddress: "02:00:5E:00:53:01"
+      LinkStatus: LinkUp
+      IPv4Addresses:
+        - {Address: 192.0.2.10, SubnetMask: 255.255.255.0, AddressOrigin: Static, Gateway: 192.0.2.1}
+  - path: /redfish/v1/Managers/1/LogServices
+    style: bmc
+    allow: GET
+    collection:
+      type: LogServiceCollection
+      name: Logs
+      members:
+        - /redfish/v1/Managers/1/LogServices/Events
+  - path: /redfish/v1/Managers/1/LogServices/Events
+    style: bmc
+    allow: GET
+    build: LogService
+    version: v1_9_0
+    body:
+      Name: Events
+      LogEntryType: SEL
+      Entries: {"@odata.id": /redfish/v1/Managers/1/LogServices/Events/Entries}
+      Actions:
+        "#LogService.ClearLog": {target: /redfish/v1/Managers/1/LogServices/Events/Actions/LogService.ClearLog}
+  - path: /redfish/v1/Managers/1/LogServices/Events/Entries
+    style: bmc
+    allow: GET
+    collection:
+      type: LogEntryCollection
+      name: Entries
+      members:
+        - /redfish/v1/Managers/1/LogServices/Events/Entries/1
+        - /redfish/v1/Managers/1/LogServices/Events/Entries/2
+  - path: /redfish/v1/Managers/1/LogServices/Events/Entries/1
+    style: bmc
+    allow: GET
+    build: LogEntry
+    version: v1_15_0
+    body:
+      Name: Log Entry 1
+      EntryType: SEL
+      Severity: OK
+      Message: The network card was put in
+      Created: "2026-01-05T09:00:00Z"
+      GeneratorId: "0x0020"
+      SensorType: Entity Presence
+      SensorNumber: 17
+      EntryCode: Entity Present
+      MessageId: "0x6f00ffff"
+  - path: /redfish/v1/Managers/1/LogServices/Events/Entries/2
+    style: bmc
+    allow: GET
+    build: LogEntry
+    version: v1_15_0
+    body:
+      Name: Log Entry 2
+      EntryType: SEL
+      Severity: OK
+      Message: The server is on
+      Created: "2026-01-05T09:10:00Z"
+      GeneratorId: "0x0020"
+      SensorType: System ACPI PowerState
+      SensorNumber: 16
+      EntryCode: S0/G0 working
+      MessageId: "0x6f00ffff"

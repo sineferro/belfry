@@ -5,8 +5,10 @@ is what all of them have. Everything is only for the computer that the lab runs 
 
 ## The BMCs
 
-Machine 1 has its BMC at port 10001 of `172.30.0.10`, machine 2 at 10002, and so on, in the order of their names. The user is
-`admin`, with the password `example-password-1`:
+They are at port 10001 of `172.30.0.10`, 10002 and so on, in the order of the machines' names. Switches count too, so the
+servers of [ethernet](../labs/ethernet) are at 10003 and 10004, and those of [mpi](../labs/mpi) at 10004 and 10005. The page of
+[nvl72](../labs/nvl72#point-your-tool-at-it) has a table. In all other labs the first server is at 10001. The user is `admin`,
+with the password `example-password-1`:
 
 ```
 curl -sk -u admin:example-password-1 https://172.30.0.10:10001/redfish/v1/Systems/1 | jq
@@ -14,7 +16,13 @@ ipmitool -I lanplus -H 172.30.0.10 -p 10001 -U admin -P example-password-1 chass
 ipmitool -I lanplus -H 172.30.0.10 -p 10001 -U admin -P example-password-1 sol activate    # the console. ~. ends it
 ```
 
-They are modeled, so there is no system on them to log in to by ssh. The same is so for a simulated DPU.
+Every server answers IPMI, but for the trays of `nvl72`. They, all switches and power shelves, the `manager` of `mpi` and the card
+of `bluefield` answer Redfish alone. A console shows what the machine writes from then on. The server of
+[hardware](../labs/hardware) has none, as no system runs on it.
+
+They are modeled, so there is no system on them to log in to by ssh. The same is so for a simulated DPU, but for the one of
+[the lab bluefield](../labs/bluefield). That runs Linux, which one reaches from the server: `./ssh 1 -t ssh card`. Its BMC is at
+port 10001 of `172.30.0.11`.
 
 ## The machines
 

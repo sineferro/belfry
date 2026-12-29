@@ -100,8 +100,8 @@ The numbers say nothing about a real GPU.
 
 ## Versions and licences
 
-Run on 2026-12-27 with the released images, parliament v0.4.0 and its tyto v0.14.0 among them, on Ubuntu 24.04 with docker
-29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 18 GB.
+Run on 2026-12-29 with the released images, parliament v0.6.0 and its tyto v0.16.0 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 12 GB.
 
 | What | Version | Licence |
 |---|---|---|

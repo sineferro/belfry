@@ -53,6 +53,7 @@ resources:
       ProcessorSummary: {Count: 1, Model: Example Processor}
       MemorySummary: {TotalSystemMemoryGiB: 64}
       EthernetInterfaces: {"@odata.id": /redfish/v1/Systems/1/EthernetInterfaces}
+      Storage: {"@odata.id": /redfish/v1/Systems/1/Storage}
       Links:
         Chassis: [{"@odata.id": /redfish/v1/Chassis/1}]
         ManagedBy: [{"@odata.id": /redfish/v1/Managers/1}]
@@ -60,6 +61,33 @@ resources:
         "#ComputerSystem.Reset":
           target: /redfish/v1/Systems/1/Actions/ComputerSystem.Reset
           ResetType@Redfish.AllowableValues: ["On", ForceOff, ForceRestart, GracefulShutdown, GracefulRestart, PowerCycle]
+  # A virtual machine that runs this server has a disk for this drive
+  - path: /redfish/v1/Systems/1/Storage
+    style: bmc
+    allow: GET
+    collection: {type: StorageCollection, name: Storage,
+      members: [/redfish/v1/Systems/1/Storage/1]}
+  - path: /redfish/v1/Systems/1/Storage/1
+    style: bmc
+    allow: GET
+    build: Storage
+    version: v1_18_0
+    body:
+      Name: Storage
+      Drives: [{"@odata.id": /redfish/v1/Systems/1/Storage/1/Drives/1}]
+  - path: /redfish/v1/Systems/1/Storage/1/Drives/1
+    style: bmc
+    allow: GET
+    build: Drive
+    version: v1_20_0
+    body:
+      Name: Disk 1
+      Model: Example Disk
+      MediaType: SSD
+      Protocol: NVMe
+      CapacityBytes: 960000000000
+      SerialNumber: EXAMPLE-DISK-0003
+      Status: {State: Enabled, Health: OK}
   - path: /redfish/v1/Systems/1/EthernetInterfaces
     style: bmc
     allow: GET
@@ -132,8 +160,24 @@ resources:
       Manufacturer: Example Maker
       Model: Example DPU
       PartNumber: EXAMPLE-DPU
+      NetworkDeviceFunctions: {"@odata.id": /redfish/v1/Chassis/1/NetworkAdapters/DPU1/NetworkDeviceFunctions}
       SerialNumber: EXAMPLE-DPU-0001
       Status: {State: Enabled, Health: OK}
+  - path: /redfish/v1/Chassis/1/NetworkAdapters/DPU1/NetworkDeviceFunctions
+    style: bmc
+    allow: GET
+    collection: {type: NetworkDeviceFunctionCollection, name: Functions,
+      members: [/redfish/v1/Chassis/1/NetworkAdapters/DPU1/NetworkDeviceFunctions/P1]}
+  # Its address is that of the DPU's first port at the DPU's own BMC. The interface DPU1 of the system has another: a server that
+  # runs in a virtual machine has a network card of its own for that, and Linux wants no address twice
+  - path: /redfish/v1/Chassis/1/NetworkAdapters/DPU1/NetworkDeviceFunctions/P1
+    style: bmc
+    allow: GET
+    build: NetworkDeviceFunction
+    version: v1_9_0
+    body:
+      Name: Port of the DPU
+      Ethernet: {MACAddress: "02:00:00:00:03:03"}
   - path: /redfish/v1/Chassis/1/PowerSubsystem
     style: bmc
     allow: GET

@@ -1,0 +1,120 @@
+# What the BMC can do, what it says over IPMI, and which of its Redfish values move with the machine
+apiVersion: roost/v1
+kind: ControllerSet
+captures: [{machine: bench-server}]
+capabilities:
+  reset: {acts: {"On": on, ForceOff: off, ForceRestart: host-reset, GracefulShutdown: shutdown, GracefulRestart: restart,
+    PowerCycle: dc-cycle}}
+  # what a client can write and the BMC keeps, so that a new BMC does not have it
+  stored-settings: {pointers: [{pointer: /AssetTag, kind: string}]}
+  # lets the services of the BMC hang or crash
+  surface-life:
+    redfish: {restart: 5s}
+    ipmi: {restart: 5s}
+  event-log:
+    logs:
+      events:
+        service: /redfish/v1/Managers/1/LogServices/Events
+        capacity: 256
+        full: wrap
+        entries:
+          power-on:
+            on: [{key: host.power, to: "on"}]
+            entryType: SEL
+            severity: OK
+            message: The server is on
+            event: {generator: "0x0020", sensorType: System ACPI PowerState, sensorNumber: 0x10, eventType: 0x6f,
+              direction: assert, data: "00"}
+          power-off:
+            on: [{key: host.power, to: "off"}]
+            entryType: SEL
+            severity: OK
+            message: The server is off
+            event: {generator: "0x0020", sensorType: System ACPI PowerState, sensorNumber: 0x10, eventType: 0x6f,
+              direction: assert, data: "06"}
+          card-out:
+            on: [{key: "f:nic1.absent"}]
+            entryType: SEL
+            severity: Critical
+            message: The network card was taken out
+            event: {generator: "0x0020", sensorType: Entity Presence, sensorNumber: 0x11, eventType: 0x6f,
+              direction: assert, data: "01"}
+          card-in:
+            on: [{key: "f:nic1.absent", gone: true}]
+            entryType: SEL
+            severity: OK
+            message: The network card was put in
+            event: {generator: "0x0020", sensorType: Entity Presence, sensorNumber: 0x11, eventType: 0x6f,
+              direction: assert, data: "00"}
+ipmi:
+  sel: {log: events}
+  # The sensors. A raw value times `m` is the reading, and the thresholds are raw values
+  sdr:
+    - id: 1
+      full: {owner: 0x20, number: 1, entity: {id: 55, instance: 1}, type: 1, eventType: 1, units: {base: 1},
+        m: 1, maximum: 255, capabilities: {thresholdAccess: 1}, deassertionMask: 0x3000, readingMask: 0x18,
+        thresholds: {upperNonCritical: 35, upperCritical: 40}, idString: Inlet Temp}
+      reading: {source: "q:board.inlet"}
+    - id: 2
+      full: {owner: 0x20, number: 2, entity: {id: 3, instance: 1}, type: 1, eventType: 1, units: {base: 1},
+        m: 1, maximum: 255, capabilities: {thresholdAccess: 1}, deassertionMask: 0x3000, readingMask: 0x18,
+        thresholds: {upperNonCritical: 85, upperCritical: 95}, idString: CPU1 Temp}
+      reading: {source: "q:cpu1.temp"}
+    - id: 3
+      full: {owner: 0x20, number: 3, entity: {id: 29, instance: 1}, type: 4, eventType: 1, units: {base: 18},
+        m: 100, maximum: 255, capabilities: {thresholdAccess: 1}, assertionMask: 0x2000, readingMask: 0x02,
+        thresholds: {lowerCritical: 10}, idString: Fan1}
+      reading: {source: "q:fan1.speed"}
+    - id: 4
+      compact: {owner: 0x20, number: 0x10, entity: {id: 7, instance: 1}, type: 0x22, eventType: 0x6f, readingMask: 0x41,
+        idString: Power}
+      reading: {source: host.power, states: {"on": 1, "off": 0x40}}
+    - id: 5
+      compact: {owner: 0x20, number: 0x11, entity: {id: 11, instance: 1}, type: 0x25, eventType: 0x6f, readingMask: 3,
+        idString: Network Card}
+      reading: {source: "c:nic1", states: {present: 1, absent: 2}}
+    - id: 6
+      fruLocator: {accessAddress: 0x20, logical: true, deviceType: 0x10, entity: {id: 7, instance: 1}, idString: Server}
+    - id: 7
+      fruLocator: {accessAddress: 0x20, logical: true, device: 1, deviceType: 0x10, entity: {id: 11, instance: 1},
+        idString: Network Card}
+  fru:
+    - id: 0
+      product: {manufacturer: {source: "/redfish/v1/Systems/1#/Manufacturer"}, name: {source: "/redfish/v1/Systems/1#/Model"},
+        serialNumber: {source: "/redfish/v1/Systems/1#/SerialNumber"}}
+    - id: 1
+      part: nic1
+      board: {manufacturer: {source: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Manufacturer"},
+        productName: {source: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Model"}, serialNumber: {source: "q:nic1.serial"},
+        partNumber: {source: "q:nic1.part-number"}}
+# Where a value of Redfish comes from: `q:` is a signal of hardware.yaml or a number of a part, `c:` says whether a part is there.
+# The numbers of the BMC itself have no row: they are its own, and a new BMC brings others
+stated:
+  - {at: "/redfish/v1/Systems/1#/PowerState", source: host.power}
+  - {at: "/redfish/v1/Systems/1#/BiosVersion", source: bios.fw.active}
+  - {at: "/redfish/v1/Managers/1#/FirmwareVersion", source: bmc.image.active}
+  - {at: "/redfish/v1/Chassis/1/Sensors/Inlet#/Reading", source: "q:board.inlet"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/CPU1Temp#/Reading", source: "q:cpu1.temp"}
+  - {at: "/redfish/v1/Chassis/1/Sensors/Fan1#/Reading", source: "q:fan1.speed"}
+  # each part: whether it is there, and how it is
+  - {at: "/redfish/v1/Systems/1/Processors/CPU1#/Status/State", source: "c:cpu1"}
+  - {at: "/redfish/v1/Systems/1/Processors/CPU1#/Status/Health", source: cpu1.health}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM1#/Status/State", source: "c:dimm1"}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM1#/Status/Health", source: dimm1.health}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM1#/SerialNumber", source: "q:dimm1.serial"}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM2#/Status/State", source: "c:dimm2"}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM2#/Status/Health", source: dimm2.health}
+  - {at: "/redfish/v1/Systems/1/Memory/DIMM2#/SerialNumber", source: "q:dimm2.serial"}
+  - {at: "/redfish/v1/Systems/1/Storage/1/Drives/1#/Status/State", source: "c:disk1"}
+  - {at: "/redfish/v1/Systems/1/Storage/1/Drives/1#/Status/Health", source: disk1.health}
+  - {at: "/redfish/v1/Systems/1/Storage/1/Drives/1#/SerialNumber", source: "q:disk1.serial"}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1#/Status/State", source: "c:psu1"}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1#/Status/Health", source: psu1.health}
+  - {at: "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/PSU1#/SerialNumber", source: "q:psu1.serial"}
+  # the network card: its numbers are at the card and at the server's two ports, and move together
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Status/State", source: "c:nic1"}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/Status/Health", source: nic1.health}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/SerialNumber", source: "q:nic1.serial"}
+  - {at: "/redfish/v1/Chassis/1/NetworkAdapters/NIC1#/PartNumber", source: "q:nic1.part-number"}
+  - {at: "/redfish/v1/Systems/1/EthernetInterfaces/P1#/MACAddress", source: "q:nic1.mac.P1"}
+  - {at: "/redfish/v1/Systems/1/EthernetInterfaces/P2#/MACAddress", source: "q:nic1.mac.P2"}

@@ -1,0 +1,5 @@
+# One server and the network card in it, all of it modeled: it has no virtual machine, so nothing here needs KVM. Its machine is
+# `bench-server` of this repository's roost, which tool.yaml gives the lab
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml

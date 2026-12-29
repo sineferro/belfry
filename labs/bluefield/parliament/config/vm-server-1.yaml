@@ -1,0 +1,15 @@
+# Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
+qemu: qemu-system-x86_64
+accelerator: kvm
+code: /opt/qemu/share/qemu/edk2-x86_64-code.fd
+vars: /opt/qemu/share/qemu/edk2-i386-vars.fd
+directory: /data/vms/server-1
+memory: 2048
+disk: 8192
+network: {tap: tap1}
+state-port: true
+# From vm.yaml of this lab, by common/generate.sh: the two functions that the server has of the card, the network port and rshim.
+# By `control` the card is told which one it is. It is one card, so that is at one slot
+slots:
+  1: {part: dpu1, vfio-user: /cards/bf3, control: /cards/control}
+  2: {part: dpu1, vfio-user: /cards/bf3.rshim}

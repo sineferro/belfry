@@ -1,0 +1,47 @@
+# The machine behind the BMC: its parts, what its sensors measure, and how it starts and stops. The BMC is a part like the
+# others, so it can be pulled out and swapped
+apiVersion: roost/v1
+kind: Hardware
+sku: example-bench
+computers:
+  host: {}
+components:
+  bios: {kind: bios, firmware: [fw]}
+  bmc: {kind: bmc, firmware: [image]}
+  cpu1: {kind: cpu}
+  dimm1: {kind: dimm}
+  dimm2: {kind: dimm}
+  disk1: {kind: disk}
+  nic1: {kind: nic}
+  fan1: {kind: fan}
+  psu1: {kind: psu}
+  board: {kind: board}
+power:
+  sources: {feed-a: {external: true}}
+  graph: {feed-a: [psu1]}
+  constraints:
+    supply: {require: "count(psu, healthy) >= 1", for: power-on}
+# on(host.power, A, B) is A while the server is on and B while it is off. noise(A, B) moves around A by up to B
+signals:
+  board.inlet: {from: "noise(22.0, 0.5)"}
+  cpu1.temp: {from: "noise(on(host.power, 54, 24), 1)"}
+  fan1.speed: {from: "on(host.power, 7200, 0)"}
+wiring:
+  bmc: {power: host, flash: [bios, bmc], sensors: ["board.*", "cpu*.*", "fan*.*"], boot: 5s}
+firmwareRules:
+  bios.fw: {realisedBy: host-reset}
+  bmc.image: {realisedBy: controller-reset}
+statechart:
+  host:
+    regions: [power, boot-progress]
+    parentEvents: {ac-loss: propagate, ac-restore: propagate, standby: propagate, host-reset: propagate,
+      dc-cycle: propagate, ac-cycle: propagate}
+hosts:
+  host:
+    post:
+      - {state: PrimaryProcessorInitializationStarted, for: 1s}
+      - {state: MemoryInitializationStarted, for: 1s}
+      - {state: OSBootStarted, for: 1s}
+    complete: OSRunning
+    shutdownTime: 2s
+    powerTime: 1s

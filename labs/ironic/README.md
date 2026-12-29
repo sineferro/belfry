@@ -19,8 +19,8 @@ seconds, and with exit code 0, when all is well. Run it once for each start: to 
 That one deletes everything but the images that docker pulled.
 
 The times above and below are from one run each, of the test on 2026-12-26 and of `faults.sh` on 2026-12-24, in a virtual
-machine with 10 processors and 24 GB. So the lab's machines ran inside a virtual machine too. On 2026-12-27 both were run with
-the versions [below](#what-is-in-it), with 8 processors and 18 GB: the test took 7 minutes, twice, and `faults.sh` 20. By
+machine with 10 processors and 24 GB. So the lab's machines ran inside a virtual machine too. On 2026-12-29 both were run with
+the versions [below](#what-is-in-it), with 6 processors and 14 GB: the test took 8 minutes, and `faults.sh` 20. By
 rootless docker, without that virtual machine, the test took 5.6 and 6.1 minutes on 2026-12-26.
 
 After the test `./ssh 2` logs in to the second machine, and you can [look around](#look-around).
@@ -90,4 +90,4 @@ You need no account and no key.
 | The download of the agent: `quay.io/metal3-io/ironic-ipa-downloader` | 2026-12-03, by digest | Apache-2.0 |
 | Ironic's agent, from tarballs.opendev.org | `ipa-centos9-stable-2026.2`, built on 2026-12-23. **Not pinned**: OpenStack replaces the file under the same name, and has none with a date | Apache-2.0, on CentOS Stream 9 |
 | Debian's cloud image | 13, 20261217-2695, by its SHA-256 | Many, mostly GPL |
-| The simulated hardware: parliament and tyto | parliament v0.4.0, with tyto v0.14.0 | See their repositories |
+| The simulated hardware: parliament and tyto | parliament v0.6.0, with tyto v0.16.0 | See their repositories |

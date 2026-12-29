@@ -10,6 +10,7 @@ components:
   bmc: {kind: bmc, firmware: [image]}
   nic1: {kind: nic}
   dpu1: {kind: nic}
+  disk1: {kind: disk}
   psu1: {kind: psu}
   board: {kind: board}
 power:

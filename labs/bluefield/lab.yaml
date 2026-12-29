@@ -1,0 +1,11 @@
+# A server whose machine boots Linux at once, and has a BlueField-3 in its slot. site.yaml joins the two. The card's own computer
+# is in tool.yaml, as a lab of parliament's has machines for amd64 alone
+apiVersion: parliament/v0
+kind: Lab
+site: site.yaml
+memory: 2048
+disk: 8192
+kvm: true
+powered: true
+network: namespace
+internet: true
