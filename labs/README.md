@@ -11,7 +11,7 @@
 | [warewulf](warewulf) | Warewulf, from its project's package | Starts two machines from the network, which run Debian from memory, and gives both a new system by a restart | 6 GB | 5 GB |
 | [infra-controller](infra-controller) | NVIDIA Infra Controller, built from its source | Finds two servers by their BMCs, changes their login, starts its agent in them from the network, and has both ready, with a simulated ConnectX-7 in each. Gives one to a tenant with Debian on it, takes it back and wipes it. Says so when their rack loses its power | 10 GB | 21 GB |
 | [mpi](mpi) | Open MPI with UCX, and OpenSM | Runs a job between two machines over simulated InfiniBand cards, and pulls cables under it: it goes on by another switch, or ends when a card has no cable | 5 GB | 8 GB |
-| [bluefield](bluefield) | bfb-install, with the driver rshim | Logs in to a server with a simulated BlueField-3 in it, and from there to the card. Pushes a new system to the card with new firmware, cuts a push off, and pushes again | 6 GB | 8 GB |
+| [bluefield](bluefield) | bfb-install, with the driver rshim | Logs in to a server with a simulated BlueField-3 in it, and from there to the card. Pushes a new system to the card with new firmware, cuts a push off, pushes again, and puts in another card | 6 GB | 8 GB |
 | [ethernet](ethernet) | lldpd, iperf3 and the bonding of Linux | Runs traffic between two machines with two simulated network cards each, at two switches. It goes on while a cable is out or a switch has no power, and LLDP finds two cables that were swapped | 3 GB | 4 GB |
 
 All of them need [an amd64 computer with Linux](../README.md#what-you-need), and all but `nvl72` and `hardware` are
@@ -55,8 +55,8 @@ The machines of the labs are invented, and a lab says nothing about how a produc
 
 | Program | Labs | What a lab takes | To have it take another |
 |---|---|---|---|
-| [parliament](https://github.com/sineferro/parliament) | All | The image `ghcr.io/sineferro/parliament:v0.5.0` | `export PARLIAMENT=NAME` |
-| [cuckoo](https://github.com/sineferro/cuckoo) | `bluefield`, `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.4.0` | `export CUCKOO=NAME` |
+| [parliament](https://github.com/sineferro/parliament) | All | The image `ghcr.io/sineferro/parliament:v0.6.0` | `export PARLIAMENT=NAME` |
+| [cuckoo](https://github.com/sineferro/cuckoo) | `bluefield`, `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.5.0` | `export CUCKOO=NAME` |
 | [flightpath](https://github.com/sineferro/flightpath) | `mpi` | The image `ghcr.io/sineferro/flightpath:v0.2.0` | `export FLIGHTPATH=NAME` |
 | [owlet](https://github.com/sineferro/owlet) | `gpu`, `tinkerbell` | Its packages of v0.3.0, from its release | `export OWLET_DIR=DIRECTORY`, with `owlet_*_amd64.deb` and `owlet-nvml_*_amd64.deb` |
 | [tyto](https://github.com/sineferro/tyto) | All | The one in parliament's image | `common/own-tyto.sh NAME-OF-ITS-IMAGE && export PARLIAMENT=belfry-parliament` |
@@ -70,12 +70,12 @@ A lab reuses these images, and those that a tool's own project publishes. It bui
 
 | Project | Version |
 |---|---|
-| tyto | v0.15.0 |
-| roost | v0.8.0 |
-| parliament | v0.5.0 |
-| qemu-build, in parliament's image | 11.2.0-sineferro-3 |
+| tyto | v0.16.0 |
+| roost | v0.9.0 |
+| parliament | v0.6.0 |
+| qemu-build, in parliament's image | 11.2.0-sineferro-4 |
 | flightpath | v0.2.0 |
-| cuckoo | v0.4.0 |
+| cuckoo | v0.5.0 |
 | owlet | v0.3.0 |
 
 Each lab's page has the day of its last run, and says where a part of it was last run with an older tyto.

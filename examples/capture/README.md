@@ -12,7 +12,7 @@ docker compose up -d --wait
 mkdir ~/lab
 roost() {
   docker run --rm --network belfry_default -v ~/lab:/lab --user "$(id -u):$(id -g)" \
-    -e ROOST_USER=admin -e ROOST_PASSWORD=example-password ghcr.io/sineferro/roost:v0.8.0 "$@"
+    -e ROOST_USER=admin -e ROOST_PASSWORD=example-password ghcr.io/sineferro/roost:v0.9.0 "$@"
 }
 ```
 
@@ -75,7 +75,8 @@ $ bmc Systems/1 | jq -c '[.Model, .SerialNumber]'
 Your serial number is another one. The copy is a machine as the others are, and you can break it:
 
 ```
-$ docker compose exec machine act machine/hold '{"signal": "chassis.chassis-1-sensors-cpu1temp-reading", "value": "97"}'
+$ docker compose exec -T machine act machine/hold < /dev/null \
+  '{"signal": "chassis.chassis-1-sensors-cpu1temp-reading", "value": "97"}'
 $ bmc Chassis/1/Sensors/CPU1Temp | jq .Reading
 97
 ```
@@ -97,4 +98,4 @@ capture either.
 
 `./test.sh` does all of this with a server of its own beside yours, and asks the copy for each resource that the server had.
 
-Run on 2026-12-27 on Ubuntu 24.04 with docker 29.1.3, compose 2.40.3, roost v0.8.0 and tyto v0.14.0.
+Run on 2026-12-29 on Ubuntu 24.04 with docker 29.1.3, compose 2.40.3, roost v0.9.0 and tyto v0.16.0.

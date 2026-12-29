@@ -104,7 +104,7 @@ With that, 35 of 40 echoes came back while the switch hung, and both machines ha
 | What | Where |
 |---|---|
 | The servers | `./ssh 1` and `./ssh 2`, as root |
-| Their BMCs | `https://172.30.0.10:10001` for `server-1`, and `:10002` for `server-2`, user `admin`, password `example-password-1` |
+| Their BMCs | `https://172.30.0.10:10003` for `server-1`, and `:10004` for `server-2`, user `admin`, password `example-password-1` |
 | What the switches tell | `./ssh 1 lldpcli show neighbors` |
 
 ## What it needs
@@ -122,8 +122,8 @@ With that, 35 of 40 echoes came back while the switch hung, and both machines ha
 
 ## Versions and licences
 
-Run on 2026-12-27 with the released images, parliament v0.4.0 and its tyto v0.14.0 among them, on Ubuntu 24.04 with docker 29.1.3
-and compose 2.40.3, in a virtual machine with 8 processors and 18 GB.
+Run on 2026-12-29 with the released images, parliament v0.6.0 and its tyto v0.16.0 among them, on Ubuntu 24.04 with docker 29.1.3
+and compose 2.40.3, in a virtual machine with 6 processors and 14 GB.
 
 | What | Version | Licence |
 |---|---|---|

@@ -39,7 +39,7 @@ Some ten seconds later it is on. Now overheat a processor, and read its sensor a
 ```
 $ bmc Systems/1 | jq -c '[.PowerState, .BootProgress.LastState]'
 ["On","OSRunning"]
-$ docker compose exec machine act machine/hold '{"signal": "cpu1.temp", "value": "97"}'
+$ docker compose exec -T machine act machine/hold '{"signal": "cpu1.temp", "value": "97"}' < /dev/null
 $ bmc Chassis/1/Sensors/CPU1Temp | jq -c '[.Reading, .Thresholds.UpperCritical.Reading]'
 [97,95]
 ```

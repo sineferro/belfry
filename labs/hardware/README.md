@@ -18,7 +18,7 @@ Some short names for what follows:
 
 ```
 bmc() { curl -sk -u admin:example-password-1 "https://127.0.0.1:10001/redfish/v1/$1" "${@:2}"; }
-ipmi() { docker compose exec -T tools ipmitool -I lanplus -H lab -p 10001 -U admin -P example-password-1 "$@"; }
+ipmi() { docker compose exec -T tools ipmitool -I lanplus -H lab -p 10001 -U admin -P example-password-1 "$@" < /dev/null; }
 act() {
   ./api "operator/machine-$1" "{\"enclosures\": [\"server-1\"], \"body\": $2}" | jq -r '.enclosures[] | .reason // "done"'
 }
@@ -34,8 +34,8 @@ done
 ```
 
 The second command says that this is how the server was at first: its baseline, with which later numbers are compared.
-`./numbers` tells what is not so any more, and at the end it
-has a use. The numbers of new parts are drawn, so yours are others than those below.
+`./numbers` tells what is not so any more, and at the end it has a use. The numbers of new parts are drawn, so yours are others
+than those below.
 
 ## 1. Another MAC address
 
@@ -161,8 +161,8 @@ nic1    mac.P2       02:00:5E:F2:F2:A9   02:5A:5A:DB:FF:F8   another part
 nic1    serial       MLUUJSP-RTK-9755    IUGKEJC-XHV-9571    another part
 ```
 
-[numbers](numbers) asks this in GraphQL, a language in which a client names the fields that it wants, and `./numbers --json` shows the answer as it came. When the repair is over, say that
-this is how the server is from now on:
+[numbers](numbers) asks this in GraphQL, a language in which a client names the fields that it wants, and `./numbers --json`
+shows the answer as it came. When the repair is over, say that this is how the server is from now on:
 
 ```
 $ act baseline '{"again": true}'
@@ -177,7 +177,7 @@ A dashboard should see all of this and change none of it. For that parliament ta
 one at its first start:
 
 ```
-$ token=$(docker compose exec -T lab cat /run/secrets/read-tokens)
+$ token=$(docker compose exec -T lab cat /run/secrets/read-tokens < /dev/null)
 $ look() { curl -sk -H "Authorization: Bearer $token" "https://127.0.0.1:7443/v0/$1" "${@:2}"; }
 $ look 'operator/machine-identity-read?enclosure=server-1' | jq -c .parts.nic1
 {"mac.P1":"02:5A:5A:DB:FF:F7","mac.P2":"02:5A:5A:DB:FF:F8","part-number":"EXAMPLE-CARD-2P","serial":"IUGKEJC-XHV-9571"}
@@ -225,9 +225,9 @@ and says nothing about a product.
 
 ## Versions and licences
 
-Run on 2026-12-28 on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual machine with 12 processors and 14 GB,
-with builds of parliament (0aeadcb) and tyto (87f04db) from before their next releases. **parliament v0.5.0 and its tyto v0.15.0
-are too old for this lab**: they have neither `act baseline` nor tokens that may only read, and do not say that a BMC is out.
+Run on 2026-12-29 with the released images, parliament v0.6.0 and its tyto v0.16.0 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 12 GB. Older ones do not do for this lab: they have neither
+`act baseline` nor tokens that may only read, and do not say that a BMC is out.
 
 | What | Version | Licence |
 |---|---|---|

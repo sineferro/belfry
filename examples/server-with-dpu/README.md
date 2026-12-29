@@ -24,8 +24,8 @@ You need Linux, git, Go 1.27, curl 7.82 or later and `jq`. In the directory that
 
 ```
 export GOBIN=$PWD/bin PATH=$PWD/bin:$PATH
-go install github.com/sineferro/tyto@v0.15.0
-go install github.com/sineferro/parliament@v0.5.0
+go install github.com/sineferro/tyto@v0.16.0
+go install github.com/sineferro/parliament@v0.6.0
 belfry/examples/server-with-dpu/test.sh
 ```
 
@@ -84,17 +84,20 @@ $ api status | jq -c '.facts.links[0] | [.up, .why]'
 ### One serial number at both BMCs
 
 A tool may find out which DPU is in which server by the serial number, which both BMCs show. [site.yaml](site.yaml) says that they
-are one thing, by `identity` and `part`, and parliament tells the server the number of its DPU. Put another DPU in the slot:
+are one thing, by `identity` and `part`, and parliament tells the server the number of its DPU. Put another DPU in the slot. The
+answer is one line of JSON, in which `"done":true` says that `dpu-1` has done it:
 
 ```
 $ api operator/machine-replace -d '{"enclosures": ["dpu-1"], "body": {"component": "card", "serial": "EXAMPLE-DPU-2"}}'
+{"at":"2026-12-29T01:48:12.040961846Z","enclosures":{"dpu-1":{"done":true,"at":"2026-12-29T01:48:12.041588055Z"}}}
 $ bmc dpu-1 Systems/Bluefield | jq -c .SerialNumber
 "EXAMPLE-DPU-2           "
 $ bmc server-1 Chassis/1/NetworkAdapters/DPU1 | jq -c .SerialNumber
 "EXAMPLE-DPU-2"
 ```
 
-At the DPU the number ends in blanks, as in the answers that NVIDIA published. A tool that compares the two has to cut them off.
+parliament tells the server's BMC, which has the number a moment after the DPU's. At the DPU it ends in blanks, as in the
+answers that NVIDIA published. A tool that compares the two has to cut them off.
 
 ## What is assumed, and what is not there
 
@@ -109,6 +112,6 @@ We have not seen the hardware, and none of this says how a real server or a real
 - **No network traffic** goes through the DPU, and no operating system runs on either machine. parliament can run both, as virtual
   machines with a simulated card between them: see [its guide][card]. That needs images of your own, and is not in this example.
 
-Run on 2026-12-28 with tyto v0.15.0 and parliament v0.5.0.
+Run on 2026-12-29 with tyto v0.16.0 and parliament v0.6.0.
 
 [card]: https://github.com/sineferro/parliament/blob/main/docs/guides/operator.md#a-card-with-a-computer-of-its-own

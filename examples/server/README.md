@@ -12,7 +12,7 @@ docker compose up -d --wait
 
 You need docker with compose 2.24 or later. For what follows you also need `curl` 7.82 or later, `jq` and `ipmitool`.
 
-The first start fetches the image of [tyto](https://github.com/sineferro/tyto) v0.14.0, which plays the server.
+The first start fetches the image of [tyto](https://github.com/sineferro/tyto) v0.16.0, which plays the server.
 
 ## Five things to try
 
@@ -22,7 +22,7 @@ Some short names first. The login is an example that everybody knows, and both p
 R=https://127.0.0.1:8443/redfish/v1
 bmc() { curl -sk -u admin:example-password "$@"; }
 ipmi() { ipmitool -I lanplus -H 127.0.0.1 -p 8623 -U admin -P example-password "$@"; }
-act() { docker compose exec -T machine act "$@"; }
+act() { docker compose exec -T machine act "$@" < /dev/null; }
 ```
 
 `bmc` and `ipmi` ask the BMC, as a tool does. `act` is you, standing at the machine: it pulls parts and breaks things.
@@ -103,7 +103,7 @@ $ act snapshot > before.json
 $ act machine/remove '{"component": "disk2"}'
 $ bmc $R/Systems/1/Storage/1/Drives/2 | jq -c .Status
 {"State":"Absent","Health":"OK"}
-$ act restore - < before.json
+$ docker compose exec -T machine act restore - < before.json
 $ bmc $R/Systems/1/Storage/1/Drives/2 | jq -c .Status
 {"State":"Enabled","Health":"OK"}
 ```
@@ -134,7 +134,7 @@ Copy the resource of disk 2 below itself, with a 3 in its `path`, `Name` and `Se
 again:
 
 ```
-$ docker compose exec machine tyto roost check /roost
+$ docker compose exec -T machine tyto roost check /roost < /dev/null
 roost sha256:...
 $ docker compose restart && docker compose up -d --wait
 $ bmc $R/Systems/1/Storage/1/Drives/3 | jq -c '[.Name, .SerialNumber]'
@@ -156,5 +156,5 @@ rows of `L1.yaml` too.
 
 `./test.sh` does the five things with a server of its own beside yours, checks each answer, and deletes that server again.
 
-Run on 2026-12-27 on Ubuntu 24.04 with docker 29.1.3, compose 2.40.3, ipmitool 1.8.19 and tyto v0.14.0. Every value of the server
+Run on 2026-12-29 on Ubuntu 24.04 with docker 29.1.3, compose 2.40.3, ipmitool 1.8.19 and tyto v0.16.0. Every value of the server
 is invented. It is like no product, and says nothing about one.
