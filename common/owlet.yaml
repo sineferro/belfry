@@ -21,8 +21,8 @@ services:
       # a directory with both packages, to have the machines run a build of your own
       OWLET_DIR: ${OWLET_DIR:-}
       FROM: https://github.com/sineferro/owlet/releases/download
-      VERSION: 0.3.0
+      VERSION: 0.3.1
       SHA256: |-
-        ae62b1c1012b0f99566cbc96eaf11f6ddb2da7b486ef905d9a5c4bf103f761c5  owlet.new
-        be9b8a5d1620f82f53bb6761e8407e38499d4a2fe49eda925ac36e1eb5399fa2  owlet-nvml.new
+        ff38e7b233fe7b321b88e827d2cfe9ce87cd6cd39f632f71ca5aaee33202bbc3  owlet.new
+        88b78e84a73b19275cdc976c0eb42f54239c6c0f2947ec1043b55bfb47078078  owlet-nvml.new
     volumes: ["${OWLET_DIR:-.}:/own:ro"]

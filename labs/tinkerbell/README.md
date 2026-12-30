@@ -86,7 +86,7 @@ With a cluster you can have parliament write its half for that too. [notes.md](n
 
 ## Versions and licences
 
-Run on 2026-12-29 with the released images and packages, parliament v0.6.0 and its tyto v0.16.0 among them, on Ubuntu 24.04 with
+Run on 2026-12-30 with the released images and packages, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with
 docker 29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. `faults.sh` was run too,
 and did what the table says.
 
@@ -95,7 +95,7 @@ and did what the table says.
 | Tinkerbell, its agent and its chart | 0.26.0 | Apache-2.0 |
 | CaptainOS, its installer | 0.1.0 | Apache-2.0, and those of the Debian packages in it |
 | Its actions `image2disk` and `writefile` | Of 2026-07-29. They have no version, so they are named by digest | Apache-2.0 |
-| owlet and its Mokka | 0.3.0, by the SHA-256 of its packages | Apache-2.0 |
+| owlet and its Mokka | 0.3.1, by the SHA-256 of its packages | Apache-2.0 |
 | k3s | 1.37.4+k3s1 | Apache-2.0 |
 | kube-vip | 1.0.0 | Apache-2.0 |
 | relay-init, which brings the DHCP to Tinkerbell | 0.1.0 | Apache-2.0 |

@@ -225,8 +225,8 @@ and says nothing about a product.
 
 ## Versions and licences
 
-Run on 2026-12-29 with the released images, parliament v0.6.0 and its tyto v0.16.0 among them, on Ubuntu 24.04 with docker
-29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 12 GB. Older ones do not do for this lab: they have neither
+Run on 2026-12-30 with the released images, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 16 GB. Older ones do not do for this lab: they have neither
 `act baseline` nor tokens that may only read, and do not say that a BMC is out.
 
 | What | Version | Licence |

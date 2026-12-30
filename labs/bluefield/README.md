@@ -243,8 +243,8 @@ BFB](../../bfb#make-it). The lab says nothing about how a real card behaves.
 
 ## Versions and licences
 
-Run on 2026-12-29 with the released images, parliament v0.6.0, its tyto v0.16.0 and cuckoo v0.5.0 among them, on Ubuntu 24.04 with
-docker 29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 12 GB. Older ones do not do for this lab: such a tyto
+Run on 2026-12-30 with the released images, parliament v0.6.1, its tyto v0.16.1 and cuckoo v0.5.1 among them, on Ubuntu 24.04 with
+docker 29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. Older ones do not do for this lab: such a tyto
 cannot give a card's computer its orders, and such a cuckoo has no `rshim`.
 
 | What | Version | Licence |

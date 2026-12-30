@@ -134,9 +134,9 @@ again.
 
 ## Versions and licences
 
-Run on 2026-12-29 with the released images, parliament v0.6.0 and its tyto v0.16.0 among them, on Ubuntu 24.04 with docker
-29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. What is under
-[Give the cables a speed](#give-the-cables-a-speed) was run too. With parliament v0.2.1 we ran by hand what is under
+Run on 2026-12-30 with the released images, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. With parliament v0.6.0 we ran by hand what is
+under [Give the cables a speed](#give-the-cables-a-speed), and with v0.2.1 what is under
 [Pull a cable](#pull-a-cable), the test with 4 processors and 16 GB, and the job without KVM.
 
 | What | Version | Licence |
