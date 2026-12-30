@@ -1,0 +1,22 @@
+name: A lab
+description: Starts one of belfry's labs, simulated machines with a real tool beside them, for the steps after it to work on
+branding: {icon: server, color: gray-dark}
+inputs:
+  lab:
+    description: Which lab, a directory of labs/ in belfry
+    required: true
+outputs:
+  dir:
+    description: >-
+      The lab's directory. In it ./ssh N logs in to machine N, ./api asks parliament, ./logs saves the logs, ./test.sh is the
+      lab's own test, and docker compose has its containers
+  address:
+    description: The address of the BMCs. Each has a port of its own there, from 10001 up
+  username:
+    description: The login of the BMCs, an example that everybody knows
+  password:
+    description: Its password, no secret either
+runs:
+  using: node24
+  main: index.js
+  post: index.js

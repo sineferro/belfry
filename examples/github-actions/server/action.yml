@@ -1,0 +1,35 @@
+name: A simulated server
+description: Starts a server that does not exist, whose BMC answers Redfish and IPMI, for the steps after it to test against
+branding: {icon: server, color: gray-dark}
+inputs:
+  machine:
+    description: Which machine, a directory of platforms/ in the roost
+    default: server
+  roost:
+    description: A directory of your own with machines, in place of belfry's. A relative path begins at the workspace
+    default: ''
+  redfish_port:
+    description: The port of 127.0.0.1 for Redfish, by HTTPS. A second server in one job needs another
+    default: '8443'
+  ipmi_port:
+    description: The UDP port of 127.0.0.1 for IPMI. A second server in one job needs another
+    default: '8623'
+outputs:
+  redfish:
+    description: Where Redfish answers, as https://127.0.0.1:8443. The server signed its certificate itself
+  address:
+    description: The BMC's address, 127.0.0.1
+  redfish_port:
+    description: The port of Redfish
+  ipmi_port:
+    description: The UDP port of IPMI
+  username:
+    description: The login of the BMC, an example that everybody knows
+  password:
+    description: Its password, no secret either
+  act:
+    description: A program that changes the machine as somebody who stands at it, as ACT machine/hold '{"signal":...}'
+runs:
+  using: node24
+  main: index.js
+  post: index.js

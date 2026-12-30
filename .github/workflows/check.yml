@@ -29,5 +29,27 @@ jobs:
           go install "github.com/sineferro/roost/cmd/roost@${ROOST##*:}"
           git clone -q --depth 1 --branch "${TYTO##*:}" https://github.com/sineferro/tyto "$RUNNER_TEMP/tyto"
       - run: PATH="$(go env GOPATH)/bin:$PATH" SIMULATOR="$RUNNER_TEMP/tyto" make check
+  action:
+    name: the example of an action that starts a server
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./examples/github-actions/server
+        id: server
+      - uses: ./examples/github-actions/server
+        id: second
+        with: {machine: hgx-h100, redfish_port: 9443, ipmi_port: 9623}
+      - run: |
+          get() { curl -sSfk -u "$LOGIN" "$1/redfish/v1/$2"; }
+          "$ACT" machine/hold '{"signal": "cpu1.temp", "value": "97"}'
+          until get "$SERVER" Chassis/1/Sensors/CPU1Temp | jq -e '.Reading == 97'; do sleep 0.2; done
+          get "$SECOND" Systems | jq -e '.Members | length > 0'
+        timeout-minutes: 1
+        env:
+          SERVER: ${{ steps.server.outputs.redfish }}
+          SECOND: ${{ steps.second.outputs.redfish }}
+          LOGIN: ${{ steps.server.outputs.username }}:${{ steps.server.outputs.password }}
+          ACT: ${{ steps.server.outputs.act }}
   together:
     uses: ./.github/workflows/integration.yml

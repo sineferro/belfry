@@ -73,6 +73,8 @@ product behaves.
 [A server with a DPU in its slot](examples/server-with-dpu) joins two machines, each with its own BMC, which share power and a
 link. It runs without containers.
 
+[In a GitHub workflow](examples/github-actions) shows how the tests of your own project can start a server or a lab.
+
 ## Labs
 
 Pick how much of the machine you want to be real. The further down, the more really runs, and the longer it takes to start:
