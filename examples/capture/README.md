@@ -12,7 +12,7 @@ docker compose up -d --wait
 mkdir ~/lab
 roost() {
   docker run --rm --network belfry_default -v ~/lab:/lab --user "$(id -u):$(id -g)" \
-    -e ROOST_USER=admin -e ROOST_PASSWORD=example-password ghcr.io/sineferro/roost:v0.9.0 "$@"
+    -e ROOST_USER=admin -e ROOST_PASSWORD=example-password ghcr.io/sineferro/roost:v0.9.1 "$@"
 }
 ```
 
@@ -98,4 +98,4 @@ capture either.
 
 `./test.sh` does all of this with a server of its own beside yours, and asks the copy for each resource that the server had.
 
-Run on 2026-12-29 on Ubuntu 24.04 with docker 29.1.3, compose 2.40.3, roost v0.9.0 and tyto v0.16.0.
+Run on 2026-12-30 on Ubuntu 24.04 with docker 29.1.3, compose 2.40.3, roost v0.9.1 and tyto v0.16.1.
