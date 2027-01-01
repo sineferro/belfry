@@ -12,7 +12,7 @@ docker compose up -d --wait
 
 You need docker with compose 2.24 or later. For what follows you also need `curl` 7.82 or later, `jq` and `ipmitool`.
 
-The first start fetches the image of [tyto](https://github.com/sineferro/tyto) v0.17.0, which plays the server.
+The first start fetches the image of [tyto](https://github.com/sineferro/tyto) v0.18.0, which plays the server.
 
 ## Five things to try
 
