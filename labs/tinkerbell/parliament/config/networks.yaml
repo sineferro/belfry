@@ -1,6 +1,6 @@
 # Written by parliament lab, which replaces it as a whole. Changes go to the lab file or to what is laid over this.
 apiVersion: parliament/v0
-kind: Networks
+kind: Simulators
 networks:
   lan:
     ethernet:

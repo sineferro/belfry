@@ -1,7 +1,7 @@
 # The Ethernet between the cards, which parliament runs by the cables in site.yaml. Each card has a pair of sockets for its cable:
 # port enpCs0np0 of server N is at /cards/C/server-N.cable, with .sw behind it for the switch's end and .vm for the card's
 apiVersion: parliament/v0
-kind: Networks
+kind: Simulators
 networks:
   lan:
     ethernet:
