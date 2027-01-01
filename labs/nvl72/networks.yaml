@@ -1,5 +1,5 @@
 # The NVLink of the rack, which parliament follows from the cables
 apiVersion: parliament/v0
-kind: Networks
+kind: Simulators
 networks:
   nvl: {nvlink: {}}

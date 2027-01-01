@@ -29,7 +29,7 @@ ports() { # both are up, and are those that parliament says
   local n guid
   for n in 1 2; do
     soon 60 active "$n"
-    guid=$(api status | jq -r ".networks.ib.guids[\"server-$n/hca0\"] | \"0x\" + gsub(\":\"; \"\")")
+    guid=$(api status | jq -r ".networks.ib.infiniband.guids[\"server-$n/hca0\"] | \"0x\" + gsub(\":\"; \"\")")
     # ibstat has no colons in it
     guest "$n" ibstat | tee "$LOG" | grep -e State: -e 'Base lid' -e 'Port GUID' -e 'Link layer'
     grep -q "Port GUID: $guid" "$LOG"

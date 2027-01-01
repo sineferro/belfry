@@ -24,8 +24,8 @@ You need Linux, git, Go 1.27, curl 7.82 or later and `jq`. In the directory that
 
 ```
 export GOBIN=$PWD/bin PATH=$PWD/bin:$PATH
-go install github.com/sineferro/tyto@v0.17.0
-go install github.com/sineferro/parliament@v0.7.0
+go install github.com/sineferro/tyto@v0.18.0
+go install github.com/sineferro/parliament@v0.8.0
 belfry/examples/server-with-dpu/test.sh
 ```
 

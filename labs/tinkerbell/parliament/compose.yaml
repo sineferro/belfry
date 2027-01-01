@@ -9,7 +9,7 @@ name: lab
 
 services:
   lab:
-    image: ghcr.io/sineferro/parliament:v0.7.0
+    image: ghcr.io/sineferro/parliament:v0.8.0
     command: [lab-up]
     # root for the network, and then user 1000 without any capability
     user: "0:0"

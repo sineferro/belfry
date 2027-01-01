@@ -2,7 +2,7 @@
 # The InfiniBand between the cards, which parliament makes of the cables in site.yaml. ibsim and OpenSM are in the lab's image.
 # parliament's image puts the lab's own address in the place of ADDRESS: there the cards have their switch
 apiVersion: parliament/v0
-kind: Networks
+kind: Simulators
 networks:
   ib:
     infiniband:
