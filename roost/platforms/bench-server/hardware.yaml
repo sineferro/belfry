@@ -26,6 +26,11 @@ signals:
   board.inlet: {from: "noise(22.0, 0.5)"}
   cpu1.temp: {from: "noise(on(host.power, 54, 24), 1)"}
   fan1.speed: {from: "on(host.power, 7200, 0)"}
+# What the log tells. The words of its entries are the BMC's own, so they are in controllers/bmc/L1.yaml
+alarms:
+  power-on: {when: {key: host.power, is: "on"}, log: [{in: events, entry: power-on}]}
+  power-off: {when: {key: host.power, is: "off"}, log: [{in: events, entry: power-off}]}
+  card-out: {when: {key: "f:nic1.absent"}, log: [{in: events, entry: card-out, clear: card-in}]}
 wiring:
   bmc: {power: host, flash: [bios, bmc], sensors: ["board.*", "cpu*.*", "fan*.*"], boot: 5s}
 firmwareRules:

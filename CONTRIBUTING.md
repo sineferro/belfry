@@ -76,7 +76,7 @@ one of them, look there first.
 run `common/generate.sh` on its branch and commit what it writes. `make check` fails until then. Two things are raised by hand:
 owlet's packages, in `labs/tinkerbell/tool.yaml`, and the versions that the pages name.
 
-**Before a release.** The workflow of another project can call [integration.yml](.github/workflows/integration.yml) with what it
+**Before a release.** The workflow of another project can call [labs.yml](.github/workflows/labs.yml) with what it
 has just built, and its first lines say how. On your own computer the same is done [by a
 variable](labs/README.md#what-a-lab-takes-of-the-other-projects).
 

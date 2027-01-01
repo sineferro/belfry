@@ -232,8 +232,8 @@ BFB](../../bfb#make-it). The lab says nothing about how a real card behaves.
 - What [every lab](../../README.md#run-a-lab) needs, and for `./test.sh` `ipmitool` and `script`, which is of util-linux.
 - The internet. The systems and packages come from Debian, and a script for the BFB from GitHub.
 - 6 GB of free memory, of which the server and the card have 2 GiB each, and 8 GB of free disk.
-- Time: `up` took 48 s with the images there, the login at the server was ready about a minute later, and that at the card half
-  a minute after this. `./test.sh` took 19 minutes, of which each of its two pushes took 8 until one could log in to the new
+- Time: `up` took 58 s with the images there, the login at the server was ready about a minute later, and that at the card half
+  a minute after this. `./test.sh` took 18 minutes, of which its two pushes took 8 and 7 until one could log in to the new
   system.
 - Without KVM it was not run.
 
@@ -243,9 +243,11 @@ BFB](../../bfb#make-it). The lab says nothing about how a real card behaves.
 
 ## Versions and licences
 
-Run on 2026-12-30 with the released images, parliament v0.6.1, its tyto v0.16.1 and cuckoo v0.5.1 among them, on Ubuntu 24.04 with
-docker 29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. Older ones do not do for this lab: such a tyto
-cannot give a card's computer its orders, and such a cuckoo has no `rshim`.
+Run on 2026-12-31 with the released images, parliament v0.7.0, its tyto v0.17.0 and cuckoo v0.5.3 among them, on Ubuntu 24.04
+with docker 29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 26 GB. On a computer that was very busy with
+other work `./test.sh` took 27 and 34 minutes, and once it gave up after the first push, as the card's new system did not answer
+within 5 minutes. Older ones do not do for this lab: such a tyto cannot give a card's computer its orders, and such a
+cuckoo has no `rshim`.
 
 | What | Version | Licence |
 |---|---|---|

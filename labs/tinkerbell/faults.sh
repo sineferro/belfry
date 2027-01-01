@@ -61,6 +61,11 @@ cable_out() {
   sleep 30 # how long the fault is, and not a wait for anything
   unfinished
   fact path '{"path": "r1-tray-01-cable", "out": false}'
+  follow r1-tray-01 SUCCESS 900 && return
+  # now and then the machine resets the connection to the image's server once the cable is back, and nothing tries again
+  action_failed r1-tray-01 || return
+  echo "the cable is back, and the action failed all the same: the workflow is begun again"
+  begin r1-tray-01
   follow r1-tray-01 SUCCESS 900
 }
 

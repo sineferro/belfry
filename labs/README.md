@@ -55,10 +55,10 @@ The machines of the labs are invented, and a lab says nothing about how a produc
 
 | Program | Labs | What a lab takes | To have it take another |
 |---|---|---|---|
-| [parliament](https://github.com/sineferro/parliament) | All | The image `ghcr.io/sineferro/parliament:v0.6.1` | `export PARLIAMENT=NAME` |
-| [cuckoo](https://github.com/sineferro/cuckoo) | `bluefield`, `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.5.1` | `export CUCKOO=NAME` |
-| [flightpath](https://github.com/sineferro/flightpath) | `mpi` | The image `ghcr.io/sineferro/flightpath:v0.2.1` | `export FLIGHTPATH=NAME` |
-| [owlet](https://github.com/sineferro/owlet) | `gpu`, `tinkerbell` | Its packages of v0.3.1, from its release | `export OWLET_DIR=DIRECTORY`, with `owlet_*_amd64.deb` and `owlet-nvml_*_amd64.deb` |
+| [parliament](https://github.com/sineferro/parliament) | All | The image `ghcr.io/sineferro/parliament:v0.7.0` | `export PARLIAMENT=NAME` |
+| [cuckoo](https://github.com/sineferro/cuckoo) | `bluefield`, `ethernet`, `infra-controller`, `mpi` | The image `ghcr.io/sineferro/cuckoo:v0.5.3` | `export CUCKOO=NAME` |
+| [flightpath](https://github.com/sineferro/flightpath) | `mpi` | The image `ghcr.io/sineferro/flightpath:v0.2.3` | `export FLIGHTPATH=NAME` |
+| [owlet](https://github.com/sineferro/owlet) | `gpu`, `tinkerbell` | Its packages of v0.3.3, from its release | `export OWLET_DIR=DIRECTORY`, with `owlet_*_amd64.deb` and `owlet-nvml_*_amd64.deb` |
 | [tyto](https://github.com/sineferro/tyto) | All | The one in parliament's image | `common/own-tyto.sh NAME-OF-ITS-IMAGE && export PARLIAMENT=belfry-parliament` |
 
 After another parliament or tyto, run `common/generate.sh LAB`, and when you are done, `git checkout -- labs/LAB/parliament`,
@@ -70,13 +70,13 @@ A lab reuses these images, and those that a tool's own project publishes. It bui
 
 | Project | Version |
 |---|---|
-| tyto | v0.16.1 |
-| roost | v0.9.1 |
-| parliament | v0.6.1 |
-| qemu-build, in parliament's image | 11.2.0-sineferro-5 |
-| flightpath | v0.2.1 |
-| cuckoo | v0.5.1 |
-| owlet | v0.3.1 |
+| tyto | v0.17.0 |
+| roost | v0.10.0 |
+| parliament | v0.7.0 |
+| qemu-build, in parliament's image | 11.2.0-sineferro-6 |
+| flightpath | v0.2.3 |
+| cuckoo | v0.5.3 |
+| owlet | v0.3.3 |
 
 Each lab's page has the day of its last run, and says where a part of it was last run with an older tyto.
 
@@ -87,3 +87,4 @@ With another tyto, these need at least:
 | owlet, by the setting `state-port` | v0.6.0 |
 | cuckoo's card in a slot, by the setting `slots` | v0.7.0 |
 | Virtual functions of a card in a slot | v0.10.0 |
+| `bench-server`, `bluefield-3` and the lab `infra-controller`, by the alarms that say when their logs are written | v0.17.0 |

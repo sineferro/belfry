@@ -28,7 +28,7 @@ description: Use when adding or changing a lab in labs/, or what the labs share 
 - A change in `common/` reaches every lab, and `make check` runs none of them.
 - Versions of our images are in `compose.yaml` and `common/images/compose.yaml`. After a change there, run `common/generate.sh`:
   it writes `common/versions.env` too.
-- A new lab has a name in `.github/workflows/integration.yml`, and runs where that file or `weekly.yml` lists it.
+- A new lab has a name in `.github/workflows/labs.yml`, and runs where that file or `weekly.yml` lists it.
 - `make check` leaves out the compose files where there is no image of parliament, and says so.
 
 Done when `make check` and the three commands of the lab end with 0.

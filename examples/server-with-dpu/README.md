@@ -24,8 +24,8 @@ You need Linux, git, Go 1.27, curl 7.82 or later and `jq`. In the directory that
 
 ```
 export GOBIN=$PWD/bin PATH=$PWD/bin:$PATH
-go install github.com/sineferro/tyto@v0.16.1
-go install github.com/sineferro/parliament@v0.6.1
+go install github.com/sineferro/tyto@v0.17.0
+go install github.com/sineferro/parliament@v0.7.0
 belfry/examples/server-with-dpu/test.sh
 ```
 
@@ -112,6 +112,6 @@ We have not seen the hardware, and none of this says how a real server or a real
 - **No network traffic** goes through the DPU, and no operating system runs on either machine. parliament can run both, as virtual
   machines with a simulated card between them: see [its guide][card]. That needs images of your own, and is not in this example.
 
-Run on 2026-12-30 with tyto v0.16.1 and parliament v0.6.1.
+Run on 2026-12-31 with tyto v0.17.0 and parliament v0.7.0.
 
 [card]: https://github.com/sineferro/parliament/blob/main/docs/guides/operator.md#a-card-with-a-computer-of-its-own

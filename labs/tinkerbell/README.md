@@ -67,14 +67,14 @@ A change may take a second or two to show.
 | What fails | What Tinkerbell did |
 |---|---|
 | The rack loses its power, and gets it back | It did not notice. The switch started again by itself. The machine stayed off, and the workflow went on saying `RUNNING`. Once a `Job` of Tinkerbell's had booted the machine from the network, it wrote the disk from the beginning and finished, 63 s after that |
-| The cable of the machine is out for 30 s | It waited, went on by itself once the cable was back, and finished 45 s after that. When the cable went out earlier, while the machine still fetched the action from the internet, the workflow failed in two of two tries, and has to be begun again |
+| The cable of the machine is out for 30 s | In 12 of 16 rounds it waited, went on by itself once the cable was back, and finished about 40 s after that. In the other four the machine reset its connection to the image's server when the cable was back. The action failed 15 s later, and nothing tried again. `faults.sh` then begins the workflow again. When the cable went out earlier, while the machine still fetched the action from the internet, the workflow failed in two of two tries, and has to be begun again |
 
 ## What it needs
 
 - What [every lab](../../README.md#run-a-lab) needs.
 - The internet. Tinkerbell, its installer, its actions, owlet and Debian come from their own projects each time.
 - 10 GB of free memory, of which the machines have 4 GiB each, and 10 GB of free disk.
-- Time: on a fast line `up` took 34 s, `test` 3.2 minutes, `faults.sh` 5 minutes and `down` 4 s.
+- Time: on a fast line `up` took 39 s, `test` 1.6 minutes, `faults.sh` 4.7 minutes and `down` 3 s.
 
 ## Tricks
 
@@ -86,16 +86,16 @@ With a cluster you can have parliament write its half for that too. [notes.md](n
 
 ## Versions and licences
 
-Run on 2026-12-30 with the released images and packages, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with
-docker 29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. `faults.sh` was run too,
-and did what the table says.
+Run on 2026-12-31 with the released images and packages, parliament v0.7.0 and its tyto v0.17.0 among them, on Ubuntu 24.04 with
+docker 29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 26 GB. `faults.sh` was run too, and did what the
+table says. Seven of the 16 rounds with the cable were with parliament v0.6.1 and its tyto.
 
 | What | Version | Licence |
 |---|---|---|
 | Tinkerbell, its agent and its chart | 0.26.0 | Apache-2.0 |
 | CaptainOS, its installer | 0.1.0 | Apache-2.0, and those of the Debian packages in it |
 | Its actions `image2disk` and `writefile` | Of 2026-07-29. They have no version, so they are named by digest | Apache-2.0 |
-| owlet and its Mokka | 0.3.1, by the SHA-256 of its packages | Apache-2.0 |
+| owlet and its Mokka | 0.3.3, by the SHA-256 of its packages | Apache-2.0 |
 | k3s | 1.37.4+k3s1 | Apache-2.0 |
 | kube-vip | 1.0.0 | Apache-2.0 |
 | relay-init, which brings the DHCP to Tinkerbell | 0.1.0 | Apache-2.0 |

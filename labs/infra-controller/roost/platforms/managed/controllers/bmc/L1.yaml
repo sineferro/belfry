@@ -31,8 +31,8 @@ capabilities:
         capacity: 512
         full: wrap
         entries:
-          power-on: {on: [{key: host.power, to: "on"}], entryType: Event, severity: OK, message: The server is on}
-          power-off: {on: [{key: host.power, to: "off"}], entryType: Event, severity: OK, message: The server is off}
+          power-on: {entryType: Event, severity: OK, message: The server is on}
+          power-off: {entryType: Event, severity: OK, message: The server is off}
 ipmi:
   sol: {}
   # gives the BMC a clock that runs, and lets NTP set it

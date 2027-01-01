@@ -1,0 +1,113 @@
+# The name is what the badge says, which our other projects show too
+name: Belfry Nightly
+# What main has to pass, ci.yml and the labs of integration.yml, but with the latest release of each of our projects in place of
+# those that belfry names. If none has a new one since the last run, nothing is run, and this ends as that run did. So the badge
+# says whether the latest releases work together. A run that somebody starts by hand always runs all, as after a mend in belfry
+on:
+  schedule:
+    - cron: '43 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read # the artifact of the last run
+concurrency:
+  group: nightly
+jobs:
+  latest:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      tags: ${{ steps.latest.outputs.tags }}
+      tyto: ${{ steps.latest.outputs.tyto }}
+      roost: ${{ steps.latest.outputs.roost }}
+      parliament: ${{ steps.latest.outputs.parliament }}
+      cuckoo: ${{ steps.latest.outputs.cuckoo }}
+      flightpath: ${{ steps.latest.outputs.flightpath }}
+      before: ${{ steps.before.outputs.result }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - id: latest
+        shell: bash
+        run: |
+          tags=
+          for of in tyto roost parliament cuckoo flightpath owlet; do
+            tag=$(gh release view -R "sineferro/$of" --json tagName --jq .tagName)
+            tags+="$of:$tag "
+            echo "$of=ghcr.io/sineferro/$of:$tag" >> "$GITHUB_OUTPUT"
+          done
+          echo "tags=${tags% }" | tee -a "$GITHUB_OUTPUT"
+      # what the last run had and how it ended. A run that was cancelled left nothing, so the next one runs
+      - id: before
+        if: github.event_name == 'schedule'
+        shell: bash
+        env:
+          TAGS: ${{ steps.latest.outputs.tags }}
+        run: |
+          last=$(gh run list -w nightly.yml -b main -s completed -L 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -z $last ]] || ! gh run download "$last" -n nightly -D before; then echo "no last run to go by"
+          elif [[ $(< before/tags) != "$TAGS" ]]; then echo "the last run had $(< before/tags)"
+          else echo "result=$(< before/result)" | tee -a "$GITHUB_OUTPUT"; fi
+      - if: steps.before.outputs.result == ''
+        shell: bash
+        env:
+          OWLET: ${{ steps.latest.outputs.owlet }}
+        run: |
+          gh release download "${OWLET##*:}" -R sineferro/owlet -D owlet -p 'owlet*_amd64.deb' -p SHA256SUMS
+          cd owlet && sha256sum --ignore-missing -c SHA256SUMS
+      - if: steps.before.outputs.result == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: owlet, path: owlet/*.deb, overwrite: true}
+  ci:
+    needs: latest
+    if: needs.latest.outputs.before == ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      tyto: ${{ needs.latest.outputs.tyto }}
+      roost: ${{ needs.latest.outputs.roost }}
+      parliament: ${{ needs.latest.outputs.parliament }}
+      cuckoo: ${{ needs.latest.outputs.cuckoo }}
+      flightpath: ${{ needs.latest.outputs.flightpath }}
+  labs:
+    needs: latest
+    if: needs.latest.outputs.before == ''
+    uses: ./.github/workflows/labs.yml
+    with:
+      tyto: ${{ needs.latest.outputs.tyto }}
+      roost: ${{ needs.latest.outputs.roost }}
+      parliament: ${{ needs.latest.outputs.parliament }}
+      cuckoo: ${{ needs.latest.outputs.cuckoo }}
+      flightpath: ${{ needs.latest.outputs.flightpath }}
+      owlet: owlet
+  nightly:
+    needs: [latest, ci, labs]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - id: result
+        shell: bash
+        env:
+          LATEST: ${{ needs.latest.result }}
+          BEFORE: ${{ needs.latest.outputs.before }}
+          TAGS: ${{ needs.latest.outputs.tags }}
+          RESULTS: ${{ needs.ci.result }} ${{ needs.labs.result }}
+        run: |
+          [[ $LATEST == success ]] || { echo "::error::the latest releases are not known"; exit 1; }
+          case $RESULTS in
+            *cancelled*) echo "::error::cancelled, so the next run tries these again"; exit 1 ;;
+            'skipped skipped') result=$BEFORE; echo "nothing is new since the last run, which ended with $result" ;;
+            'success success') result=success ;;
+            *) result=failure ;;
+          esac
+          mkdir nightly
+          echo "$TAGS" > nightly/tags
+          echo "$result" > nightly/result
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "$TAGS: $result" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: nightly, path: nightly, overwrite: true}
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ steps.result.outputs.result }}

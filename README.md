@@ -2,10 +2,14 @@
 
 <img src="docs/belfry.svg" alt="" width="150" align="right">
 
-[![check][badge]][runs]
+[![ci][ci badge]][ci] [![integration][integration badge]][integration] [![Belfry Nightly][nightly badge]][nightly]
 
-[badge]: https://github.com/sineferro/belfry/actions/workflows/check.yml/badge.svg
-[runs]: https://github.com/sineferro/belfry/actions/workflows/check.yml
+[ci badge]: https://github.com/sineferro/belfry/actions/workflows/ci.yml/badge.svg?branch=main
+[ci]: https://github.com/sineferro/belfry/actions/workflows/ci.yml?query=branch%3Amain
+[integration badge]: https://github.com/sineferro/belfry/actions/workflows/integration.yml/badge.svg?branch=main
+[integration]: https://github.com/sineferro/belfry/actions/workflows/integration.yml?query=branch%3Amain
+[nightly badge]: https://github.com/sineferro/belfry/actions/workflows/nightly.yml/badge.svg?branch=main
+[nightly]: https://github.com/sineferro/belfry/actions/workflows/nightly.yml?query=branch%3Amain
 
 **Test the tools that install and manage servers, without the servers.** belfry starts simulated machines on your computer, in
 containers. Each has a BMC, the small computer by which a server is managed over the network, and it answers Redfish and IPMI as a

@@ -19,28 +19,24 @@ capabilities:
         full: wrap
         entries:
           power-on:
-            on: [{key: host.power, to: "on"}]
             entryType: SEL
             severity: OK
             message: The server is on
             event: {generator: "0x0020", sensorType: System ACPI PowerState, sensorNumber: 0x10, eventType: 0x6f,
               direction: assert, data: "00"}
           power-off:
-            on: [{key: host.power, to: "off"}]
             entryType: SEL
             severity: OK
             message: The server is off
             event: {generator: "0x0020", sensorType: System ACPI PowerState, sensorNumber: 0x10, eventType: 0x6f,
               direction: assert, data: "06"}
           card-out:
-            on: [{key: "f:nic1.absent"}]
             entryType: SEL
             severity: Critical
             message: The network card was taken out
             event: {generator: "0x0020", sensorType: Entity Presence, sensorNumber: 0x11, eventType: 0x6f,
               direction: assert, data: "01"}
           card-in:
-            on: [{key: "f:nic1.absent", gone: true}]
             entryType: SEL
             severity: OK
             message: The network card was put in
