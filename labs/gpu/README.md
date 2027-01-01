@@ -100,13 +100,14 @@ The numbers say nothing about a real GPU.
 
 ## Versions and licences
 
-Run on 2026-12-30 with the released images, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with docker
-29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 16 GB.
+Run on 2026-12-31 with the released images, parliament v0.7.0 and its tyto v0.17.0 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 26 GB. On a computer that
+was busy with other work the test took 139 s.
 
 | What | Version | Licence |
 |---|---|---|
 | Debian's cloud image | 13, of 2026-12-17, by its SHA-256 | Many free ones, in `/usr/share/doc` of the machine |
-| owlet, and Mokka in its package | 0.3.1, by its SHA-256 | Apache-2.0 |
+| owlet, and Mokka in its package | 0.3.3, by its SHA-256 | Apache-2.0 |
 | gpustat, with nvidia-ml-py, blessed and psutil | 1.1.1, 13.620.70, 1.53.0 and 7.2.2 | MIT, BSD-3-Clause, MIT, BSD-3-Clause |
 | nvtop | 3.2.0, from Debian. **Not pinned**: the machine takes the newest of Debian 13 | GPL-3.0 |
 

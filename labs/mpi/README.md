@@ -103,9 +103,10 @@ Pull `leaf-1-spine-1` or `leaf-1-spine-2` before the job, to choose its way:
 runs, and again some seconds later. The second answer is of the time between. With the `verdict` `kept` you can compare two
 runs, and `cables` has how full each one was. All of these were `kept`. It takes processors: on 2026-12-29, with 8, two of three
 runs were `kept`, and the third missed it by little. With 6 those at 30 MB/s were `not-kept`, and `because` said for which
-processor programs had waited. The rates were nearly the same each time. Only the ratio of two runs says something, and nothing
-of it is about real hardware. `git checkout -- labs/mpi` takes the limits, and every other change of yours in this lab, away
-again.
+processor programs had waited. The rates were nearly the same each time. On 2026-12-30, with 6 on a computer that was very busy
+with other work, all seven runs were `not-kept`, and their rates told nothing. Only the ratio of two runs says something, and
+nothing of it is about real hardware. `git checkout -- labs/mpi` takes the limits, and every other change of yours in this lab,
+away again.
 
 ## Look around
 
@@ -134,10 +135,12 @@ again.
 
 ## Versions and licences
 
-Run on 2026-12-30 with the released images, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with docker
-29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 14 GB. With parliament v0.6.0 we ran by hand what is
-under [Give the cables a speed](#give-the-cables-a-speed), and with v0.2.1 what is under
-[Pull a cable](#pull-a-cable), the test with 4 processors and 16 GB, and the job without KVM.
+Run on 2026-12-31 with the released images, parliament v0.7.0 and its tyto v0.17.0 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 26 GB: the test
+took 2.7 minutes. By hand we ran what is under [Pull a cable](#pull-a-cable) and [Give the cables a
+speed](#give-the-cables-a-speed) on 2026-12-30, with parliament v0.6.2, the last on a busy computer, which did not keep to the
+limits. The rates there are of parliament v0.6.0. With v0.2.1 we ran the test with 4 processors and 16 GB, and the job
+without KVM.
 
 | What | Version | Licence |
 |---|---|---|

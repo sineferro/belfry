@@ -57,9 +57,9 @@ two were before the servers got to `Ready`:
 
 | When | What the controller did |
 |---|---|
-| The power is gone | After 6 to 11 s it had the alert `BmcExplorationFailure` for both servers |
+| The power is gone | After 4 to 11 s it had the alert `BmcExplorationFailure` for both servers |
 | The power is back | After 39 to 43 s it read both BMCs again, with the site's password, and had the alert `PoweredOff`. It did not switch the servers on |
-| Its command line switches them on | After 10 to 25 s both were on, and the alerts were gone |
+| Its command line switches them on | After 9 to 25 s both were on, and the alerts were gone |
 
 ## Look around
 
@@ -76,7 +76,7 @@ machines have no system once the test has ended.
 - What [every lab](../../README.md#run-a-lab) needs.
 - The internet, for the first start. It builds the controller, its agent and the agent's system from source, as the
   project's own images need an account.
-- Time: the first `up` took 6 minutes with 10 processors, on a computer that had built nothing of it, and `test` 22 to 26 minutes.
+- Time: the first `up` took 6 minutes with 8 processors, on a computer that had built nothing of it, and `test` 22 to 26 minutes.
   Later `up` takes about 10 s. Docker keeps what it built. `docker builder prune` deletes that, of all your builds.
 - About 21 GB of free disk: 18 GB for the build, and 3 GB for the servers' disks.
 - 10 GB of free memory, of which the servers may take 4 GiB each. In our run they had 1.7 GB each when they were ready. The
@@ -89,8 +89,10 @@ comes, and why.
 
 ## Versions and licences
 
-Run on 2026-12-30, with `faults.sh`, on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual machine with 6
-processors and 16 GB, with the released images, parliament v0.6.1 and its tyto v0.16.1 among them.
+Run on 2026-12-31, with `faults.sh`, on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual machine with 8
+processors and 26 GB, with the released images, parliament v0.7.0 and its tyto v0.17.0 among them. The test took 23 minutes. On a
+computer that was very busy with other work it took 28, and once it gave up after the 15 minutes in which
+the tenant's Debian has to answer: the installer had only just written it.
 
 | What | Version | Licence |
 |---|---|---|

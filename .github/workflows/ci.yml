@@ -1,18 +1,34 @@
-name: check
-# What every push and every pull request gets: the checks of this repository, and our projects together in the examples and in the
-# labs that fit. weekly.yml has the rest
+name: ci
+# What a pull request has to pass, and main after it. The job ci is the one check to require. integration.yml has our projects
+# together in the labs, and is not required, as a release of another project can turn it red. nightly.yml calls this with the
+# latest images of our projects in place of those that belfry names
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      tyto: {type: string, default: ''}
+      roost: {type: string, default: ''}
+      parliament: {type: string, default: ''}
+      cuckoo: {type: string, default: ''}
+      flightpath: {type: string, default: ''}
 permissions:
   contents: read
 concurrency:
-  group: check-${{ github.ref }}
+  # A push to a pull request ends the run before it. A run of main is ended by none
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
+env:
+  OWN: |
+    TYTO=${{ inputs.tyto }}
+    ROOST=${{ inputs.roost }}
+    PARLIAMENT=${{ inputs.parliament }}
+    CUCKOO=${{ inputs.cuckoo }}
+    FLIGHTPATH=${{ inputs.flightpath }}
 jobs:
-  check:
-    name: scripts, compose files and the roost
+  lint:
+    name: "lint: scripts, compose files and the roost"
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -21,8 +37,13 @@ jobs:
         with:
           go-version: '1.27'
           cache: false
+      # only those that were given, as an empty variable would count as an image
+      - run: grep '=.' <<< "$OWN" >> "$GITHUB_ENV" || true
       # what is written from the images that a pull request raises. make check says if that was not committed
       - run: common/generate.sh
+      # with images that belfry does not name, that is as it should be
+      - if: inputs.parliament != ''
+        run: git add -A
       - name: roost and tyto as of our images
         run: |
           . common/versions-or-own.sh
@@ -30,11 +51,13 @@ jobs:
           git clone -q --depth 1 --branch "${TYTO##*:}" https://github.com/sineferro/tyto "$RUNNER_TEMP/tyto"
       - run: PATH="$(go env GOPATH)/bin:$PATH" SIMULATOR="$RUNNER_TEMP/tyto" make check
   action:
-    name: the example of an action that starts a server
+    name: "functional / action: a server"
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # only those that were given, as an empty variable would count as an image
+      - run: grep '=.' <<< "$OWN" >> "$GITHUB_ENV" || true
       - uses: ./examples/github-actions/server
         id: server
       - uses: ./examples/github-actions/server
@@ -51,5 +74,13 @@ jobs:
           SECOND: ${{ steps.second.outputs.redfish }}
           LOGIN: ${{ steps.server.outputs.username }}:${{ steps.server.outputs.password }}
           ACT: ${{ steps.server.outputs.act }}
-  together:
-    uses: ./.github/workflows/integration.yml
+  # A job that was skipped would count as passed, so this one runs whatever became of the others, and fails unless all passed.
+  ci:
+    needs: [lint, action]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - run: test "$RESULTS" = 'success success'
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}

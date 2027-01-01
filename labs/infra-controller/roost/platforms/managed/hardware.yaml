@@ -12,6 +12,9 @@ components:
 power:
   sources: {feed-a: {external: true}}
   graph: {feed-a: []}
+alarms: # what the log tells. The words of its entries are in controllers/bmc/L1.yaml
+  power-on: {when: {key: host.power, is: "on"}, log: [{in: events, entry: power-on}]}
+  power-off: {when: {key: host.power, is: "off"}, log: [{in: events, entry: power-off}]}
 wiring:
   bmc: {power: host, flash: [bios, bmc, cpld]}
 firmwareRules:

@@ -113,7 +113,7 @@ With that, 35 of 40 echoes came back while the switch hung, and both machines ha
 - The internet. The machines' disk and packages come from Debian, the disk at each `up`.
 - 3 GB of free memory, of which the machines have 1 GiB each, and 4 GB of free disk.
 - Time: from `up` to the first look inside it took 1.5 minutes with KVM, and about 2.5 minutes
-  [without](../../README.md#without-kvm). `up` took 17 s, and `test` 2.5 minutes, of which 98 s were the first boot of the
+  [without](../../README.md#without-kvm). `up` took 14 s, and `test` 2.3 minutes, of which 96 s were the first boot of the
   machines.
 
 ## Tricks
@@ -122,8 +122,8 @@ With that, 35 of 40 echoes came back while the switch hung, and both machines ha
 
 ## Versions and licences
 
-Run on 2026-12-30 with the released images, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with docker 29.1.3
-and compose 2.40.3, in a virtual machine with 6 processors and 14 GB.
+Run on 2026-12-31 with the released images, parliament v0.7.0 and its tyto v0.17.0 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 26 GB.
 
 | What | Version | Licence |
 |---|---|---|

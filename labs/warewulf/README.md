@@ -44,7 +44,7 @@ Run the test once for each start of the lab.
 |---|---|
 | The rack loses its power while the machine loads the image, and gets it back | Warewulf did not notice. The machine stayed off. `wwctl node status` went on saying `KERNEL`, the last that was sent, and `wwctl power status` said `off`. The switch started again by itself. `wwctl power on` was enough: 39 s later the machine ran, as if nothing had been. There is no half-written disk to repair |
 | The cable is out for 30 s while the machine loads the image | It waited, went on by itself, and ran about 50 s after the cable was back |
-| Warewulf's server is away for 60 s while the machine loads the image | It came back by itself in four of eight rounds. In the others it stayed on and did not: not in the 4 minutes that we waited in three of them, nor in the 2 minutes that `faults.sh` waits now. Then `wwctl power cycle` was enough. After the restart of the server `wwctl node status` shows `--` for the machine until it asks again |
+| Warewulf's server is away for 60 s while the machine loads the image | It came back by itself in five of nine rounds. In the others it stayed on and did not: not in the 4 minutes that we waited in three of them, nor in the 2 minutes that `faults.sh` waits now. Then `wwctl power cycle` was enough. After the restart of the server `wwctl node status` shows `--` for the machine until it asks again |
 
 The first two came out the same in four rounds, with Debian 13. The last one was tried in three rounds on 2026-12-24, when the
 machine never came back, and in five on 2026-12-26, when it did in four.
@@ -82,8 +82,9 @@ memory a machine needs for which image.
 
 ## Versions and licences
 
-Run on 2026-12-30, with `faults.sh`, on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual machine with 6
-processors and 14 GB, with the released images, parliament v0.6.1 and its tyto v0.16.1 among them.
+Run on 2026-12-31, with `faults.sh`, on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual machine with 8
+processors and 26 GB, with the released images, parliament v0.7.0 and its tyto v0.17.0 among them. The test took 1.8 minutes, and
+`faults.sh` 6. On a computer that was busy with other work the test took 4.4.
 
 | What | Version | Licence |
 |---|---|---|

@@ -34,11 +34,9 @@ capabilities:
         type: "#LogEntry.v1_13_0.LogEntry"
         members: whole
         entries:
-          # The manual has a reset of the cores alone write this, and a power cycle DPU Hard Reset. No key tells the two apart
+          # The manual has a reset of the cores alone write this, and a power cycle DPU Hard Reset. No key tells the two apart.
+          # The alarms of hardware.yaml say when
           reset:
-            on:
-              - {key: arm.boot-progress, to: PrimaryProcessorInitializationStarted}
-              - {key: arm.boot-progress, to: OEM}
             entryType: Event
             severity: OK
             message: DPU Warm Reset

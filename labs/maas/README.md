@@ -63,8 +63,9 @@ switch the machines by IPMI.
 
 ## Versions and licences
 
-Run on 2026-12-30 with the released images, parliament v0.6.1 and its tyto v0.16.1 among them, on Ubuntu 24.04 with docker
-29.1.3 and compose 2.40.3, in a virtual machine with 6 processors and 18 GB. The test took 14 minutes, and `faults.sh` 9.
+Run on 2026-12-31 with the released images, parliament v0.7.0 and its tyto v0.17.0 among them, on Ubuntu 24.04 with docker
+29.1.3 and compose 2.40.3, in a virtual machine with 8 processors and 26 GB: the test took
+11.6 minutes, and `faults.sh` 7.9. On a computer that was very busy with other work they took 35 and 16.
 [The times above](#what-the-test-does) are of three runs with parliament v0.1.0, which took 706 to 729 s, with 10 processors
 and 24 GB. With 4 processors and 16 GB the test took 823 and 892 s, and up to 12.7 GB of memory were in use.
 

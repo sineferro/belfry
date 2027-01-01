@@ -93,12 +93,12 @@ has no part in it.
 
 - docker with compose 2.24.7 or later on an amd64 computer, `curl` and `jq`. No KVM.
 - 2 GB of free memory, and 1 GB of free disk for the image of parliament.
-- Time: `up` took 3 s once the image was there, and the test about a minute.
+- Time: `up` took 4 s once the image was there, and the test 39 s.
 
 [notes.md](notes.md) says how it is made.
 
-Run on 2026-12-30 with parliament v0.6.1 and its tyto v0.16.1, on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual
-machine with 6 processors and 16 GB.
+Run on 2026-12-31 with parliament v0.7.0 and its tyto v0.17.0, on Ubuntu 24.04 with docker 29.1.3 and compose 2.40.3, in a virtual
+machine with 8 processors and 26 GB. On a computer that was busy with other work the test took 84 s.
 
 [1]: https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html
 [2]: https://docs.nvidia.com/base-command-manager/product-manuals/nvidia-mission-control/nvlinkinfo
