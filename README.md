@@ -214,6 +214,16 @@ In [roost](roost), `machines/` has what each BMC shows, `platforms/` the hardwar
 machines have in common and the tests of what they do. [The page of all labs](labs) has the versions that
 were run together.
 
+## Crash reports
+
+Nothing is sent to anybody. To have the crashes and internal errors of the programs told to a Sentry of your own, set the DSN
+for each program that you want it from before `docker compose up`: `TYTO_SENTRY_DSN`, `PARLIAMENT_SENTRY_DSN`,
+`FLIGHTPATH_SENTRY_DSN` or `UPDRAFT_SENTRY_DSN`. A variable `SENTRY_DSN` is never read, as it may be meant for something else.
+In a lab, parliament starts tyto without these variables, so only
+parliament and flightpath report there. The words of an error are not sent:
+[libhootl's page](https://github.com/sineferro/libhootl/blob/main/docs/guides/watching.md) says what is. Our own CI sets them
+from the repository's variable `SENTRY_DSN`.
+
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says what a machine or a lab needs to be added, [design decisions](docs/design-decisions.md)

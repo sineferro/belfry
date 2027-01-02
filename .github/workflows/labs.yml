@@ -44,6 +44,12 @@ on:
     inputs: *inputs
 permissions:
   contents: read
+# The DSN of a Sentry for crash reports, by the variable SENTRY_DSN of the repository. Without it nothing is sent
+env:
+  TYTO_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+  PARLIAMENT_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+  FLIGHTPATH_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+  UPDRAFT_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
 jobs:
   run:
     name: >-

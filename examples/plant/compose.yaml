@@ -27,6 +27,9 @@ services:
     volumes:
       - roost:/usr/share/updraft
       - ./:/example:ro
+    environment:
+      UPDRAFT_SENTRY_DSN: ${UPDRAFT_SENTRY_DSN:-}
+      UPDRAFT_SENTRY_ENVIRONMENT: ${UPDRAFT_SENTRY_ENVIRONMENT:-lab}
     user: "1000:1000"
     read_only: true
     cap_drop: [ALL]
