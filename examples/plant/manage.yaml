@@ -1,0 +1,8 @@
+# The two PDUs of the plant, which answer by Redfish and SNMP. public says that the address is not only of this computer: it is
+# the container's, and docker publishes it at 127.0.0.1 alone
+public: true
+snmp: snmp.yaml
+accounts: accounts
+things:
+  r1-a: {address: 0.0.0.0, ports: {redfish: 8445, snmp: 1161}}
+  r1-b: {address: 0.0.0.0, ports: {redfish: 8446, snmp: 1162}}

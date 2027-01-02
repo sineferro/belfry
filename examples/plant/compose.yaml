@@ -1,0 +1,50 @@
+# Two simulated servers and the room they stand in. The servers' BMCs answer Redfish at https://127.0.0.1:8443 and :8444, and
+# the two PDUs that power them at :8445 and :8446, and by SNMP at UDP ports 1161 and 1162. updraft works out the room, its air
+# handler and the PDUs. The roost is the one that updraft's image has, shared by a volume
+name: belfry-plant
+services:
+  updraft:
+    extends: {file: ../../common/images/compose.yaml, service: updraft}
+    command:
+      - serve
+      - --roost=/usr/share/updraft/roost
+      - gpu
+      - --listen=127.0.0.1:9600
+      - --token-file=/example/token
+      - --link=r1/n{1..2}=http://127.0.0.1:{9443..9444}
+      - --link-token-file=/example/token
+      - --manage=/example/manage.yaml
+      # the files here are for all to read, as they come from git, and their secrets are examples
+      - --insecure-files
+    # updraft asks a server over plain HTTP at this address alone, so the servers share it
+    ports:
+      - 127.0.0.1:${REDFISH_PORT:-8443}:8443
+      - 127.0.0.1:${REDFISH2_PORT:-8444}:8444
+      - 127.0.0.1:${PDU_A_PORT:-8445}:8445
+      - 127.0.0.1:${PDU_B_PORT:-8446}:8446
+      - 127.0.0.1:${SNMP_A_PORT:-1161}:1161/udp
+      - 127.0.0.1:${SNMP_B_PORT:-1162}:1162/udp
+    volumes:
+      - roost:/usr/share/updraft
+      - ./:/example:ro
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  machine:
+    extends: {file: ../../compose.yaml, service: machine}
+    command:
+      - |
+        umask 077
+        echo "$$BMC_LOGIN:Administrator" > /tmp/accounts
+        exec tyto serve --roost /roost/roost --platform gpu-server --count 2 --deployment-id plant --accounts /tmp/accounts
+    network_mode: service:updraft
+    ports: !reset []
+    volumes:
+      - roost:/roost:ro
+      - ../../common/act:/usr/local/bin/act:ro
+    depends_on: [updraft]
+
+volumes:
+  roost: {}

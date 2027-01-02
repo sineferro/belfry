@@ -11,3 +11,5 @@ services:
     image: ${CUCKOO:-ghcr.io/sineferro/cuckoo:v0.5.3}
   flightpath:
     image: ${FLIGHTPATH:-ghcr.io/sineferro/flightpath:v0.3.0}
+  updraft:
+    image: ${UPDRAFT:-ghcr.io/sineferro/updraft:v0.3.0}

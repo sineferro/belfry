@@ -13,6 +13,7 @@ on:
       parliament: {type: string, default: ''}
       cuckoo: {type: string, default: ''}
       flightpath: {type: string, default: ''}
+      updraft: {type: string, default: ''}
 permissions:
   contents: read
 concurrency:
@@ -26,6 +27,7 @@ env:
     PARLIAMENT=${{ inputs.parliament }}
     CUCKOO=${{ inputs.cuckoo }}
     FLIGHTPATH=${{ inputs.flightpath }}
+    UPDRAFT=${{ inputs.updraft }}
 jobs:
   lint:
     name: "lint: scripts, compose files and the roost"
