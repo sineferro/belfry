@@ -4,7 +4,7 @@ name: belfry
 services:
   machine:
     # TYTO names another image of tyto, such as one of your own
-    image: ${TYTO:-ghcr.io/sineferro/tyto:v0.18.0}
+    image: ${TYTO:-ghcr.io/sineferro/tyto:v0.19.0}
     entrypoint: [sh, -c]
     command:
       - |
