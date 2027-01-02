@@ -1,0 +1,4 @@
+# Examples, which everybody knows. Never use them for anything real
+communities:
+  - {name: public}
+  - {name: private, write: true}

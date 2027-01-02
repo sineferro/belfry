@@ -23,6 +23,7 @@ jobs:
       parliament: ${{ steps.latest.outputs.parliament }}
       cuckoo: ${{ steps.latest.outputs.cuckoo }}
       flightpath: ${{ steps.latest.outputs.flightpath }}
+      updraft: ${{ steps.latest.outputs.updraft }}
       before: ${{ steps.before.outputs.result }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -32,7 +33,7 @@ jobs:
         shell: bash
         run: |
           tags=
-          for of in tyto roost parliament cuckoo flightpath owlet; do
+          for of in tyto roost parliament cuckoo flightpath updraft owlet; do
             tag=$(gh release view -R "sineferro/$of" --json tagName --jq .tagName)
             tags+="$of:$tag "
             echo "$of=ghcr.io/sineferro/$of:$tag" >> "$GITHUB_OUTPUT"
@@ -69,6 +70,7 @@ jobs:
       parliament: ${{ needs.latest.outputs.parliament }}
       cuckoo: ${{ needs.latest.outputs.cuckoo }}
       flightpath: ${{ needs.latest.outputs.flightpath }}
+      updraft: ${{ needs.latest.outputs.updraft }}
   labs:
     needs: latest
     if: needs.latest.outputs.before == ''
@@ -79,6 +81,7 @@ jobs:
       parliament: ${{ needs.latest.outputs.parliament }}
       cuckoo: ${{ needs.latest.outputs.cuckoo }}
       flightpath: ${{ needs.latest.outputs.flightpath }}
+      updraft: ${{ needs.latest.outputs.updraft }}
       owlet: owlet
   nightly:
     needs: [latest, ci, labs]

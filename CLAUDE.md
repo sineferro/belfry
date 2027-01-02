@@ -33,6 +33,6 @@ Read `docs/design-decisions.md` before you change how a lab or the roost is laid
 
 ## Verify by exit code
 
-`make check` for all, the `test.sh` of `examples/server` and `examples/capture` after a change to `compose.yaml`, the container or
-the machine `server`, and the three commands of a lab for each that a change reaches. A change in `common/` reaches all of them.
-Say in the report which labs you ran and which not. Never grep output for "ok".
+`make check` for all. After a change to `compose.yaml`, the container or the machine `server`, the `test.sh` of `examples/server`,
+`examples/capture` and `examples/plant`. The three commands of a lab for each lab that a change reaches. A change in `common/`
+reaches all of them. Say in the report which labs you ran and which not. Never grep output for "ok".

@@ -18,7 +18,9 @@ for f in "${files[@]}"; do
   if expand -t 4 "$f" | grep -n '^[^|].\{130\}'; then echo "$f: longer than 130 columns" >&2; bad=1; fi
 done
 if command -v docker > /dev/null; then
-  for file in compose.yaml common/images/compose.yaml labs/*/compose.yaml; do docker compose -f "$file" config -q; done
+  for file in compose.yaml common/images/compose.yaml examples/*/compose.yaml labs/*/compose.yaml; do
+    docker compose -f "$file" config -q
+  done
 else echo "the compose files are not checked: no docker"; fi
 bfb/test.sh
 common/versions.sh

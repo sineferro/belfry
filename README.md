@@ -76,6 +76,8 @@ product behaves.
 [Make a machine from a capture](examples/capture) shows how one like a server of yours comes to be, on the simulated server.
 [A server with a DPU in its slot](examples/server-with-dpu) joins two machines, each with its own BMC, which share power and a
 link. It runs without containers.
+[Two servers in a room](examples/plant) adds the air and the power: a load warms the aisle, and a PDU switched from outside takes
+a server's power.
 
 [In a GitHub workflow](examples/github-actions) shows how the tests of your own project can start a server or a lab.
 
@@ -204,12 +206,23 @@ belfry is where to begin. Its machines are data, and these projects bring them t
 | [roost](https://github.com/sineferro/roost) | Defines and checks that data, and makes it from a BMC of your own |
 | [parliament](https://github.com/sineferro/parliament) | Runs many machines as one site, with shared power, cooling, cables and time. All labs use it |
 | [flightpath](https://github.com/sineferro/flightpath) | Simulates the networks between them. It is built into parliament |
+| [updraft](https://github.com/sineferro/updraft) | Simulates the room: the air, the cooling and the power that the machines get. [Two servers in a room](examples/plant) uses it |
 | [cuckoo](https://github.com/sineferro/cuckoo) | Simulates a network card for a virtual machine. Some labs use it |
 | [owlet](https://github.com/sineferro/owlet) | Shows programs in a virtual machine the state of its simulated hardware, such as GPUs. `gpu` and `tinkerbell` use it |
 
 In [roost](roost), `machines/` has what each BMC shows, `platforms/` the hardware behind it, and `families/` and `scenarios/` what
 machines have in common and the tests of what they do. [The page of all labs](labs) has the versions that
 were run together.
+
+## Crash reports
+
+Nothing is sent to anybody. To have the crashes and internal errors of the programs told to a Sentry of your own, set the DSN
+for each program that you want it from before `docker compose up`: `TYTO_SENTRY_DSN`, `PARLIAMENT_SENTRY_DSN`,
+`FLIGHTPATH_SENTRY_DSN` or `UPDRAFT_SENTRY_DSN`. A variable `SENTRY_DSN` is never read, as it may be meant for something else.
+In a lab, parliament starts tyto without these variables, so only
+parliament and flightpath report there. The words of an error are not sent:
+[libhootl's page](https://github.com/sineferro/libhootl/blob/main/docs/guides/watching.md) says what is. Our own CI sets them
+from the repository's variable `SENTRY_DSN`.
 
 ## Contributing
 

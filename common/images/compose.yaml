@@ -4,10 +4,12 @@
 name: belfry-images
 services:
   roost:
-    image: ${ROOST:-ghcr.io/sineferro/roost:v0.11.0}
+    image: ${ROOST:-ghcr.io/sineferro/roost:v0.12.0}
   parliament:
-    image: ${PARLIAMENT:-ghcr.io/sineferro/parliament:v0.8.0}
+    image: ${PARLIAMENT:-ghcr.io/sineferro/parliament:v0.9.0}
   cuckoo:
     image: ${CUCKOO:-ghcr.io/sineferro/cuckoo:v0.5.3}
   flightpath:
-    image: ${FLIGHTPATH:-ghcr.io/sineferro/flightpath:v0.3.0}
+    image: ${FLIGHTPATH:-ghcr.io/sineferro/flightpath:v0.4.0}
+  updraft:
+    image: ${UPDRAFT:-ghcr.io/sineferro/updraft:v0.3.0}

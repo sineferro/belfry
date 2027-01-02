@@ -12,7 +12,7 @@ docker compose up -d --wait
 mkdir ~/lab
 roost() {
   docker run --rm --network belfry_default -v ~/lab:/lab --user "$(id -u):$(id -g)" \
-    -e ROOST_USER=admin -e ROOST_PASSWORD=example-password ghcr.io/sineferro/roost:v0.11.0 "$@"
+    -e ROOST_USER=admin -e ROOST_PASSWORD=example-password ghcr.io/sineferro/roost:v0.12.0 "$@"
 }
 ```
 

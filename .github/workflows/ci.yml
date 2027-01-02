@@ -13,6 +13,7 @@ on:
       parliament: {type: string, default: ''}
       cuckoo: {type: string, default: ''}
       flightpath: {type: string, default: ''}
+      updraft: {type: string, default: ''}
 permissions:
   contents: read
 concurrency:
@@ -26,6 +27,7 @@ env:
     PARLIAMENT=${{ inputs.parliament }}
     CUCKOO=${{ inputs.cuckoo }}
     FLIGHTPATH=${{ inputs.flightpath }}
+    UPDRAFT=${{ inputs.updraft }}
 jobs:
   lint:
     name: "lint: scripts, compose files and the roost"
@@ -54,6 +56,9 @@ jobs:
     name: "functional / action: a server"
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    # the DSN of a Sentry for crash reports, by the variable SENTRY_DSN of the repository. Without it nothing is sent
+    env:
+      TYTO_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # only those that were given, as an empty variable would count as an image
